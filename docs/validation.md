@@ -5,5 +5,6 @@ All commands are run from the repository root on Windows, unless noted. Integrat
 | Phase | Checks / outcome |
 |---|---|
 | 0 | Requirements, constraints, defaults, risks and ADRs recorded. Empty-directory and tool availability inspected. Docker engine pipe unavailable; LibreOffice absent. |
+| 1 | Installed dependencies in .venv. `python scripts/create_fixture.py`, `python spikes/subset.py`, and `python spikes/baseline.py` passed (with LibreOffice program directory added to PATH). Actual spike output is in phase1-baseline.json. `ruff check spikes scripts/create_fixture.py` and `mypy --config-file backend/pyproject.toml spikes scripts/create_fixture.py` pass after correcting optional style access. Found installed LibreOffice and initialized a separate MySQL 8.0.45 test instance on loopback port 33307; production remains MySQL 8.4. Container RAM remains not measured. |
 
 Unverified infrastructure gates must be run using CI and docs/operations.md before release.
