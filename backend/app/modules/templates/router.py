@@ -45,7 +45,7 @@ def validate_placeholders(path, schema: PlaceholderSchema) -> None:
                 fail("INVALID_TEMPLATE", "Template control flow and comments are not supported")
             for expression in re.findall(r"\{\{(.*?)\}\}", text, re.DOTALL):
                 value = expression.strip()
-                if value == "title":
+                if value in expected:
                     continue
                 if not value.startswith("p ") or value[2:].strip() not in expected - {"title"}:
                     fail("INVALID_TEMPLATE", "Use title and paragraph section placeholders only")

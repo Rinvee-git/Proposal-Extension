@@ -18,6 +18,7 @@ import {
   Select,
 } from "../components/ui";
 import { providerNames } from "./NewConversion";
+import { RiseIn, MotionToggle } from "../components/motion";
 export default function Settings() {
   const query = useSettings();
   const client = useQueryClient();
@@ -51,93 +52,105 @@ export default function Settings() {
         title="Settings"
         subtitle="Configure drafting and review privacy controls"
       />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <RiseIn stable>
         <Card>
-          <CardTitle>AI provider</CardTitle>
-          <Field htmlFor="default-provider" label="Default drafting provider">
-            <Select
-              id="default-provider"
-              value={query.data.default_provider}
-              onChange={async (e) => {
-                try {
-                  await must(
-                    api.PATCH("/api/v1/settings", {
-                      body: {
-                        default_provider: e.target.value,
-                        confirm_external_transfer: false,
-                      },
-                    }),
-                  );
-                  void client.invalidateQueries({ queryKey: ["settings"] });
-                } catch (error) {
-                  toast.error(message(error));
-                }
-              }}
-            >
-              {query.data.providers.map((kind) => (
-                <option key={kind} value={kind}>
-                  {providerNames[kind] || kind}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div className="mt-6 border-t border-border pt-5">
-            <h3 className="text-sm font-semibold">External AI data transfer</h3>
-            <p className="mt-2 text-[13px] leading-relaxed text-muted">
-              External providers receive research text off-site. Administrator
-              consent is required and each conversion is recorded in the audit
-              log.
-            </p>
-            <p className="mt-3 text-[13px] text-muted">
-              Endpoint credentials:{" "}
-              {query.data.external_configured
-                ? "configured"
-                : "not configured in environment"}
-            </p>
-            <Button
-              variant={query.data.external_ai_enabled ? "secondary" : "default"}
-              className="mt-4"
-              disabled={busy}
-              onClick={() =>
-                query.data.external_ai_enabled
-                  ? void enable(false)
-                  : setConfirm(true)
-              }
-            >
-              {query.data.external_ai_enabled
-                ? "Disable external AI"
-                : "Enable external AI"}
-            </Button>
-          </div>
+          <CardTitle>Display preferences</CardTitle>
+          <MotionToggle />
         </Card>
-        <Card>
-          <CardTitle>Processing configuration</CardTitle>
-          <p className="mb-5 text-[13px] text-muted">
-            Managed through environment variables. Restart the app after
-            changes.
-          </p>
-          <dl className="space-y-4 text-sm">
-            {[
-              ["Job workers", query.data.job_workers],
-              ["AI timeout", `${query.data.ai_timeout_s}s`],
-              ["PDF timeout", `${query.data.pdf_timeout_s}s`],
-              ["Upload limit", `${query.data.max_upload_mb} MB`],
-              ["PDF export", query.data.pdf_enabled ? "Enabled" : "Disabled"],
-            ].map(([label, value]) => (
-              <div
-                className="flex justify-between border-b border-border pb-3"
-                key={label}
+      </RiseIn>
+      <RiseIn stable>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Card>
+            <CardTitle>AI provider</CardTitle>
+            <Field htmlFor="default-provider" label="Default drafting provider">
+              <Select
+                id="default-provider"
+                value={query.data.default_provider}
+                onChange={async (e) => {
+                  try {
+                    await must(
+                      api.PATCH("/api/v1/settings", {
+                        body: {
+                          default_provider: e.target.value,
+                          confirm_external_transfer: false,
+                        },
+                      }),
+                    );
+                    void client.invalidateQueries({ queryKey: ["settings"] });
+                  } catch (error) {
+                    toast.error(message(error));
+                  }
+                }}
               >
-                <dt className="text-muted">{label}</dt>
-                <dd className="font-medium">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <Button asChild variant="secondary" className="mt-5">
-            <Link to="/settings/audit">View audit log</Link>
-          </Button>
-        </Card>
-      </div>
+                {query.data.providers.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {providerNames[kind] || kind}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <div className="mt-6 border-t border-border pt-5">
+              <h3 className="text-sm font-semibold">
+                External AI data transfer
+              </h3>
+              <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                External providers receive research text off-site. Administrator
+                consent is required and each conversion is recorded in the audit
+                log.
+              </p>
+              <p className="mt-3 text-[13px] text-muted">
+                Endpoint credentials:{" "}
+                {query.data.external_configured
+                  ? "configured"
+                  : "not configured in environment"}
+              </p>
+              <Button
+                variant={
+                  query.data.external_ai_enabled ? "secondary" : "default"
+                }
+                className="mt-4"
+                disabled={busy}
+                onClick={() =>
+                  query.data.external_ai_enabled
+                    ? void enable(false)
+                    : setConfirm(true)
+                }
+              >
+                {query.data.external_ai_enabled
+                  ? "Disable external AI"
+                  : "Enable external AI"}
+              </Button>
+            </div>
+          </Card>
+          <Card>
+            <CardTitle>Processing configuration</CardTitle>
+            <p className="mb-5 text-[13px] text-muted">
+              Managed through environment variables. Restart the app after
+              changes.
+            </p>
+            <dl className="space-y-4 text-sm">
+              {[
+                ["Job workers", query.data.job_workers],
+                ["AI timeout", `${query.data.ai_timeout_s}s`],
+                ["PDF timeout", `${query.data.pdf_timeout_s}s`],
+                ["Upload limit", `${query.data.max_upload_mb} MB`],
+                ["PDF export", query.data.pdf_enabled ? "Enabled" : "Disabled"],
+              ].map(([label, value]) => (
+                <div
+                  className="flex justify-between border-b border-border pb-3"
+                  key={label}
+                >
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Button asChild variant="secondary" className="mt-5">
+              <Link to="/settings/audit">View audit log</Link>
+            </Button>
+          </Card>
+        </div>
+      </RiseIn>
       <Dialog
         open={confirm}
         onOpenChange={setConfirm}

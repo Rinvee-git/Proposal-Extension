@@ -1,0 +1,116 @@
+{
+  "sections": [
+    {
+      "key": "proposal_number",
+      "label": "Proposal number"
+    },
+    {
+      "key": "extension_type",
+      "label": "Extension type (Program, Project, Activity or Others)"
+    },
+    {
+      "key": "proponents",
+      "label": "Proponent(s)"
+    },
+    {
+      "key": "department",
+      "label": "Department / Unit / Office"
+    },
+    {
+      "key": "priority_program",
+      "label": "Priority program"
+    },
+    {
+      "key": "implementing_agencies",
+      "label": "Implementing agency(ies)"
+    },
+    {
+      "key": "collaborating_agencies",
+      "label": "Collaborating agencies"
+    },
+    {
+      "key": "project_sites",
+      "label": "Project sites"
+    },
+    {
+      "key": "project_duration",
+      "label": "Project duration"
+    },
+    {
+      "key": "target_beneficiaries",
+      "label": "Target beneficiaries"
+    },
+    {
+      "key": "proposed_budget",
+      "label": "Proposed budget and counterpart sharing"
+    },
+    {
+      "key": "agenda",
+      "label": "Extension services agenda / priorities"
+    },
+    {
+      "key": "sdg",
+      "label": "Sustainable Development Goals"
+    },
+    {
+      "key": "rationale",
+      "label": "Rationale (research evidence, gender issues, RIES alignment and proponent capability)"
+    },
+    {
+      "key": "general_objective",
+      "label": "General objective (identified needs, RIES agenda and GAD principles)"
+    },
+    {
+      "key": "specific_objectives",
+      "label": "Specific SMART objectives, including GAD"
+    },
+    {
+      "key": "impact_pathways",
+      "label": "Impact pathways: activities to outcomes and impacts"
+    },
+    {
+      "key": "implementation_strategies",
+      "label": "Implementation strategies and beneficiary selection criteria"
+    },
+    {
+      "key": "activity_design",
+      "label": "Activity design: topics, hours, discrete outcomes and person in charge (4-column table)"
+    },
+    {
+      "key": "timetable",
+      "label": "Activity timetable / GANTT (activities plus 13 date columns; 14 columns)"
+    },
+    {
+      "key": "roles_responsibilities",
+      "label": "Roles and responsibilities of agencies and beneficiaries"
+    },
+    {
+      "key": "management",
+      "label": "Management matrix: proponent, male, female, involvement, duties, expertise (6 columns)"
+    },
+    {
+      "key": "organizational_structure",
+      "label": "Organizational structure"
+    },
+    {
+      "key": "monitoring_evaluation",
+      "label": "Monitoring and evaluation, frequency and sex-disaggregated indicators"
+    },
+    {
+      "key": "risks_benefits",
+      "label": "Risks and benefits: deliverable, risk, contingency, mitigation, benefits (5 columns)"
+    },
+    {
+      "key": "sustainability",
+      "label": "Sustainability: objectives, expected outcomes, after 6 months, after a year (4-column table)"
+    },
+    {
+      "key": "expected_outcomes",
+      "label": "Expected outcomes and 6P outputs"
+    },
+    {
+      "key": "budget_requirements",
+      "label": "Budget: item, unit, quantity, unit price, SLSU, counterpart, total (7 columns; include totals)"
+    }
+  ]
+}

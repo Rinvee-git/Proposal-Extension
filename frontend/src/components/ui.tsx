@@ -10,9 +10,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-white hover:bg-primary-dark",
+        default:
+          "motion-primary bg-primary text-primary-foreground hover:bg-primary-dark",
         secondary:
-          "border border-border bg-white text-foreground hover:bg-background",
+          "border border-border bg-surface text-foreground hover:bg-background",
         ghost: "text-muted hover:bg-primary-tint hover:text-primary-dark",
         destructive: "bg-red-700 text-white hover:bg-red-800",
       },
@@ -42,7 +43,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-white p-5 shadow-[0_2px_4px_#1c232103]",
+        "rounded-xl border border-border bg-surface p-5 shadow-[0_2px_4px_#1c232103]",
         className,
       )}
       {...props}
@@ -59,7 +60,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "min-h-11 w-full rounded-lg border border-border bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-50",
+      "min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-50",
       className,
     )}
     {...props}
@@ -74,7 +75,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "min-h-11 w-full rounded-lg border border-border bg-white px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary",
+        "min-h-11 w-full rounded-lg border border-border bg-surface px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary",
         className,
       )}
       {...props}
@@ -117,8 +118,10 @@ export function Progress({ value }: { value: number }) {
       aria-label="Job progress"
     >
       <div
-        className="h-full rounded-full bg-primary transition-all"
-        style={{ width: `${value}%` }}
+        className="h-full origin-left rounded-full bg-primary"
+        style={{
+          transform: `scaleX(${Math.max(0, Math.min(100, value)) / 100})`,
+        }}
       />
     </div>
   );
@@ -129,7 +132,7 @@ export function Header({
   children,
 }: React.PropsWithChildren<{ title: string; subtitle: string }>) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4">
+    <header className="motion-fade flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
@@ -180,8 +183,8 @@ export function ErrorState({
 export function Loading() {
   return (
     <div className="space-y-4" role="status" aria-label="Loading">
-      <div className="h-5 w-40 animate-pulse rounded bg-border" />
-      <div className="h-24 animate-pulse rounded-xl bg-border/40" />
+      <div className="h-5 w-40 rounded bg-border" />
+      <div className="h-24 rounded-xl bg-border/40" />
       <span className="sr-only">Loading…</span>
     </div>
   );
@@ -214,7 +217,7 @@ export function Dialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm" />
         <DialogPrimitive.Content
-          className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-white p-6 shadow-xl"
+          className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-surface p-6 shadow-xl"
           aria-describedby={undefined}
         >
           <DialogPrimitive.Title className="mb-4 pr-10 text-lg font-bold">

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertCircle, Check, FileText, UploadCloud } from "lucide-react";
+import { AlertCircle, Check, FileText } from "lucide-react";
+import { DepthCard, RiseIn, LayerStack } from "../components/motion";
 import { toast } from "sonner";
 import { api, must, uploadSource, type Structure } from "../lib/api";
 import { useJob, useSettings, useTemplates } from "../lib/queries";
@@ -31,6 +32,7 @@ export default function NewConversion() {
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File>();
+  const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -180,93 +182,109 @@ export default function NewConversion() {
       {!!error && <ErrorState error={error} />}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]">
         <div className="space-y-5">
-          <Card>
-            <CardTitle>Source document</CardTitle>
-            {!id || !project.data?.source_name ? (
-              <>
-                <Field label="Project title" htmlFor="project-title">
-                  <Input
-                    id="project-title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="A name for this research project"
-                    maxLength={255}
-                  />
-                </Field>
-                <div
-                  className="mt-4 rounded-xl border-2 border-dashed border-border bg-background/50 px-6 py-9 text-center"
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    if (!busy) choose(e.dataTransfer.files[0]);
-                  }}
-                >
-                  <UploadCloud
-                    size={32}
-                    className="mx-auto mb-4 text-primary"
-                  />
-                  <p className="font-semibold">Drop a .docx or .pdf here</p>
-                  <p className="mt-2 text-[13px] text-muted">
-                    Type, size and checksum are validated on upload
-                  </p>
-                  <input
-                    ref={input}
-                    type="file"
-                    accept=".docx,.pdf"
-                    className="sr-only"
-                    aria-label="Source document"
-                    onChange={(e) => choose(e.target.files?.[0])}
-                  />
-                  <Button
-                    className="mt-5"
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() => input.current?.click()}
+          <RiseIn stable>
+            <DepthCard>
+              <CardTitle>Source document</CardTitle>
+              {!id || !project.data?.source_name ? (
+                <>
+                  <Field label="Project title" htmlFor="project-title">
+                    <Input
+                      id="project-title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="A name for this research project"
+                      maxLength={255}
+                    />
+                  </Field>
+                  <div
+                    className="motion-drop mt-4 rounded-xl border-2 border-dashed border-border bg-background/50 px-6 py-9 text-center"
+                    data-dragging={dragging}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      if (!busy) setDragging(true);
+                    }}
+                    onDragLeave={(e) => {
+                      if (
+                        !e.currentTarget.contains(
+                          e.relatedTarget as Node | null,
+                        )
+                      )
+                        setDragging(false);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragging(false);
+                      if (!busy) choose(e.dataTransfer.files[0]);
+                    }}
                   >
-                    Choose file
-                  </Button>
-                </div>
-                {file && (
-                  <div className="mt-4 flex items-center gap-3 rounded-lg bg-primary-tint p-3">
-                    <FileText size={20} className="text-primary" />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {file.name}
-                      </p>
+                    <div className="flex justify-center">
+                      <LayerStack running={!busy} />
+                    </div>
+                    <p className="font-semibold">Drop a .docx or .pdf here</p>
+                    <p className="mt-2 text-[13px] text-muted">
+                      Type, size and checksum are validated on upload
+                    </p>
+                    <input
+                      ref={input}
+                      type="file"
+                      accept=".docx,.pdf"
+                      className="sr-only"
+                      aria-label="Source document"
+                      onChange={(e) => choose(e.target.files?.[0])}
+                    />
+                    <Button
+                      className="mt-5"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() => input.current?.click()}
+                    >
+                      Choose file
+                    </Button>
+                  </div>
+                  {file && (
+                    <div className="mt-4 flex items-center gap-3 rounded-lg bg-primary-tint p-3">
+                      <FileText size={20} className="text-primary" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {file.name}
+                        </p>
+                        <p className="text-xs text-muted">
+                          {(file.size / 1024).toFixed(1)} KB
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  {busy && (
+                    <div className="mt-4 space-y-2">
+                      <Progress value={progress} />
                       <p className="text-xs text-muted">
-                        {(file.size / 1024).toFixed(1)} KB
+                        Uploading {progress}%
                       </p>
                     </div>
+                  )}
+                  <Button
+                    className="mt-5"
+                    disabled={!file || busy}
+                    onClick={() => void upload()}
+                  >
+                    {busy ? "Uploading…" : "Upload and preview extraction"}
+                  </Button>
+                </>
+              ) : (
+                <div className="flex items-center gap-3 rounded-lg bg-primary-tint p-4">
+                  <FileText size={24} className="text-primary" />
+                  <div>
+                    <p className="text-sm font-semibold">
+                      {project.data.source_name}
+                    </p>
+                    <p className="mt-1 text-[13px] text-muted">
+                      Uploaded and validated · {project.data.title}
+                    </p>
                   </div>
-                )}
-                {busy && (
-                  <div className="mt-4 space-y-2">
-                    <Progress value={progress} />
-                    <p className="text-xs text-muted">Uploading {progress}%</p>
-                  </div>
-                )}
-                <Button
-                  className="mt-5"
-                  disabled={!file || busy}
-                  onClick={() => void upload()}
-                >
-                  {busy ? "Uploading…" : "Upload and preview extraction"}
-                </Button>
-              </>
-            ) : (
-              <div className="flex items-center gap-3 rounded-lg bg-primary-tint p-4">
-                <FileText size={24} className="text-primary" />
-                <div>
-                  <p className="text-sm font-semibold">
-                    {project.data.source_name}
-                  </p>
-                  <p className="mt-1 text-[13px] text-muted">
-                    Uploaded and validated · {project.data.title}
-                  </p>
                 </div>
-              </div>
-            )}
-          </Card>
+              )}
+            </DepthCard>
+          </RiseIn>
           {!!id && !jobId && (
             <Card>
               <CardTitle>Extraction preview</CardTitle>
@@ -318,106 +336,108 @@ export default function NewConversion() {
               )}
             </Card>
           )}
-          <Card>
-            <CardTitle>Options</CardTitle>
-            {templates.error ? (
-              <ErrorState error={templates.error} />
-            ) : settings.error ? (
-              <ErrorState error={settings.error} />
-            ) : (
-              <>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Field label="Proposal template" htmlFor="template">
-                    <Select
-                      id="template"
-                      value={chosenTemplate}
-                      onChange={(e) => setTemplate(e.target.value)}
-                      disabled={!!jobId}
-                    >
-                      <option value="">Choose a template</option>
-                      {templates.data?.items
-                        .filter((t) => t.is_active)
-                        .map((t) => (
-                          <option key={t.uuid} value={t.uuid}>
-                            {t.name} · {t.version}
+          <RiseIn stable>
+            <DepthCard>
+              <CardTitle>Options</CardTitle>
+              {templates.error ? (
+                <ErrorState error={templates.error} />
+              ) : settings.error ? (
+                <ErrorState error={settings.error} />
+              ) : (
+                <>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field label="Proposal template" htmlFor="template">
+                      <Select
+                        id="template"
+                        value={chosenTemplate}
+                        onChange={(e) => setTemplate(e.target.value)}
+                        disabled={!!jobId}
+                      >
+                        <option value="">Choose a template</option>
+                        {templates.data?.items
+                          .filter((t) => t.is_active)
+                          .map((t) => (
+                            <option key={t.uuid} value={t.uuid}>
+                              {t.name} · {t.version}
+                            </option>
+                          ))}
+                      </Select>
+                    </Field>
+                    <Field label="AI provider" htmlFor="provider">
+                      <Select
+                        id="provider"
+                        value={chosenProvider}
+                        onChange={(e) => setProvider(e.target.value)}
+                        disabled={!!jobId}
+                      >
+                        {settings.data?.providers.map((kind) => (
+                          <option key={kind} value={kind}>
+                            {providerNames[kind] || kind}
                           </option>
                         ))}
-                    </Select>
-                  </Field>
-                  <Field label="AI provider" htmlFor="provider">
-                    <Select
-                      id="provider"
-                      value={chosenProvider}
-                      onChange={(e) => setProvider(e.target.value)}
-                      disabled={!!jobId}
-                    >
-                      {settings.data?.providers.map((kind) => (
-                        <option key={kind} value={kind}>
-                          {providerNames[kind] || kind}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                </div>
-                <div
-                  className={`mt-4 flex items-start gap-2 rounded-lg p-3 text-[13px] leading-relaxed ${chosenProvider === "external" ? "border border-amber-200 bg-amber-50 text-amber-900" : "text-muted"}`}
-                  role={chosenProvider === "external" ? "alert" : undefined}
-                >
-                  <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                  <p>
-                    External providers send document text off-site and are
-                    recorded in the audit log.
-                  </p>
-                </div>
-                {!templates.isPending &&
-                  !templates.data?.items.some((t) => t.is_active) && (
-                    <p className="mt-3 text-sm text-muted">
-                      An administrator needs to upload an active template in
-                      Templates.
-                    </p>
-                  )}
-                {!!id && !jobId && (
-                  <Button
-                    className="mt-4 w-full"
-                    disabled={
-                      busy ||
-                      !displayedStructure ||
-                      !chosenTemplate ||
-                      !!preview.error
-                    }
-                    onClick={() => void generate()}
+                      </Select>
+                    </Field>
+                  </div>
+                  <div
+                    className={`mt-4 flex items-start gap-2 rounded-lg p-3 text-[13px] leading-relaxed ${chosenProvider === "external" ? "border border-amber-200 bg-amber-50 text-amber-900" : "text-muted"}`}
+                    role={chosenProvider === "external" ? "alert" : undefined}
                   >
-                    {busy
-                      ? "Starting…"
-                      : chosenProvider === "disabled"
-                        ? "Create manual draft"
-                        : "Generate proposal"}
-                  </Button>
-                )}
-                {job.data &&
-                  ["failed", "cancelled"].includes(job.data.status) && (
+                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                    <p>
+                      External providers send document text off-site and are
+                      recorded in the audit log.
+                    </p>
+                  </div>
+                  {!templates.isPending &&
+                    !templates.data?.items.some((t) => t.is_active) && (
+                      <p className="mt-3 text-sm text-muted">
+                        An administrator needs to upload an active template in
+                        Templates.
+                      </p>
+                    )}
+                  {!!id && !jobId && (
                     <Button
-                      variant="secondary"
-                      className="mt-4"
-                      onClick={async () => {
-                        try {
-                          await must(
-                            api.POST("/api/v1/jobs/{uuid}/retry", {
-                              params: { path: { uuid: job.data.uuid } },
-                            }),
-                          );
-                          void job.refetch();
-                        } catch (e) {
-                          toast.error(message(e));
-                        }
-                      }}
+                      className="mt-4 w-full"
+                      disabled={
+                        busy ||
+                        !displayedStructure ||
+                        !chosenTemplate ||
+                        !!preview.error
+                      }
+                      onClick={() => void generate()}
                     >
-                      Retry job
+                      {busy
+                        ? "Starting…"
+                        : chosenProvider === "disabled"
+                          ? "Create manual draft"
+                          : "Generate proposal"}
                     </Button>
                   )}
-              </>
-            )}
-          </Card>
+                  {job.data &&
+                    ["failed", "cancelled"].includes(job.data.status) && (
+                      <Button
+                        variant="secondary"
+                        className="mt-4"
+                        onClick={async () => {
+                          try {
+                            await must(
+                              api.POST("/api/v1/jobs/{uuid}/retry", {
+                                params: { path: { uuid: job.data.uuid } },
+                              }),
+                            );
+                            void job.refetch();
+                          } catch (e) {
+                            toast.error(message(e));
+                          }
+                        }}
+                      >
+                        Retry job
+                      </Button>
+                    )}
+                </>
+              )}
+            </DepthCard>
+          </RiseIn>
           <Link
             className="inline-flex min-h-11 items-center text-sm font-medium text-primary"
             to="/projects"

@@ -1,0 +1,316 @@
+@layer base {
+  :root {
+    --page-glow: #d7ece9;
+    --card-rest:
+      0 1px 2px rgba(16, 40, 36, 0.06), 0 8px 24px -12px rgba(16, 40, 36, 0.18);
+    --card-hover:
+      0 2px 4px rgba(16, 40, 36, 0.08), 0 22px 40px -16px rgba(16, 40, 36, 0.3);
+    --button-rest: 0 6px 14px -6px rgba(15, 118, 110, 0.7);
+    --button-hover: 0 12px 20px -8px rgba(15, 118, 110, 0.8);
+    --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --motion-hover: 350ms;
+    --motion-entrance: 700ms;
+    --plane-border: #0f766e;
+    --plane-one: rgba(15, 118, 110, 0.14);
+    --plane-two: rgba(15, 118, 110, 0.28);
+    --plane-three: rgba(15, 118, 110, 0.9);
+    --shimmer-one: #0f766e;
+    --shimmer-two: #2ab3a6;
+    --pulse-ring: rgba(29, 74, 143, 0.15);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page-glow: #193c37;
+      --card-rest:
+        0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+      --card-hover:
+        0 2px 4px rgba(0, 0, 0, 0.3), 0 22px 40px -16px rgba(0, 0, 0, 0.7);
+      --button-rest: 0 6px 14px -6px rgba(28, 167, 153, 0.4);
+      --button-hover: 0 12px 20px -8px rgba(28, 167, 153, 0.55);
+      --plane-border: #69d9ca;
+      --plane-one: rgba(105, 217, 202, 0.14);
+      --plane-two: rgba(105, 217, 202, 0.28);
+      --plane-three: rgba(105, 217, 202, 0.9);
+      --shimmer-one: #1ba898;
+      --shimmer-two: #80e2d5;
+      --pulse-ring: rgba(136, 188, 255, 0.2);
+    }
+  }
+}
+@layer components {
+  .app-glow {
+    background-image: radial-gradient(
+      900px 500px at 85% -10%,
+      var(--page-glow),
+      transparent 60%
+    );
+  }
+  .depth-shell {
+    position: relative;
+    border-radius: 12px;
+  }
+  .depth-card {
+    box-shadow: var(--card-rest);
+  }
+  .depth-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--card-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-hover) var(--motion-ease);
+  }
+  .depth-shell {
+    transition: transform var(--motion-hover) var(--motion-ease);
+  }
+  .motion-rise {
+    animation: motion-rise var(--motion-entrance) var(--motion-ease)
+      var(--rise-delay, 0ms) backwards;
+  }
+  .motion-fade {
+    animation: motion-fade 200ms ease-out var(--rise-delay, 0ms) backwards;
+  }
+  .motion-route {
+    animation: motion-fade 200ms ease-out;
+  }
+  .motion-version {
+    animation: motion-version 200ms ease-out;
+  }
+  .layer-stage {
+    width: 96px;
+    height: 80px;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+  .layer-large {
+    width: 144px;
+    height: 112px;
+    margin: 0 auto 12px;
+  }
+  .layer-large .layer-stack {
+    left: 24px;
+    top: 16px;
+  }
+  .layer-stack {
+    width: 96px;
+    height: 80px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(600px) rotateX(60deg) rotateZ(-35deg);
+    animation: motion-float 5s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  .layer-stack i {
+    position: absolute;
+    inset: 14px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--plane-border);
+    background: var(--plane-one);
+  }
+  .layer-stack i:nth-child(2) {
+    transform: translateZ(16px);
+    background: var(--plane-two);
+  }
+  .layer-stack i:nth-child(3) {
+    transform: translateZ(32px);
+    background: var(--plane-three);
+  }
+  .shimmer-progress [role="progressbar"] > div {
+    position: relative;
+    overflow: hidden;
+  }
+  .shimmer-progress [role="progressbar"] > div::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 200%;
+    background: linear-gradient(
+      90deg,
+      var(--shimmer-one),
+      var(--shimmer-two),
+      var(--shimmer-one)
+    );
+    animation: motion-shimmer 1.6s linear infinite;
+    animation-play-state: paused;
+    opacity: 0;
+  }
+  .motion-status {
+    position: relative;
+  }
+  .motion-status::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    border: 3px solid var(--pulse-ring);
+    border-radius: 8px;
+    opacity: 0;
+    animation: motion-ring 1.6s ease-out infinite;
+    animation-play-state: paused;
+  }
+  [data-motion-active="true"] .layer-stack,
+  .shimmer-progress[data-motion-active="true"]
+    [role="progressbar"]
+    > div::after,
+  .motion-status[data-motion-active="true"]::after {
+    animation-play-state: running;
+  }
+  .shimmer-progress[data-motion-active="true"]
+    [role="progressbar"]
+    > div::after {
+    opacity: 1;
+  }
+  .motion-primary {
+    position: relative;
+    box-shadow: var(--button-rest);
+    transition: transform 300ms var(--motion-ease);
+  }
+  .motion-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--button-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms var(--motion-ease);
+  }
+  .motion-nav {
+    transition: transform 250ms var(--motion-ease);
+  }
+  .motion-drop {
+    transition: transform 250ms var(--motion-ease);
+  }
+  .motion-drop[data-dragging="true"] {
+    border-color: var(--plane-border);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    @supports (transform-style: preserve-3d) {
+      .depth-hover:not(
+          :has(input, textarea, select, table, [contenteditable])
+        ):hover {
+        transform: perspective(900px) translateY(-4px)
+          rotateX(var(--tilt-x, 2deg)) rotateY(var(--tilt-y, -2.5deg));
+      }
+      .depth-hover:not(
+          :has(input, textarea, select, table, [contenteditable])
+        ):hover::after {
+        opacity: 1;
+      }
+      .motion-nav:not([aria-current="page"]):hover {
+        transform: perspective(500px) translateX(4px) rotateY(-6deg);
+      }
+    }
+    .motion-primary:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+    .motion-primary:not(:disabled):hover::after {
+      opacity: 1;
+    }
+  }
+  /* Controls and tabular content always keep a stable coordinate system. */
+  .motion-drop[data-dragging="true"] {
+    transform: translateY(-2px);
+  }
+  @supports not (transform-style: preserve-3d) {
+    .layer-stack,
+    .layer-stack i {
+      transform: none;
+      animation: none;
+    }
+    .layer-stack i:nth-child(2) {
+      inset: 20px 12px 8px 24px;
+    }
+    .layer-stack i:nth-child(3) {
+      inset: 26px 6px 2px 30px;
+    }
+    .motion-rise {
+      animation-name: motion-fade;
+    }
+  }
+}
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(28px) rotateX(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes motion-version {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes motion-float {
+  0%,
+  100% {
+    transform: perspective(600px) rotateX(60deg) rotateZ(-35deg) translateZ(0);
+  }
+  50% {
+    transform: perspective(600px) rotateX(60deg) rotateZ(-22deg)
+      translateZ(12px);
+  }
+}
+@keyframes motion-shimmer {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes motion-ring {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.18, 1.35);
+    opacity: 0;
+  }
+}
+/* Also catches third-party skeletons/toasts and portals; reduced motion is absolute. */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-reduce-motion="true"] .depth-shell,
+html[data-reduce-motion="true"] .motion-primary,
+html[data-reduce-motion="true"] .motion-nav,
+html[data-reduce-motion="true"] .motion-drop {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .depth-shell,
+  .motion-primary,
+  .motion-nav,
+  .motion-drop {
+    transform: none !important;
+  }
+}

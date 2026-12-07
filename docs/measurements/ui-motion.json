@@ -1,0 +1,448 @@
+{
+  "before": {
+    "phase": "before",
+    "timestamp": "2026-12-07T14:32:14.715Z",
+    "fixture": "20 projects; editor 400 paragraphs, same origin fixture API",
+    "screens": {
+      "projects": {
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "performance": 97,
+        "accessibility": 100,
+        "metrics": {
+          "first-contentful-paint": 727.7973000000001,
+          "largest-contentful-paint": 883.69595,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.09429117857996654,
+          "speed-index": 727.7973000000001
+        },
+        "failedAudits": [
+          {
+            "id": "first-contentful-paint",
+            "title": "First Contentful Paint",
+            "score": 0.97
+          },
+          {
+            "id": "largest-contentful-paint",
+            "title": "Largest Contentful Paint",
+            "score": 0.97
+          },
+          {
+            "id": "cumulative-layout-shift",
+            "title": "Cumulative Layout Shift",
+            "score": 0.91
+          },
+          {
+            "id": "uses-long-cache-ttl",
+            "title": "Serve static assets with an efficient cache policy",
+            "score": 0.5
+          },
+          {
+            "id": "render-blocking-resources",
+            "title": "Eliminate render-blocking resources",
+            "score": 0
+          },
+          {
+            "id": "unused-css-rules",
+            "title": "Reduce unused CSS",
+            "score": 0
+          },
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "score": 0
+          },
+          {
+            "id": "uses-text-compression",
+            "title": "Enable text compression",
+            "score": 0
+          },
+          {
+            "id": "cache-insight",
+            "title": "Use efficient cache lifetimes",
+            "score": 0
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "title": "Network dependency tree",
+            "score": 0
+          },
+          {
+            "id": "render-blocking-insight",
+            "title": "Render blocking requests",
+            "score": 0
+          }
+        ]
+      },
+      "editor": {
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "performance": 94,
+        "accessibility": 100,
+        "metrics": {
+          "first-contentful-paint": 1111.11165,
+          "largest-contentful-paint": 1399.4822000000001,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 4.240055014306465e-05,
+          "speed-index": 1111.11165
+        },
+        "failedAudits": [
+          {
+            "id": "first-contentful-paint",
+            "title": "First Contentful Paint",
+            "score": 0.8
+          },
+          {
+            "id": "largest-contentful-paint",
+            "title": "Largest Contentful Paint",
+            "score": 0.84
+          },
+          {
+            "id": "speed-index",
+            "title": "Speed Index",
+            "score": 0.95
+          },
+          {
+            "id": "interactive",
+            "title": "Time to Interactive",
+            "score": 0.99
+          },
+          {
+            "id": "largest-contentful-paint-element",
+            "title": "Largest Contentful Paint element",
+            "score": 0
+          },
+          {
+            "id": "uses-long-cache-ttl",
+            "title": "Serve static assets with an efficient cache policy",
+            "score": 0.5
+          },
+          {
+            "id": "render-blocking-resources",
+            "title": "Eliminate render-blocking resources",
+            "score": 0
+          },
+          {
+            "id": "unused-css-rules",
+            "title": "Reduce unused CSS",
+            "score": 0
+          },
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "score": 0
+          },
+          {
+            "id": "uses-text-compression",
+            "title": "Enable text compression",
+            "score": 0
+          },
+          {
+            "id": "cache-insight",
+            "title": "Use efficient cache lifetimes",
+            "score": 0
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "title": "Network dependency tree",
+            "score": 0
+          },
+          {
+            "id": "render-blocking-insight",
+            "title": "Render blocking requests",
+            "score": 0
+          }
+        ]
+      }
+    },
+    "bundle": {
+      ".js": {
+        "files": [
+          "index-EdY0QmM3.js",
+          "ProposalEditor-xEDXlXyG.js"
+        ],
+        "bytes": 794626,
+        "gzipBytes": 247213
+      },
+      ".css": {
+        "files": [
+          "index-CPHWM5n9.css"
+        ],
+        "bytes": 30539,
+        "gzipBytes": 5999
+      }
+    },
+    "typing": {
+      "characters": 192,
+      "inputToNextRafMs": {
+        "median": 1.899999976158142,
+        "p95": 3,
+        "max": 10.799999982118607
+      },
+      "longTasksMs": [],
+      "movingEditorAncestors": []
+    }
+  },
+  "after": {
+    "phase": "after",
+    "timestamp": "2026-12-07T14:42:46.484Z",
+    "fixture": "20 projects; editor 400 paragraphs, same origin fixture API",
+    "screens": {
+      "projects": {
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "performance": 99,
+        "accessibility": 100,
+        "metrics": {
+          "first-contentful-paint": 744.3985,
+          "largest-contentful-paint": 878.09775,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0,
+          "speed-index": 919.8511556815345
+        },
+        "failedAudits": [
+          {
+            "id": "first-contentful-paint",
+            "title": "First Contentful Paint",
+            "score": 0.96
+          },
+          {
+            "id": "largest-contentful-paint",
+            "title": "Largest Contentful Paint",
+            "score": 0.97
+          },
+          {
+            "id": "speed-index",
+            "title": "Speed Index",
+            "score": 0.98
+          },
+          {
+            "id": "uses-long-cache-ttl",
+            "title": "Serve static assets with an efficient cache policy",
+            "score": 0.5
+          },
+          {
+            "id": "render-blocking-resources",
+            "title": "Eliminate render-blocking resources",
+            "score": 0
+          },
+          {
+            "id": "unused-css-rules",
+            "title": "Reduce unused CSS",
+            "score": 0
+          },
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "score": 0
+          },
+          {
+            "id": "uses-text-compression",
+            "title": "Enable text compression",
+            "score": 0
+          },
+          {
+            "id": "cache-insight",
+            "title": "Use efficient cache lifetimes",
+            "score": 0
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "title": "Network dependency tree",
+            "score": 0
+          },
+          {
+            "id": "render-blocking-insight",
+            "title": "Render blocking requests",
+            "score": 0
+          }
+        ]
+      },
+      "editor": {
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "performance": 93,
+        "accessibility": 100,
+        "metrics": {
+          "first-contentful-paint": 1142.7427500000001,
+          "largest-contentful-paint": 1353.6570000000002,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 1.264985078716152e-05,
+          "speed-index": 1142.7427500000001
+        },
+        "failedAudits": [
+          {
+            "id": "first-contentful-paint",
+            "title": "First Contentful Paint",
+            "score": 0.78
+          },
+          {
+            "id": "largest-contentful-paint",
+            "title": "Largest Contentful Paint",
+            "score": 0.85
+          },
+          {
+            "id": "speed-index",
+            "title": "Speed Index",
+            "score": 0.94
+          },
+          {
+            "id": "interactive",
+            "title": "Time to Interactive",
+            "score": 0.99
+          },
+          {
+            "id": "largest-contentful-paint-element",
+            "title": "Largest Contentful Paint element",
+            "score": 0
+          },
+          {
+            "id": "uses-long-cache-ttl",
+            "title": "Serve static assets with an efficient cache policy",
+            "score": 0.5
+          },
+          {
+            "id": "render-blocking-resources",
+            "title": "Eliminate render-blocking resources",
+            "score": 0
+          },
+          {
+            "id": "unused-css-rules",
+            "title": "Reduce unused CSS",
+            "score": 0
+          },
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "score": 0
+          },
+          {
+            "id": "uses-text-compression",
+            "title": "Enable text compression",
+            "score": 0
+          },
+          {
+            "id": "cache-insight",
+            "title": "Use efficient cache lifetimes",
+            "score": 0
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "title": "Network dependency tree",
+            "score": 0
+          },
+          {
+            "id": "render-blocking-insight",
+            "title": "Render blocking requests",
+            "score": 0
+          }
+        ]
+      }
+    },
+    "bundle": {
+      ".js": {
+        "files": [
+          "index-DluK_dKG.js",
+          "ProposalEditor-CaBJTy2E.js"
+        ],
+        "bytes": 799631,
+        "gzipBytes": 248798
+      },
+      ".css": {
+        "files": [
+          "index-BQCuKknk.css"
+        ],
+        "bytes": 37879,
+        "gzipBytes": 7649
+      }
+    },
+    "typing": {
+      "characters": 192,
+      "inputToNextRafMs": {
+        "median": 2,
+        "p95": 3.399999976158142,
+        "max": 9
+      },
+      "longTasksMs": [],
+      "movingEditorAncestors": []
+    }
+  },
+  "browser_verification": [
+    {
+      "name": "Chrome",
+      "version": "158.0.8127.108",
+      "status": "passed",
+      "checks": [
+        "hover / active navigation",
+        "offscreen pause",
+        "forced reduced motion + persistence",
+        "system reduced motion",
+        "stable editor ancestors + typing/autosave",
+        "focus ring",
+        "Settings toggle synchronization",
+        "Jobs no loops",
+        "drag feedback",
+        "mobile menu",
+        "dark rendering",
+        "no console exceptions"
+      ]
+    },
+    {
+      "name": "Edge",
+      "version": "158.0.4370.61",
+      "status": "passed",
+      "checks": [
+        "hover / active navigation",
+        "offscreen pause",
+        "forced reduced motion + persistence",
+        "system reduced motion",
+        "stable editor ancestors + typing/autosave",
+        "focus ring",
+        "Settings toggle synchronization",
+        "Jobs no loops",
+        "drag feedback",
+        "mobile menu",
+        "dark rendering",
+        "no console exceptions"
+      ]
+    },
+    {
+      "name": "Firefox",
+      "version": "159.0",
+      "status": "passed",
+      "checks": [
+        "hover / active navigation",
+        "offscreen pause",
+        "forced reduced motion + persistence",
+        "system reduced motion",
+        "stable editor ancestors + typing/autosave",
+        "focus ring",
+        "Settings toggle synchronization",
+        "Jobs no loops",
+        "drag feedback",
+        "mobile menu",
+        "dark rendering",
+        "no console exceptions"
+      ]
+    },
+    {
+      "name": "WebKit",
+      "version": "27.2",
+      "status": "passed",
+      "checks": [
+        "hover / active navigation",
+        "offscreen pause",
+        "forced reduced motion + persistence",
+        "system reduced motion",
+        "stable editor ancestors + typing/autosave",
+        "focus ring",
+        "Settings toggle synchronization",
+        "Jobs no loops",
+        "drag feedback",
+        "mobile menu",
+        "dark rendering",
+        "no console exceptions"
+      ]
+    }
+  ]
+}

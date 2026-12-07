@@ -1,0 +1,9 @@
+{
+  "source_name": "QF-EX02 Extension Proposal.docx",
+  "source_sha256": "8e90db15e9428e1eb99d70a091b636fa4c4b6228cf5b385dcdbad5b6d3127ffa",
+  "name": "QF-EX02 Extension Proposal",
+  "version": "qf-ex02-v1",
+  "changed_parts": [
+    "word/document.xml"
+  ]
+}

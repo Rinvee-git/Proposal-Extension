@@ -1,17 +1,23 @@
 import hashlib
+import re
 import shutil
 import subprocess
 import tempfile
 import threading
 import uuid
+from copy import deepcopy
 from pathlib import Path
+from typing import cast
+from zipfile import ZipFile
 
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.oxml.text.paragraph import CT_P
 from docx.shared import Inches
 from docxtpl import DocxTemplate
 from jinja2 import StrictUndefined
 from jinja2.sandbox import SandboxedEnvironment
+from lxml import etree
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -114,10 +120,94 @@ def append_blocks(document, nodes: list[dict], level: int = 0) -> None:
                                 run.bold = True
 
 
+def plain_text(node: dict) -> str:
+    if node.get("type") == "text":
+        return node["text"]
+    separator = "" if node.get("type") in {"paragraph", "heading"} else "\n"
+    return separator.join(plain_text(child) for child in node.get("content", []))
+
+
+def bind_template_tables(template, sections: dict[str, dict]) -> dict[str, dict]:
+    """Fill institution grids marked proposal:key:start:end, retaining their furniture.
+
+    Only the first editor table is consumed; prose and further tables stay in the
+    section slot. start:end identifies the replaceable body rows, excluding the
+    retained header/footer rows. Blank drafts retain the original empty grid.
+    """
+    result = deepcopy(sections)
+    for table in template.docx.tables:
+        captions = table._tbl.xpath("./w:tblPr/w:tblCaption/@w:val")
+        if not captions or not captions[0].startswith("proposal:"):
+            continue
+        _, key, first, last = captions[0].split(":")
+        if key not in result:
+            raise ValueError("Template table key is missing from sections")
+        nodes = result[key].get("content", [])
+        node = next((item for item in nodes if item["type"] == "table"), None)
+        if node is None:
+            continue
+        start, end = int(first), int(last)
+        if not 0 <= start < end <= len(table.rows):
+            raise ValueError("Invalid template table body range")
+        rows = node["content"]
+        if all(cell["type"] == "tableHeader" for cell in rows[0]["content"]):
+            rows = rows[1:]
+        columns = len(table.columns)
+        if any(len(row["content"]) != columns for row in rows):
+            raise ValueError(f"{key} requires a {columns}-column table")
+        # A nonmerged data row preserves the reference cell widths/borders.
+        prototype = next(
+            (deepcopy(row._tr) for row in table.rows[start:end] if len(row._tr.tc_lst) == columns),
+            None,
+        )
+        if prototype is None:
+            raise ValueError("Template needs an unmerged body row")
+        anchor = table.rows[start]._tr
+        for row in rows:
+            clone = deepcopy(prototype)
+            for cell, value in zip(clone.tc_lst, row["content"], strict=True):
+                paragraph = cell.p_lst[0]
+                for child in list(cell):
+                    if child.tag != qn("w:tcPr"):
+                        cell.remove(child)
+                cell.append(paragraph)
+                for child in list(paragraph):
+                    if child.tag != qn("w:pPr"):
+                        paragraph.remove(child)
+                from docx.text.paragraph import Paragraph
+
+                target = Paragraph(paragraph, table)
+                for index, block in enumerate(value["content"]):
+                    if index:
+                        target = Paragraph(cast(CT_P, OxmlElement("w:p")), table)
+                        cell.append(target._p)
+                    inline(target, block.get("content", []))
+            anchor.addprevious(clone)
+        for row in list(table._tbl.tr_lst)[len(rows) + start : len(rows) + end]:
+            table._tbl.remove(row)
+        nodes.remove(node)
+    return result
+
+
 def render_docx(template_path: Path, title: str, sections: dict[str, dict], output: Path) -> None:
     template = DocxTemplate(str(template_path))
+    template.init_docx()
+    sections = {key: validated(value) for key, value in sections.items()}
+    sections = bind_template_tables(template, sections)
+    # Inline form fields use escaped plain text, retaining the source run styling.
+    # Narrative placeholders continue to use rich Word subdocuments.
+    with ZipFile(template_path) as archive:
+        text = "".join(
+            "".join(etree.fromstring(archive.read(name)).itertext())
+            for name in archive.namelist()
+            if name.startswith("word/") and name.endswith(".xml")
+        )
+    paragraph_keys = set(re.findall(r"\{\{p\s+(\w+)\s*\}\}", text))
     context: dict = {"title": title}
     for key, content in sections.items():
+        if key not in paragraph_keys:
+            context[key] = plain_text(content)
+            continue
         document = template.new_subdoc()
         append_blocks(document, validated(content).get("content", []))
         context[key] = document

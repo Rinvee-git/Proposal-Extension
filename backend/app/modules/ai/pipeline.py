@@ -13,8 +13,10 @@ from app.models import (
 from app.modules.ai.router import configured_providers
 from app.modules.ai.service import generate, provider
 from app.modules.documents.extraction import chunk_structure, extraction_for, structure_digest
+from app.modules.documents.service import safe_path
 from app.modules.jobs.service import JobContext, JobFailure
 from app.modules.proposals.content import content_from_paragraphs, validated
+from app.modules.templates.service import table_defaults
 
 
 def conversion(context: JobContext) -> dict:
@@ -28,6 +30,9 @@ def conversion(context: JobContext) -> dict:
         if not template:
             raise JobFailure("TEMPLATE_MISSING", "The selected template is unavailable")
         template_id, schema = template.id, template.placeholder_schema
+        template_document = db.get(Document, template.document_id)
+        assert template_document
+        grids = table_defaults(safe_path(template_document.storage_path))
         kind = params["provider"]
         if kind not in configured_providers(db):
             raise JobFailure("PROVIDER_UNAVAILABLE", "Selected AI provider is no longer authorized")
@@ -100,6 +105,10 @@ def conversion(context: JobContext) -> dict:
             return {"content": validated(content_from_paragraphs(paragraphs)), "ai_run_id": run_id}
 
         def persist(db, result, spec=spec, index=index):
+            if spec["key"] in grids and not any(
+                node["type"] == "table" for node in result["content"].get("content", [])
+            ):
+                result["content"]["content"].append(grids[spec["key"]])
             proposal = db.scalar(select(Proposal).where(Proposal.uuid == proposal_uuid))
             assert proposal
             section = db.scalar(

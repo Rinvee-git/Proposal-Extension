@@ -23,6 +23,7 @@ import {
   type EditorHandle,
 } from "../components/SectionEditor";
 import { providerNames } from "./NewConversion";
+import { DepthCard, RiseIn, StatusBadge } from "../components/motion";
 export default function ProposalEditor() {
   const { id = "" } = useParams();
   const client = useQueryClient();
@@ -44,10 +45,13 @@ export default function ProposalEditor() {
   const [jobKind, setJobKind] = useState("");
   const job = useJob(jobId);
   const notified = useRef("");
+  const previousVersion = useRef<Record<string, number>>({});
+  const [newVersion, setNewVersion] = useState(0);
   const editor = useRef<EditorHandle>(null);
   const section = query.data?.sections.find(
     (s) => s.key === (active || query.data.sections[0]?.key),
   );
+  const sectionKey = section?.key;
   const versions = useQuery({
     queryKey: ["versions", id, section?.key, versionPage],
     queryFn: () =>
@@ -61,6 +65,15 @@ export default function ProposalEditor() {
       ),
     enabled: !!section,
   });
+  useEffect(() => {
+    if (!sectionKey || versionPage !== 1) return;
+    const latest = versions.data?.items[0]?.version_no || 0;
+    const previous = previousVersion.current[sectionKey];
+    if (previous && latest > previous) setNewVersion(latest);
+    if (latest) previousVersion.current[sectionKey] = latest;
+    const timer = setTimeout(() => setNewVersion(0), 200);
+    return () => clearTimeout(timer);
+  }, [versions.data, sectionKey, versionPage]);
   useEffect(() => {
     if (
       job.data &&
@@ -142,12 +155,12 @@ export default function ProposalEditor() {
       {job.data && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-white px-4 py-3 text-sm"
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm"
         >
-          <Badge status={job.data.status}>
+          <StatusBadge status={job.data.status}>
             {jobKind === "regenerate" ? "Regeneration" : "Export"}:{" "}
             {job.data.status}
-          </Badge>
+          </StatusBadge>
           <span className="text-muted">{job.data.progress}%</span>
           {download && (
             <a
@@ -180,33 +193,35 @@ export default function ProposalEditor() {
         </div>
       )}
       <div className="grid items-start gap-5 xl:grid-cols-[210px_minmax(0,1fr)_260px]">
-        <Card className="p-3">
-          <h2 className="mb-3 px-2 pt-2 text-[15px] font-bold">Sections</h2>
-          <nav
-            aria-label="Proposal sections"
-            className="flex flex-wrap gap-1 xl:block"
-          >
-            {query.data.placeholder_schema.sections.map((spec) => (
-              <button
-                className={`min-h-11 w-full rounded-lg px-3 py-3 text-left text-sm ${section.key === spec.key ? "bg-primary-tint font-semibold text-primary-dark" : "text-muted hover:bg-background"}`}
-                key={spec.key}
-                aria-current={section.key === spec.key ? "true" : undefined}
-                onClick={async () => {
-                  try {
-                    await editor.current?.flush();
-                    setStatus("");
-                    setActive(spec.key);
-                    setVersionPage(1);
-                  } catch (e) {
-                    toast.error(message(e));
-                  }
-                }}
-              >
-                {spec.label}
-              </button>
-            ))}
-          </nav>
-        </Card>
+        <RiseIn stable>
+          <Card className="p-3">
+            <h2 className="mb-3 px-2 pt-2 text-[15px] font-bold">Sections</h2>
+            <nav
+              aria-label="Proposal sections"
+              className="flex flex-wrap gap-1 xl:block"
+            >
+              {query.data.placeholder_schema.sections.map((spec) => (
+                <button
+                  className={`min-h-11 w-full rounded-lg px-3 py-3 text-left text-sm ${section.key === spec.key ? "bg-primary-tint font-semibold text-primary-dark" : "text-muted hover:bg-background"}`}
+                  key={spec.key}
+                  aria-current={section.key === spec.key ? "true" : undefined}
+                  onClick={async () => {
+                    try {
+                      await editor.current?.flush();
+                      setStatus("");
+                      setActive(spec.key);
+                      setVersionPage(1);
+                    } catch (e) {
+                      toast.error(message(e));
+                    }
+                  }}
+                >
+                  {spec.label}
+                </button>
+              ))}
+            </nav>
+          </Card>
+        </RiseIn>
         <SectionEditor
           key={section.uuid}
           ref={editor}
@@ -215,146 +230,162 @@ export default function ProposalEditor() {
           onStatus={setStatus}
         />
         <aside className="space-y-5 ">
-          <Card>
-            <CardTitle>Draft source</CardTitle>
-            <Badge status={section.source === "ai" ? "running" : "neutral"}>
-              {section.source === "ai" ? "AI draft" : "Edited"}
-            </Badge>
-            <dl className="my-4 space-y-3 text-[13px]">
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted">Provider</dt>
-                <dd>{section.provider || "Manual"}</dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted">Validation</dt>
-                <dd>{section.validation_status}</dd>
-              </div>
-            </dl>
-            <label
-              className="mb-2 block text-[13px] font-medium"
-              htmlFor="regenerate-provider"
-            >
-              Regenerate with
-            </label>
-            <Select
-              id="regenerate-provider"
-              value={provider || settings.data?.default_provider || "disabled"}
-              onChange={(e) => setProvider(e.target.value)}
-            >
-              {settings.data?.providers.map((kind) => (
-                <option key={kind} value={kind}>
-                  {providerNames[kind] || kind}
-                </option>
-              ))}
-            </Select>
-            {(provider || settings.data?.default_provider) === "external" && (
-              <p role="alert" className="mt-3 text-[13px] text-amber-900">
-                Document text will be sent off-site.
-              </p>
-            )}
-            <Button
-              variant="secondary"
-              className="mt-4 w-full"
-              disabled={busy || !!working}
-              onClick={async () => {
-                setBusy(true);
-                try {
-                  await editor.current?.flush();
-                  const latest = await must(
-                    api.GET("/api/v1/proposals/{uuid}/sections/{key}", {
-                      params: { path: { uuid: id, key: section.key } },
-                    }),
-                  );
-                  const created = await must(
-                    api.POST(
-                      "/api/v1/proposals/{uuid}/sections/{key}/regenerate",
-                      {
-                        params: { path: { uuid: id, key: section.key } },
-                        body: {
-                          provider:
-                            provider ||
-                            settings.data?.default_provider ||
-                            "disabled",
-                          base_version: latest.current_version,
-                        },
-                      },
-                    ),
-                  );
-                  setJobId(created.uuid);
-                  setJobKind("regenerate");
-                  toast.info(
-                    "Regeneration queued. Previous versions are retained.",
-                  );
-                } catch (e) {
-                  toast.error(message(e));
-                } finally {
-                  setBusy(false);
+          <RiseIn stable>
+            <DepthCard>
+              <CardTitle>Draft source</CardTitle>
+              <Badge status={section.source === "ai" ? "running" : "neutral"}>
+                {section.source === "ai" ? "AI draft" : "Edited"}
+              </Badge>
+              <dl className="my-4 space-y-3 text-[13px]">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted">Provider</dt>
+                  <dd>{section.provider || "Manual"}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted">Validation</dt>
+                  <dd>{section.validation_status}</dd>
+                </div>
+              </dl>
+              <label
+                className="mb-2 block text-[13px] font-medium"
+                htmlFor="regenerate-provider"
+              >
+                Regenerate with
+              </label>
+              <Select
+                id="regenerate-provider"
+                value={
+                  provider || settings.data?.default_provider || "disabled"
                 }
-              }}
-            >
-              <RotateCcw size={15} />
-              Regenerate section
-            </Button>
-          </Card>
-          <Card>
-            <CardTitle>
-              <span className="flex items-center gap-2">
-                <History size={16} />
-                Versions
-              </span>
-            </CardTitle>
-            {versions.isPending ? (
-              <Loading />
-            ) : versions.error ? (
-              <ErrorState error={versions.error} />
-            ) : (
-              <div>
-                <ul className="space-y-1">
-                  {versions.data.items.map((version) => (
-                    <li key={version.version_no}>
-                      <button
-                        className="min-h-11 w-full rounded-lg px-2 py-3 text-left hover:bg-background"
-                        onClick={() => setPreview(version)}
+                onChange={(e) => setProvider(e.target.value)}
+              >
+                {settings.data?.providers.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {providerNames[kind] || kind}
+                  </option>
+                ))}
+              </Select>
+              {(provider || settings.data?.default_provider) === "external" && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-lg bg-amber-50 p-3 text-[13px] text-amber-900"
+                >
+                  Document text will be sent off-site.
+                </p>
+              )}
+              <Button
+                variant="secondary"
+                className="mt-4 w-full"
+                disabled={busy || !!working}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await editor.current?.flush();
+                    const latest = await must(
+                      api.GET("/api/v1/proposals/{uuid}/sections/{key}", {
+                        params: { path: { uuid: id, key: section.key } },
+                      }),
+                    );
+                    const created = await must(
+                      api.POST(
+                        "/api/v1/proposals/{uuid}/sections/{key}/regenerate",
+                        {
+                          params: { path: { uuid: id, key: section.key } },
+                          body: {
+                            provider:
+                              provider ||
+                              settings.data?.default_provider ||
+                              "disabled",
+                            base_version: latest.current_version,
+                          },
+                        },
+                      ),
+                    );
+                    setJobId(created.uuid);
+                    setJobKind("regenerate");
+                    toast.info(
+                      "Regeneration queued. Previous versions are retained.",
+                    );
+                  } catch (e) {
+                    toast.error(message(e));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                <RotateCcw size={15} />
+                Regenerate section
+              </Button>
+            </DepthCard>
+          </RiseIn>
+          <RiseIn stable delay={80}>
+            <DepthCard>
+              <CardTitle>
+                <span className="flex items-center gap-2">
+                  <History size={16} />
+                  Versions
+                </span>
+              </CardTitle>
+              {versions.isPending ? (
+                <Loading />
+              ) : versions.error ? (
+                <ErrorState error={versions.error} />
+              ) : (
+                <div>
+                  <ul className="space-y-1">
+                    {versions.data.items.map((version) => (
+                      <li
+                        key={version.version_no}
+                        className={
+                          newVersion === version.version_no
+                            ? "motion-version"
+                            : undefined
+                        }
                       >
-                        <span className="block text-sm font-medium">
-                          v{version.version_no} ·{" "}
-                          {version.source === "ai" ? "AI draft" : "You"}
-                        </span>
-                        <span className="mt-1 block text-xs text-muted">
-                          {relative(version.created_at)}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                {versions.data.total > 20 && (
-                  <div className="mt-3 border-t border-border pt-3">
-                    <div className="flex gap-2">
-                      <Button
-                        variant="secondary"
-                        className="flex-1 px-2"
-                        disabled={versionPage === 1}
-                        onClick={() => setVersionPage(versionPage - 1)}
-                      >
-                        Previous
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        className="flex-1 px-2"
-                        disabled={versionPage * 20 >= versions.data.total}
-                        onClick={() => setVersionPage(versionPage + 1)}
-                      >
-                        Next
-                      </Button>
+                        <button
+                          className="min-h-11 w-full rounded-lg px-2 py-3 text-left hover:bg-background"
+                          onClick={() => setPreview(version)}
+                        >
+                          <span className="block text-sm font-medium">
+                            v{version.version_no} ·{" "}
+                            {version.source === "ai" ? "AI draft" : "You"}
+                          </span>
+                          <span className="mt-1 block text-xs text-muted">
+                            {relative(version.created_at)}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {versions.data.total > 20 && (
+                    <div className="mt-3 border-t border-border pt-3">
+                      <div className="flex gap-2">
+                        <Button
+                          variant="secondary"
+                          className="flex-1 px-2"
+                          disabled={versionPage === 1}
+                          onClick={() => setVersionPage(versionPage - 1)}
+                        >
+                          Previous
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          className="flex-1 px-2"
+                          disabled={versionPage * 20 >= versions.data.total}
+                          onClick={() => setVersionPage(versionPage + 1)}
+                        >
+                          Next
+                        </Button>
+                      </div>
+                      <p className="mt-2 text-center text-xs text-muted">
+                        Page {versionPage} · {versions.data.total} versions
+                      </p>
                     </div>
-                    <p className="mt-2 text-center text-xs text-muted">
-                      Page {versionPage} · {versions.data.total} versions
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-          </Card>
+                  )}
+                </div>
+              )}
+            </DepthCard>
+          </RiseIn>
         </aside>
       </div>
       <Dialog

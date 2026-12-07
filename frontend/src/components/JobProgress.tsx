@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { api, must, type Job } from "../lib/api";
 import { resultString } from "../lib/utils";
-import { Badge, Button, Card, CardTitle, Progress } from "./ui";
+import { Button, CardTitle } from "./ui";
+import { DepthCard, ShimmerProgress, StatusBadge } from "./motion";
 const steps = [
   ["extract", "Extract structure"],
   ["split", "Split into chunks"],
@@ -19,14 +20,17 @@ export function JobProgress({
 }) {
   const proposal = job && resultString(job.result, "proposal_uuid");
   return (
-    <Card>
+    <DepthCard>
       <div className="mb-4 flex items-center justify-between">
         <CardTitle>Job progress</CardTitle>
         <span className="text-sm font-semibold text-primary">
           {job?.progress || 0}%
         </span>
       </div>
-      <Progress value={job?.progress || 0} />
+      <ShimmerProgress
+        value={job?.progress || 0}
+        running={job?.status === "running"}
+      />
       <ol className="my-6 space-y-5">
         {steps.map(([step, label]) => {
           const events =
@@ -59,14 +63,16 @@ export function JobProgress({
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full ${status === "succeeded" ? "bg-primary-tint text-primary" : "bg-background text-muted"}`}
               >
-                <Icon size={15} className={running ? "animate-spin" : ""} />
+                <Icon size={15} />
               </span>
               <span className="flex-1 text-sm">{label}</span>
-              <Badge status={status}>
-                {status === "succeeded"
-                  ? "Done"
-                  : status[0].toUpperCase() + status.slice(1)}
-              </Badge>
+              <span key={status} className="motion-fade">
+                <StatusBadge status={status}>
+                  {status === "succeeded"
+                    ? "Done"
+                    : status[0].toUpperCase() + status.slice(1)}
+                </StatusBadge>
+              </span>
             </li>
           );
         })}
@@ -106,6 +112,6 @@ export function JobProgress({
           <Link to={`/proposals/${proposal}`}>Review proposal</Link>
         </Button>
       )}
-    </Card>
+    </DepthCard>
   );
 }

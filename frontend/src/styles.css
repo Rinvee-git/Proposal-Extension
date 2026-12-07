@@ -2,16 +2,35 @@
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
+@import "./components/motion/motion.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 :root {
-  --background: 120 5% 97%;
-  --foreground: 163 11% 12%;
-  --primary: 176 77% 26%;
-  --primary-foreground: 0 0% 100%;
-  --border: 144 8% 88%;
+  --background: 246 247 246;
+  --surface: 255 255 255;
+  --foreground: 28 35 33;
+  --muted: 86 98 94;
+  --primary: 15 118 110;
+  --primary-dark: 11 79 73;
+  --primary-tint: 227 241 239;
+  --primary-foreground: 255 255 255;
+  --border: 221 226 223;
   --radius: 0.5rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: 17 27 24;
+    --surface: 25 39 34;
+    --foreground: 235 244 240;
+    --muted: 177 194 185;
+    --border: 63 85 75;
+    --primary: 82 202 187;
+    --primary-dark: 134 225 211;
+    --primary-tint: 29 63 55;
+    --primary-foreground: 13 35 29;
+  }
 }
 body {
   @apply m-0 bg-background font-sans text-foreground antialiased;

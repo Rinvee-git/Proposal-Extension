@@ -202,7 +202,7 @@ export const SectionEditor = forwardRef<
   );
   if (!editor) return null;
   return (
-    <div className="editor overflow-hidden rounded-xl border border-border bg-white">
+    <div className="editor overflow-hidden rounded-xl border border-border bg-surface">
       {!!error && (
         <div className="p-3">
           <ErrorState

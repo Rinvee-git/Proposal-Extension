@@ -8,7 +8,7 @@ React, TypeScript, Tailwind/shadcn-style components, TipTap, TanStack Query and 
 
 1. Copy `.env.example` to `.env`. Replace DB_PASSWORD, DB_ROOT_PASSWORD, JWT_SECRET and BOOTSTRAP_PASSWORD with unique values. Use a URL-safe alphanumeric database password; the JWT secret must have at least 32 characters and bootstrap password at least 12. Set BOOTSTRAP_EMAIL and the origin for your deployment.
 2. Run `docker compose up --build -d` on a Docker host.
-3. Open [localhost:8000](http://localhost:8000) and sign in with the bootstrap credentials. Migrations, the first administrator, and a sample template are initialized automatically. Replace the sample template through Templates.
+3. Open [localhost:8000](http://localhost:8000) (or your configured `APP_PORT`) and sign in with the bootstrap credentials. Migrations, the first administrator, and the supplied **QF-EX02 Extension Proposal** template are initialized automatically. Additional template versions can be uploaded through Templates.
 
 Default AI is disabled; the complete manual drafting flow works without any AI endpoint. For deterministic verification set ENABLE_STUB_PROVIDER=true and AI_PROVIDER=stub. The stub produces visibly labeled test drafts, not research analysis. Ollama requires an available model on OLLAMA_BASE_URL; an optional Compose override is supplied. External AI requires environment credentials **and** an administrator's confirmed opt-in in Settings. Its off-site transfer is visible and audited.
 
@@ -44,7 +44,8 @@ The generated API contract is checked into backend/openapi.json and frontend/src
 - [Deployment, backup, restore and upgrades](docs/operations.md)
 - [Templates and editor subset](docs/templates.md), [benchmark reproduction](docs/benchmark.md)
 - [Observed measurements](docs/measurements/2026-12-07.md), [security review](docs/security.md), [release checks and footprint](docs/release.md)
+- [UI motion measurements and browser checks](docs/measurements/ui-motion.md)
 
-The implementation has been exercised locally against real MySQL 8.0.45 and LibreOffice, including a killed worker process, backup/restore and browser export. Production targets MySQL 8.4; CI is configured for it. The development host's Docker engine is unavailable, so image builds, two-container startup, container-restart recovery, image sizes and container resource measurements remain unverified. Do not treat the local fixture timings as production capacity or the configured CI as an observed CI run.
+The implementation has been exercised locally against real MySQL 8.0.45 and LibreOffice, including a killed worker process, backup/restore and browser export. Docker is now available: app image builds and the default app/MySQL 8.4 startup have been observed, including the institution template and motion UI updates. Container-restart crash recovery, PDF-enabled image builds, image footprint and container resource measurements remain unverified. UI measurements use a deterministic browser fixture, not backend capacity tests. Do not treat the local fixture timings as production capacity or the configured CI as an observed CI run.
 
 PyMuPDF is used for PDF input as requested. Review its AGPL/commercial license against your institution's distribution requirements before release. Scanned PDFs/OCR, collaborative live editing and automatic institutional approval are outside this version.

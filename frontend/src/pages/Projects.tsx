@@ -5,7 +5,12 @@ import { Activity, ClipboardCheck, FileCheck2, Plus } from "lucide-react";
 import { api, must } from "../lib/api";
 import { relative } from "../lib/utils";
 import {
-  Badge,
+  DepthCard,
+  RiseIn,
+  LayerStack,
+  StatusBadge,
+} from "../components/motion";
+import {
   Button,
   Card,
   CardTitle,
@@ -38,17 +43,20 @@ export default function Projects() {
   });
   return (
     <>
-      <Header
-        title="Projects"
-        subtitle="Research documents and their extension proposals"
-      >
-        <Button asChild>
-          <Link to="/projects/new">
-            <Plus size={17} />
-            New conversion
-          </Link>
-        </Button>
-      </Header>
+      <RiseIn>
+        <Header
+          title="Projects"
+          subtitle="Research documents and their extension proposals"
+        >
+          <LayerStack />
+          <Button asChild>
+            <Link to="/projects/new">
+              <Plus size={17} />
+              New conversion
+            </Link>
+          </Button>
+        </Header>
+      </RiseIn>
       <div className="grid gap-4 md:grid-cols-3">
         {[
           { label: "Running jobs", key: "running_jobs", icon: Activity },
@@ -58,96 +66,105 @@ export default function Projects() {
             icon: ClipboardCheck,
           },
           { label: "Exported", key: "exported", icon: FileCheck2 },
-        ].map((item) => (
-          <Card key={item.key}>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted">{item.label}</span>
-              <item.icon size={18} className="text-primary" />
-            </div>
-            <div className="mt-4 text-3xl font-semibold tracking-tight">
-              {stats.data ? (stats.data[item.key] ?? 0) : "—"}
-            </div>
-          </Card>
+        ].map((item, index) => (
+          <RiseIn key={item.key} delay={80 * (index + 1)}>
+            <DepthCard tilt>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted">{item.label}</span>
+                <item.icon size={18} className="text-primary" />
+              </div>
+              <div className="mt-4 text-3xl font-semibold tracking-tight">
+                {stats.data ? (stats.data[item.key] ?? 0) : "—"}
+              </div>
+            </DepthCard>
+          </RiseIn>
         ))}
       </div>
       {stats.error && (
         <ErrorState error={stats.error} retry={() => void stats.refetch()} />
       )}
-      <Card>
-        <div className="mb-4 flex items-center justify-between">
-          <CardTitle>Recent projects</CardTitle>
-          <span className="text-xs text-muted">
-            Your research, ready for impact
-          </span>
-        </div>
-        {query.isPending ? (
-          <Loading />
-        ) : query.error ? (
-          <ErrorState error={query.error} retry={() => void query.refetch()} />
-        ) : !query.data.items.length ? (
-          <Empty title="Start with a research document">
-            <p>
-              Upload completed research and turn its findings into a practical
-              extension proposal.
-            </p>
-            <Button asChild className="mt-5">
-              <Link to="/projects/new">New conversion</Link>
-            </Button>
-          </Empty>
-        ) : (
-          <>
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Project</th>
-                    <th>Status</th>
-                    <th>Template</th>
-                    <th>Updated</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {query.data.items.map((project) => (
-                    <tr key={project.uuid} className="hover:bg-background/60">
-                      <td>
-                        <Link
-                          className="block min-h-11 min-w-48 py-1"
-                          to={
-                            project.proposal_uuid
-                              ? `/proposals/${project.proposal_uuid}`
-                              : `/projects/${project.uuid}`
-                          }
-                        >
-                          <span className="font-semibold">{project.title}</span>
-                          <span className="mt-1 block text-[13px] text-muted">
-                            {project.source_name || "No document uploaded"}
-                          </span>
-                        </Link>
-                      </td>
-                      <td>
-                        <Badge status={project.status}>
-                          {statusLabels[project.status] || project.status}
-                        </Badge>
-                      </td>
-                      <td className="text-muted">
-                        {project.template_name || "—"}
-                      </td>
-                      <td className="whitespace-nowrap text-muted">
-                        {relative(project.updated_at)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Pagination
-              page={page}
-              onChange={setPage}
-              total={query.data.total}
+      <RiseIn stable delay={240}>
+        <Card>
+          <div className="mb-4 flex items-center justify-between">
+            <CardTitle>Recent projects</CardTitle>
+            <span className="text-xs text-muted">
+              Your research, ready for impact
+            </span>
+          </div>
+          {query.isPending ? (
+            <Loading />
+          ) : query.error ? (
+            <ErrorState
+              error={query.error}
+              retry={() => void query.refetch()}
             />
-          </>
-        )}
-      </Card>
+          ) : !query.data.items.length ? (
+            <Empty title="Start with a research document">
+              <p>
+                Upload completed research and turn its findings into a practical
+                extension proposal.
+              </p>
+              <Button asChild className="mt-5">
+                <Link to="/projects/new">New conversion</Link>
+              </Button>
+            </Empty>
+          ) : (
+            <>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Status</th>
+                      <th>Template</th>
+                      <th>Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {query.data.items.map((project) => (
+                      <tr key={project.uuid} className="hover:bg-background/60">
+                        <td>
+                          <Link
+                            className="block min-h-11 min-w-48 py-1"
+                            to={
+                              project.proposal_uuid
+                                ? `/proposals/${project.proposal_uuid}`
+                                : `/projects/${project.uuid}`
+                            }
+                          >
+                            <span className="font-semibold">
+                              {project.title}
+                            </span>
+                            <span className="mt-1 block text-[13px] text-muted">
+                              {project.source_name || "No document uploaded"}
+                            </span>
+                          </Link>
+                        </td>
+                        <td>
+                          <StatusBadge status={project.status}>
+                            {statusLabels[project.status] || project.status}
+                          </StatusBadge>
+                        </td>
+                        <td className="text-muted">
+                          {project.template_name || "—"}
+                        </td>
+                        <td className="whitespace-nowrap text-muted">
+                          {relative(project.updated_at)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                page={page}
+                onChange={setPage}
+                total={query.data.total}
+              />
+            </>
+          )}
+        </Card>
+      </RiseIn>
       <p className="text-center text-xs text-muted">
         Every proposal is a draft. Review the evidence and institution
         requirements before sharing.
