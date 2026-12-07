@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
+import { readFile } from "node:fs/promises";
 test("login, upload, extraction correction, stub draft and versioned edit", async ({
   page,
 }) => {
@@ -74,6 +75,16 @@ test("login, upload, extraction correction, stub draft and versioned edit", asyn
   await expect(page.getByRole("heading", {name:"Projects",exact:true})).toBeVisible();
   await page.goto(proposalUrl);
   await expect(editor).toHaveText("Final reviewed community rationale.");
+  await page.getByRole("button", {name:"Export DOCX",exact:true}).click();
+  const ready = page.getByRole("link", {name:"Download file",exact:true});
+  await expect(ready).toBeVisible({timeout:60000});
+  const downloading = page.waitForEvent("download");
+  await ready.click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("proposal.docx");
+  const savedPath = await download.path();
+  expect(savedPath).toBeTruthy();
+  expect((await readFile(savedPath!)).subarray(0,2).toString()).toBe("PK");
   await page.screenshot({
     path: "test-results/proposal-editor.png",
     fullPage: true,

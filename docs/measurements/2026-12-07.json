@@ -1,0 +1,1597 @@
+{
+  "date": "2026-12-07T13:03:44.219377+00:00",
+  "host": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "logical_cpus": 16,
+  "python": "3.13.1",
+  "versions": {
+    "fastapi": "0.165.2",
+    "sqlalchemy": "2.1.10",
+    "docxtpl": "0.20.2",
+    "PyMuPDF": "1.28.2"
+  },
+  "fixture_sha256": "2ffcde87636319a12fbf9ceff15c7d83feae1fdf6a769e168990e8ac3a444c50",
+  "workers": 1,
+  "repeats": 3,
+  "interval_s": 1,
+  "warmup_s": 5.0,
+  "idle_samples": [],
+  "scenario_samples": [],
+  "runs": [
+    {
+      "concurrency": 1,
+      "repeat": 1,
+      "duration_s": 1.5933984000002965,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 12
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 7
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 31
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 23
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 19
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 19
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 20
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 20
+        },
+        {
+          "step": "validate",
+          "duration_ms": 11
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 1,
+      "repeat": 2,
+      "duration_s": 1.3148281000030693,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 20
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 27
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 19
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 22
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 16
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 1,
+      "repeat": 3,
+      "duration_s": 1.3491815000015777,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 31
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 22
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 18
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 20
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 23
+        },
+        {
+          "step": "validate",
+          "duration_ms": 9
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 2,
+      "repeat": 1,
+      "duration_s": 1.5165159000025596,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 3
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 24
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 17
+        },
+        {
+          "step": "validate",
+          "duration_ms": 8
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 3
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 18
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 16
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 2,
+      "repeat": 2,
+      "duration_s": 1.4458270999894012,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 15
+        },
+        {
+          "step": "validate",
+          "duration_ms": 5
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 15
+        },
+        {
+          "step": "validate",
+          "duration_ms": 9
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 2,
+      "repeat": 3,
+      "duration_s": 1.5695610999828205,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 5
+        },
+        {
+          "step": "split",
+          "duration_ms": 3
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 5
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 21
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 20
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 22
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 14
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 16
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 3,
+      "repeat": 1,
+      "duration_s": 1.8272292999899946,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 19
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 14
+        },
+        {
+          "step": "validate",
+          "duration_ms": 6
+        },
+        {
+          "step": "extract",
+          "duration_ms": 3
+        },
+        {
+          "step": "split",
+          "duration_ms": 1
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 21
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 13
+        },
+        {
+          "step": "validate",
+          "duration_ms": 5
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 1
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 13
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 3,
+      "repeat": 2,
+      "duration_s": 1.761228100018343,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 19
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 15
+        },
+        {
+          "step": "validate",
+          "duration_ms": 8
+        },
+        {
+          "step": "extract",
+          "duration_ms": 5
+        },
+        {
+          "step": "split",
+          "duration_ms": 1
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 12
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        },
+        {
+          "step": "extract",
+          "duration_ms": 3
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 11
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 13
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 3,
+      "repeat": 3,
+      "duration_s": 1.7263696000154596,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 7
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 12
+        },
+        {
+          "step": "validate",
+          "duration_ms": 6
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 14
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 18
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 20
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 20
+        },
+        {
+          "step": "validate",
+          "duration_ms": 11
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 4,
+      "repeat": 1,
+      "duration_s": 2.097318999993149,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 7
+        },
+        {
+          "step": "split",
+          "duration_ms": 3
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 18
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 13
+        },
+        {
+          "step": "validate",
+          "duration_ms": 6
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 14
+        },
+        {
+          "step": "validate",
+          "duration_ms": 6
+        },
+        {
+          "step": "extract",
+          "duration_ms": 3
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 20
+        },
+        {
+          "step": "validate",
+          "duration_ms": 8
+        },
+        {
+          "step": "extract",
+          "duration_ms": 5
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 15
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 4,
+      "repeat": 2,
+      "duration_s": 2.0050448999973014,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 11
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 14
+        },
+        {
+          "step": "validate",
+          "duration_ms": 6
+        },
+        {
+          "step": "extract",
+          "duration_ms": 5
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 5
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 21
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 27
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 24
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 27
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 20
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 17
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 17
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 16
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 15
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 12
+        },
+        {
+          "step": "validate",
+          "duration_ms": 7
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "concurrency": 4,
+      "repeat": 3,
+      "duration_s": 2.0831210000033025,
+      "failures": 0,
+      "steps": [
+        {
+          "step": "extract",
+          "duration_ms": 5
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 4
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 24
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 21
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 20
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 17
+        },
+        {
+          "step": "validate",
+          "duration_ms": 6
+        },
+        {
+          "step": "extract",
+          "duration_ms": 4
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 2
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 11
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 16
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 16
+        },
+        {
+          "step": "validate",
+          "duration_ms": 8
+        },
+        {
+          "step": "extract",
+          "duration_ms": 5
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 2
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 14
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 14
+        },
+        {
+          "step": "validate",
+          "duration_ms": 6
+        },
+        {
+          "step": "extract",
+          "duration_ms": 3
+        },
+        {
+          "step": "split",
+          "duration_ms": 2
+        },
+        {
+          "step": "prepare",
+          "duration_ms": 3
+        },
+        {
+          "step": "draft:rationale",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:objectives",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:target_beneficiaries",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:activities",
+          "duration_ms": 13
+        },
+        {
+          "step": "draft:budget",
+          "duration_ms": 12
+        },
+        {
+          "step": "draft:evaluation",
+          "duration_ms": 12
+        },
+        {
+          "step": "validate",
+          "duration_ms": 8
+        }
+      ],
+      "stub_ai_call_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "docker_error": "Docker collection not requested; local process timings only",
+  "mysql_version": "8.0.45",
+  "database_storage": [
+    {
+      "table_name": "ai_runs",
+      "data_length": 65536,
+      "index_length": 32768
+    },
+    {
+      "table_name": "alembic_version",
+      "data_length": 16384,
+      "index_length": 0
+    },
+    {
+      "table_name": "app_settings",
+      "data_length": 16384,
+      "index_length": 32768
+    },
+    {
+      "table_name": "audit_log",
+      "data_length": 16384,
+      "index_length": 32768
+    },
+    {
+      "table_name": "conversion_jobs",
+      "data_length": 16384,
+      "index_length": 65536
+    },
+    {
+      "table_name": "documents",
+      "data_length": 16384,
+      "index_length": 32768
+    },
+    {
+      "table_name": "extractions",
+      "data_length": 81920,
+      "index_length": 32768
+    },
+    {
+      "table_name": "job_events",
+      "data_length": 147456,
+      "index_length": 131072
+    },
+    {
+      "table_name": "proposal_sections",
+      "data_length": 114688,
+      "index_length": 32768
+    },
+    {
+      "table_name": "proposals",
+      "data_length": 49152,
+      "index_length": 49152
+    },
+    {
+      "table_name": "research_projects",
+      "data_length": 16384,
+      "index_length": 32768
+    },
+    {
+      "table_name": "section_versions",
+      "data_length": 114688,
+      "index_length": 49152
+    },
+    {
+      "table_name": "templates",
+      "data_length": 16384,
+      "index_length": 32768
+    },
+    {
+      "table_name": "users",
+      "data_length": 16384,
+      "index_length": 32768
+    }
+  ],
+  "mysql_instrumented_bytes": 412070432
+}

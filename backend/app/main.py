@@ -16,11 +16,13 @@ from app.modules.auth.service import bootstrap
 from app.modules.documents.extraction_router import router as extraction_router
 from app.modules.documents.router import router as documents_router
 from app.modules.export.router import router as export_router
+from app.modules.export.service import export_job
 from app.modules.jobs.router import router as jobs_router
 from app.modules.jobs.service import JobFailure, WorkerPool
 from app.modules.projects.router import router as projects_router
 from app.modules.proposals.router import router as proposals_router
 from app.modules.templates.router import router as templates_router
+from app.modules.templates.service import seed_template
 
 
 @asynccontextmanager
@@ -28,7 +30,8 @@ async def lifespan(app: FastAPI):
     settings.storage_root.mkdir(parents=True, exist_ok=True)
     with SessionLocal() as db:
         bootstrap(db)
-    workers = WorkerPool({"convert": conversion})
+        seed_template(db)
+    workers = WorkerPool({"convert": conversion, "export_docx": export_job, "export_pdf": export_job})
     workers.start()
     try:
         yield

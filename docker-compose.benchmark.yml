@@ -1,0 +1,18 @@
+# Disposable measurement environment; still exactly two services.
+services:
+  db:
+    environment:
+      MYSQL_DATABASE: proposal_bench
+    ports: ["127.0.0.1:33308:3306"]
+    volumes:
+      - mysql_bench:/var/lib/mysql
+  app:
+    environment:
+      DATABASE_URL: mysql+pymysql://proposal:${DB_PASSWORD}@db:3306/proposal_bench
+      ENABLE_STUB_PROVIDER: 'true'
+      JOB_WORKERS: ${JOB_WORKERS:-1}
+    volumes:
+      - storage_bench:/data/storage
+volumes:
+  mysql_bench:
+  storage_bench:

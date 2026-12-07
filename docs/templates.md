@@ -1,0 +1,11 @@
+# Template and editor contract
+
+The application seeds the sample institution template on a fresh database. Replace it by uploading a new DOCX in Templates. Its schema is a DB JSON value, for example the fixture `backend/tests/fixtures/placeholder_schema.json`. Keys are unique lowercase identifiers; `title` is reserved. Labels and order determine the editor's section list. Used schemas are immutable: upload a new template version to change the section set. Existing proposals retain a schema snapshot.
+
+Place `{{ title }}` in a normal Word run. Place each `{{p rationale }}`, `{{p objectives }}`, etc. alone in a Word paragraph. These are docxtpl subdocument placeholders, not plain text or RichText run placeholders. The template's undeclared variables must exactly match `title` plus all schema keys. Do not split the Jinja placeholder across differently styled Word runs. Rendering uses a sandbox and strict undefined variables; title and text XML characters are escaped.
+
+Supported TipTap content: doc root; paragraphs and H1/H2/H3 containing text; bold/italic text marks; bullet and ordered lists (start 1), including nested lists; rectangular tables with unmerged cells containing paragraphs. Tables are bounded to 100 rows and 20 columns. Heading styles, bold/italic, separate restarted list numbering and table grid structure are carried to Word. Fonts, exact pagination and institution layout come from the template/LibreOffice, so inspect representative exports before institutional rollout.
+
+Links, images, code, underline/strike, hard breaks, merged/resized cells and arbitrary attributes are rejected. The editor disables unsupported commands and rejects unsupported rich HTML paste/drop; plain-text paste remains available. The API validates all saved/restored/AI content and export validates again. Per-section version checks return VERSION_CONFLICT instead of overwriting a newer edit. Restores and regeneration append revisions.
+
+Each export job snapshots section UUIDs and version numbers; later edits cannot affect its output. Files have random storage names and SHA-256 metadata. PDF uses an isolated LibreOffice profile, a bounded semaphore and a configurable subprocess timeout. A PDF-disabled build can export DOCX without LibreOffice.
