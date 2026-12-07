@@ -125,10 +125,10 @@ class JobContext:
             job.completed_at = now()
             job.locked_by = None
             job.lease_expires_at = None
-            if status in {"failed", "cancelled"} and job.type == "convert":
+            if job.type == "convert":
                 project = db.get(Project, job.project_id)
                 if project:
-                    project.status = status
+                    project.status = "in_review" if status == "succeeded" else status
             db.add(JobEvent(job_id=job.id, step="complete", status=status, detail={}))
 
 
@@ -143,7 +143,7 @@ def execute(job_id: int, token: str, handlers: dict[str, Handler]) -> None:
         while not heartbeat_stop.wait(settings.job_lease_seconds / 3):
             try:
                 context.heartbeat()
-            except (LeaseLost, Exception):
+            except Exception:
                 # Do not log SQL parameters or document/provider content.
                 return
 
