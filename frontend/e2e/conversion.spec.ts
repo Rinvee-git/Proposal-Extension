@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+import path from "node:path";
+test("login, upload, extraction correction, stub draft and versioned edit", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@example.org");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("testing-password-123");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Templates", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Upload template", exact: true })
+    .click();
+  await page
+    .getByLabel("Name", { exact: true })
+    .fill("E2E institution template");
+  await page
+    .getByLabel("DOCX template", { exact: true })
+    .setInputFiles(
+      path.resolve("../backend/tests/fixtures/sample_template.docx"),
+    );
+  await page
+    .getByRole("button", { name: "Save template", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await page
+    .getByRole("link", { name: "New conversion", exact: true })
+    .first()
+    .click();
+  await page.getByLabel("Project title").fill("Community water conservation");
+  await page
+    .getByLabel("Source document", { exact: true })
+    .setInputFiles(path.resolve("../backend/tests/fixtures/research.docx"));
+  await page
+    .getByRole("button", { name: "Upload and preview extraction" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Extraction preview", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Objectives", { exact: true })
+    .fill("Train community gardeners to assess local water use.");
+  await page.getByLabel("AI provider", { exact: true }).selectOption("stub");
+  await page
+    .getByRole("button", { name: "Generate proposal", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Review proposal", exact: true })
+    .click({ timeout: 60000 });
+  const editor = page.getByRole("textbox", {
+    name: "Proposal section content",
+  });
+  await expect(editor).toBeVisible();
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText("Reviewed community extension rationale.");
+  await expect(
+    page.getByText("Draft v2 — saved", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Objectives", exact: true }).click();
+  await page.getByRole("button", { name: "Rationale", exact: true }).click();
+  await expect(editor).toHaveText("Reviewed community extension rationale.");
+  const proposalUrl = page.url();
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText("Final reviewed community rationale.");
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", {name:"Projects",exact:true})).toBeVisible();
+  await page.goto(proposalUrl);
+  await expect(editor).toHaveText("Final reviewed community rationale.");
+  await page.screenshot({
+    path: "test-results/proposal-editor.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
+  await expect(
+    page.getByRole("link", { name: "Jobs", exact: true }),
+  ).toBeVisible();
+});

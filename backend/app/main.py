@@ -15,6 +15,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.auth.service import bootstrap
 from app.modules.documents.extraction_router import router as extraction_router
 from app.modules.documents.router import router as documents_router
+from app.modules.export.router import router as export_router
 from app.modules.jobs.router import router as jobs_router
 from app.modules.jobs.service import JobFailure, WorkerPool
 from app.modules.projects.router import router as projects_router
@@ -46,6 +47,7 @@ app.include_router(extraction_router, prefix="/api/v1")
 app.include_router(conversion_router, prefix="/api/v1")
 app.include_router(proposals_router, prefix="/api/v1")
 app.include_router(settings_router, prefix="/api/v1")
+app.include_router(export_router, prefix="/api/v1")
 
 
 @app.exception_handler(JobFailure)
