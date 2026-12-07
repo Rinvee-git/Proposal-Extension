@@ -21,7 +21,7 @@ services:
       context: .
       args:
         ENABLE_PDF: ${PDF_ENABLED:-false}
-    env_file: .env
+    env_file: ${APP_ENV_FILE:-.env}
     environment:
       ENVIRONMENT: production
       DATABASE_URL: mysql+pymysql://proposal:${DB_PASSWORD}@db:3306/proposal

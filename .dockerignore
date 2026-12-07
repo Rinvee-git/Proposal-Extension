@@ -4,6 +4,10 @@
 .env
 storage
 frontend/node_modules
+**/node_modules
+**/*.egg-info
+**/.mypy_cache
+**/.ruff_cache
 frontend/dist
 **/__pycache__
 **/.pytest_cache

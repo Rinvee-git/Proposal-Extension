@@ -13,8 +13,12 @@ router = APIRouter(tags=["extraction"])
 
 
 def latest_source(db, project_id: int) -> Document:
-    document = db.scalar(select(Document).where(Document.project_id == project_id,
-                         Document.kind == "source").order_by(Document.id.desc()).limit(1))
+    document = db.scalar(
+        select(Document)
+        .where(Document.project_id == project_id, Document.kind == "source")
+        .order_by(Document.id.desc())
+        .limit(1)
+    )
     if not document:
         fail("SOURCE_REQUIRED", "Upload a source document first", 409)
     return document
@@ -37,9 +41,20 @@ def preview(uuid: str, user: CurrentUser, db: DB):
 def correct(uuid: str, body: Structure, user: CurrentUser, db: DB):
     project = project_access(db, user, uuid)
     db.scalar(select(Project).where(Project.id == project.id).with_for_update())
-    if db.scalar(select(Job.id).where(Job.project_id == project.id, Job.type == "convert",
-                 Job.status.in_(["running", "queued"])).limit(1)):
-        fail("CONVERSION_RUNNING", "Wait for the current conversion before correcting extraction", 409)
+    if db.scalar(
+        select(Job.id)
+        .where(
+            Job.project_id == project.id,
+            Job.type == "convert",
+            Job.status.in_(["running", "queued"]),
+        )
+        .limit(1)
+    ):
+        fail(
+            "CONVERSION_RUNNING",
+            "Wait for the current conversion before correcting extraction",
+            409,
+        )
     if len(body.model_dump_json()) > settings.max_extracted_chars * 4:
         fail("EXTRACTION_TOO_LARGE", "Corrected structure exceeds the configured limit", 413)
     extraction = extraction_for(db, latest_source(db, project.id))

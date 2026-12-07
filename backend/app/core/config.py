@@ -8,12 +8,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     environment: str = "development"
-    database_url: str = "mysql+pymysql://root@127.0.0.1:33307/proposal_app"
+    database_url: str = "mysql+pymysql://proposal@127.0.0.1:3306/proposal"
     db_pool_size: int = Field(5, ge=1, le=20)
     db_max_overflow: int = Field(2, ge=0, le=10)
     db_pool_recycle: int = 1800
     jwt_secret: SecretStr = SecretStr("development-only-change-this-32-character-secret")
     access_token_minutes: int = Field(30, ge=1, le=120)
+    auth_hash_concurrency: int = Field(2, ge=1, le=4)
     cookie_secure: bool = False
     allowed_origins: str = "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173"
     bootstrap_email: str = "admin@example.org"

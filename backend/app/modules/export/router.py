@@ -24,12 +24,27 @@ def export(uuid: str, body: ExportRequest, user: CurrentUser, db: DB):
     proposal = proposal_access(db, user, uuid)
     if body.format == "pdf" and not settings.pdf_enabled:
         fail("PDF_DISABLED", "PDF export is disabled on this server")
-    sections = db.scalars(select(Section).where(Section.proposal_id == proposal.id).order_by(Section.position).with_for_update()).all()
+    sections = db.scalars(
+        select(Section)
+        .where(Section.proposal_id == proposal.id)
+        .order_by(Section.position)
+        .with_for_update()
+    ).all()
     if len(sections) != len(proposal.placeholder_schema["sections"]):
         fail("INCOMPLETE_PROPOSAL", "Wait for drafting to finish before exporting", 409)
-    job = Job(project_id=proposal.project_id, owner_id=user.id, type="export_" + body.format,
-              params={"proposal_uuid": proposal.uuid, "title": proposal.title,
-                      "versions": [{"section_uuid": section.uuid, "version": section.current_version} for section in sections]})
+    job = Job(
+        project_id=proposal.project_id,
+        owner_id=user.id,
+        type="export_" + body.format,
+        params={
+            "proposal_uuid": proposal.uuid,
+            "title": proposal.title,
+            "versions": [
+                {"section_uuid": section.uuid, "version": section.current_version}
+                for section in sections
+            ],
+        },
+    )
     db.add(job)
     db.flush()
     audit(db, user, "export.start", "job", job.uuid)

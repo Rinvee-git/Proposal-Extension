@@ -17,13 +17,22 @@ def external_enabled(db) -> bool:
     return bool(setting and setting.value.get("enabled"))
 
 
+def external_configured() -> bool:
+    return bool(
+        settings.external_base_url
+        and settings.external_model
+        and settings.external_api_key
+        and settings.external_api_key.get_secret_value().strip()
+    )
+
+
 def configured_providers(db) -> list[str]:
     result = ["disabled"]
     if settings.enable_stub_provider:
         result.append("stub")
     if settings.ollama_base_url:
         result.append("ollama")
-    if external_enabled(db) and settings.external_base_url and settings.external_model and settings.external_api_key:
+    if external_enabled(db) and external_configured():
         result.append("external")
     return result
 
@@ -50,11 +59,17 @@ def settings_view(db) -> SettingsView:
     configured = configured_providers(db)
     default = db.scalar(select(AppSetting).where(AppSetting.key == "default_provider"))
     choice = default.value.get("provider") if default else settings.ai_provider
-    return SettingsView(providers=configured, default_provider=choice if choice in configured else "disabled",
-                        external_ai_enabled=external_enabled(db),
-                        external_configured=bool(settings.external_base_url and settings.external_model and settings.external_api_key),
-                        pdf_enabled=settings.pdf_enabled, job_workers=settings.job_workers,
-                        ai_timeout_s=settings.ai_timeout_s, pdf_timeout_s=settings.pdf_timeout_s, max_upload_mb=settings.max_upload_mb)
+    return SettingsView(
+        providers=configured,
+        default_provider=choice if choice in configured else "disabled",
+        external_ai_enabled=external_enabled(db),
+        external_configured=external_configured(),
+        pdf_enabled=settings.pdf_enabled,
+        job_workers=settings.job_workers,
+        ai_timeout_s=settings.ai_timeout_s,
+        pdf_timeout_s=settings.pdf_timeout_s,
+        max_upload_mb=settings.max_upload_mb,
+    )
 
 
 @router.get("/settings", response_model=SettingsView)
@@ -67,17 +82,27 @@ def update(body: SettingsPatch, user: Admin, db: DB):
     if body.external_ai_enabled is True and not body.confirm_external_transfer:
         fail("CONFIRMATION_REQUIRED", "Confirm that external AI receives document text")
     if body.external_ai_enabled is not None:
-        setting = db.scalar(select(AppSetting).where(AppSetting.key == "external_ai_enabled").with_for_update())
+        setting = db.scalar(
+            select(AppSetting).where(AppSetting.key == "external_ai_enabled").with_for_update()
+        )
         if not setting:
             setting = AppSetting(key="external_ai_enabled", value={})
             db.add(setting)
         setting.value = {"enabled": body.external_ai_enabled}
-        audit(db, user, "external_ai.enable" if body.external_ai_enabled else "external_ai.disable", "settings", user.uuid)
+        audit(
+            db,
+            user,
+            "external_ai.enable" if body.external_ai_enabled else "external_ai.disable",
+            "settings",
+            user.uuid,
+        )
         db.flush()
     if body.default_provider is not None:
         if body.default_provider not in configured_providers(db):
             fail("PROVIDER_UNAVAILABLE", "Choose a configured provider")
-        setting = db.scalar(select(AppSetting).where(AppSetting.key == "default_provider").with_for_update())
+        setting = db.scalar(
+            select(AppSetting).where(AppSetting.key == "default_provider").with_for_update()
+        )
         if not setting:
             setting = AppSetting(key="default_provider", value={})
             db.add(setting)
@@ -93,5 +118,7 @@ class AuditView(View):
 
 
 @router.get("/settings/audit", response_model=Page[AuditView])
-def audit_log(user: Admin, db: DB, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
+def audit_log(
+    user: Admin, db: DB, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)
+):
     return paginate(db, select(AuditLog).order_by(AuditLog.id.desc()), page, page_size)

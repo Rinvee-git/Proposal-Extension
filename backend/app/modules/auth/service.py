@@ -1,3 +1,4 @@
+import threading
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -15,20 +16,31 @@ from app.models import User
 
 hasher = PasswordHasher()
 DUMMY_HASH = hasher.hash("constant-time-unknown-account-password")
+HASH_SLOTS = threading.BoundedSemaphore(settings.auth_hash_concurrency)
 DB = Annotated[Session, Depends(get_db)]
 
 
 def verify(password: str, encoded: str) -> bool:
+    if not HASH_SLOTS.acquire(timeout=1):
+        fail("AUTH_BUSY", "Sign-in is busy; try again shortly", 429)
     try:
         return hasher.verify(encoded, password)
     except VerificationError:
         return False
+    finally:
+        HASH_SLOTS.release()
 
 
 def token(user: User) -> str:
-    return jwt.encode({"sub": user.uuid, "v": user.token_version,
-                       "exp": datetime.now(UTC) + timedelta(minutes=settings.access_token_minutes)},
-                      settings.jwt_secret.get_secret_value(), algorithm="HS256")
+    return jwt.encode(
+        {
+            "sub": user.uuid,
+            "v": user.token_version,
+            "exp": datetime.now(UTC) + timedelta(minutes=settings.access_token_minutes),
+        },
+        settings.jwt_secret.get_secret_value(),
+        algorithm="HS256",
+    )
 
 
 def current_user(request: Request, db: DB) -> User:
@@ -65,6 +77,11 @@ def bootstrap(db: Session) -> None:
         password = settings.bootstrap_password.get_secret_value()
         if len(password) < 12:
             raise ValueError("BOOTSTRAP_PASSWORD must contain at least 12 characters")
-        db.add(User(email=settings.bootstrap_email.lower(), password_hash=hasher.hash(password),
-                    role="admin"))
+        db.add(
+            User(
+                email=settings.bootstrap_email.lower(),
+                password_hash=hasher.hash(password),
+                role="admin",
+            )
+        )
         db.commit()

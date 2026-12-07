@@ -5,9 +5,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
 from app.core.db import SessionLocal, engine
+from app.core.upload_limit import UploadLimitMiddleware
 from app.modules.ai.conversion_router import router as conversion_router
 from app.modules.ai.pipeline import conversion
 from app.modules.ai.router import router as settings_router
@@ -31,7 +33,9 @@ async def lifespan(app: FastAPI):
     with SessionLocal() as db:
         bootstrap(db)
         seed_template(db)
-    workers = WorkerPool({"convert": conversion, "export_docx": export_job, "export_pdf": export_job})
+    workers = WorkerPool(
+        {"convert": conversion, "export_docx": export_job, "export_pdf": export_job}
+    )
     workers.start()
     try:
         yield
@@ -41,6 +45,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Research-to-Extension Proposal Converter", version="0.1.0", lifespan=lifespan)
+app.add_middleware(UploadLimitMiddleware)
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(projects_router, prefix="/api/v1")
 app.include_router(documents_router, prefix="/api/v1")
@@ -58,20 +63,39 @@ async def processing_error(request: Request, exc: JobFailure):
     return JSONResponse({"error": {"code": exc.code, "message": exc.message}}, status_code=400)
 
 
-@app.exception_handler(HTTPException)
-async def http_error(request: Request, exc: HTTPException):
-    detail = exc.detail if isinstance(exc.detail, dict) else {"code": "HTTP_ERROR", "message": str(exc.detail)}
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    detail = (
+        exc.detail
+        if isinstance(exc.detail, dict)
+        else {"code": "HTTP_ERROR", "message": str(exc.detail)}
+    )
     return JSONResponse({"error": detail}, status_code=exc.status_code)
 
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
-    return JSONResponse({"error": {"code": "VALIDATION_ERROR", "message": "Invalid request fields"}}, status_code=422)
+    return JSONResponse(
+        {"error": {"code": "VALIDATION_ERROR", "message": "Invalid request fields"}},
+        status_code=422,
+    )
 
 
 @app.exception_handler(SQLAlchemyError)
 async def database_error(request: Request, exc: SQLAlchemyError):
-    return JSONResponse({"error": {"code": "DATABASE_ERROR", "message": "Database operation unavailable"}}, status_code=503)
+    return JSONResponse(
+        {"error": {"code": "DATABASE_ERROR", "message": "Database operation unavailable"}},
+        status_code=503,
+    )
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, exc: Exception):
+    # Do not echo exceptions: parsers/providers can include sensitive input in messages.
+    return JSONResponse(
+        {"error": {"code": "INTERNAL_ERROR", "message": "Request could not be completed"}},
+        status_code=500,
+    )
 
 
 @app.middleware("http")
@@ -79,12 +103,25 @@ async def security_headers(request: Request, call_next):
     origin = request.headers.get("origin")
     if request.method not in {"GET", "HEAD", "OPTIONS"} and origin:
         if origin not in settings.allowed_origins.split(","):
-            return JSONResponse({"error": {"code": "ORIGIN_DENIED", "message": "Origin not allowed"}}, status_code=403)
-    response = await call_next(request)
+            return JSONResponse(
+                {"error": {"code": "ORIGIN_DENIED", "message": "Origin not allowed"}},
+                status_code=403,
+            )
+    try:
+        response = await call_next(request)
+    except Exception:
+        # Consume unexpected parser/dependency failures here so ASGI servers do
+        # not log exception messages that may embed document text or credentials.
+        response = JSONResponse(
+            {"error": {"code": "INTERNAL_ERROR", "message": "Request could not be completed"}},
+            status_code=500,
+        )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    )
     if request.url.path.startswith("/api"):
         response.headers["Cache-Control"] = "no-store"
     return response
@@ -114,4 +151,6 @@ def static(path: str):
         raise HTTPException(404, "Asset not found")
     if (root / "index.html").is_file():
         return FileResponse(root / "index.html")
-    return JSONResponse({"message": "Build the frontend with npm ci && npm run build"}, status_code=503)
+    return JSONResponse(
+        {"message": "Build the frontend with npm ci && npm run build"}, status_code=503
+    )

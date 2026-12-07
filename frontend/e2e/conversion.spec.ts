@@ -72,19 +72,21 @@ test("login, upload, extraction correction, stub draft and versioned edit", asyn
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.insertText("Final reviewed community rationale.");
   await page.getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page.getByRole("heading", {name:"Projects",exact:true})).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
   await page.goto(proposalUrl);
   await expect(editor).toHaveText("Final reviewed community rationale.");
-  await page.getByRole("button", {name:"Export DOCX",exact:true}).click();
-  const ready = page.getByRole("link", {name:"Download file",exact:true});
-  await expect(ready).toBeVisible({timeout:60000});
+  await page.getByRole("button", { name: "Export DOCX", exact: true }).click();
+  const ready = page.getByRole("link", { name: "Download file", exact: true });
+  await expect(ready).toBeVisible({ timeout: 60000 });
   const downloading = page.waitForEvent("download");
   await ready.click();
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("proposal.docx");
   const savedPath = await download.path();
   expect(savedPath).toBeTruthy();
-  expect((await readFile(savedPath!)).subarray(0,2).toString()).toBe("PK");
+  expect((await readFile(savedPath!)).subarray(0, 2).toString()).toBe("PK");
   await page.screenshot({
     path: "test-results/proposal-editor.png",
     fullPage: true,

@@ -43,7 +43,7 @@ export function JobProgress({
           const status =
             done || job?.status === "succeeded"
               ? "succeeded"
-              : job?.status === "failed" && !done
+              : events.some((event) => event.status === "failed") && !done
                 ? "failed"
                 : running
                   ? "running"

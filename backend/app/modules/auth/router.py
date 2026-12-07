@@ -48,8 +48,15 @@ def login(body: Login, request: Request, response: Response, db: DB):
     valid = verify(body.password, user.password_hash if user else DUMMY_HASH)
     if not valid or not user or not user.is_active:
         fail("INVALID_LOGIN", "Invalid email or password", 401)
-    response.set_cookie("access_token", token(user), httponly=True, secure=settings.cookie_secure,
-                        samesite="strict", max_age=settings.access_token_minutes * 60, path="/")
+    response.set_cookie(
+        "access_token",
+        token(user),
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="strict",
+        max_age=settings.access_token_minutes * 60,
+        path="/",
+    )
     return user
 
 

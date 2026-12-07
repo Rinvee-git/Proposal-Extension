@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import SessionLocal
-from app.models import Job, JobEvent, Project
+from app.models import AIRun, Job, JobEvent, Project
 
 logger = logging.getLogger(__name__)
 
@@ -36,11 +36,21 @@ class JobFailure(Exception):
 
 def recover() -> int:
     with SessionLocal.begin() as db:
-        jobs = db.scalars(select(Job).where(Job.status == "running", Job.lease_expires_at < now())
-                          .with_for_update(skip_locked=True)).all()
+        jobs = db.scalars(
+            select(Job)
+            .where(Job.status == "running", Job.lease_expires_at < now())
+            .with_for_update(skip_locked=True)
+        ).all()
         for job in jobs:
-            job.status = "cancelled" if job.cancel_requested else (
-                "failed" if job.attempts >= job.max_attempts else "queued")
+            for run in db.scalars(
+                select(AIRun).where(AIRun.job_id == job.id, AIRun.validation_status == "running")
+            ):
+                run.validation_status = "interrupted"
+            job.status = (
+                "cancelled"
+                if job.cancel_requested
+                else ("failed" if job.attempts >= job.max_attempts else "queued")
+            )
             job.locked_by = None
             job.lease_expires_at = None
             if job.status == "failed":
@@ -57,8 +67,13 @@ def recover() -> int:
 
 def claim() -> tuple[int, str] | None:
     with SessionLocal.begin() as db:
-        job = db.scalar(select(Job).where(Job.status == "queued", Job.cancel_requested.is_(False))
-                        .order_by(Job.lease_expires_at, Job.id).limit(1).with_for_update(skip_locked=True))
+        job = db.scalar(
+            select(Job)
+            .where(Job.status == "queued", Job.cancel_requested.is_(False))
+            .order_by(Job.lease_expires_at, Job.id)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        )
         if job is None:
             return None
         token = uuid.uuid4().hex
@@ -79,8 +94,13 @@ class JobContext:
 
     def owned(self, db: Session, *, allow_cancel: bool = False) -> Job:
         job = db.scalar(select(Job).where(Job.id == self.job_id).with_for_update())
-        if (not job or job.status != "running" or job.locked_by != self.token
-                or not job.lease_expires_at or job.lease_expires_at <= now()):
+        if (
+            not job
+            or job.status != "running"
+            or job.locked_by != self.token
+            or not job.lease_expires_at
+            or job.lease_expires_at <= now()
+        ):
             raise LeaseLost()
         if job.cancel_requested and not allow_cancel:
             raise Cancelled()
@@ -92,27 +112,65 @@ class JobContext:
             job.heartbeat_at = now()
             job.lease_expires_at = now() + timedelta(seconds=settings.job_lease_seconds)
 
-    def checkpoint(self, step: str, progress: int, work: Callable[[], dict],
-                   persist: Callable[[Session, dict], dict] | None = None) -> dict:
+    def checkpoint(
+        self,
+        step: str,
+        progress: int,
+        work: Callable[[], dict],
+        persist: Callable[[Session, dict], dict] | None = None,
+    ) -> dict:
         with SessionLocal.begin() as db:
             self.owned(db)
-            existing = db.scalar(select(JobEvent).where(JobEvent.job_id == self.job_id,
-                                 JobEvent.step == step, JobEvent.status == "succeeded").limit(1))
+            existing = db.scalar(
+                select(JobEvent)
+                .where(
+                    JobEvent.job_id == self.job_id,
+                    JobEvent.step == step,
+                    JobEvent.status == "succeeded",
+                )
+                .limit(1)
+            )
             if existing:
                 return existing.detail
             db.add(JobEvent(job_id=self.job_id, step=step, status="running", detail={}))
         started = time.perf_counter()
-        result = work()
-        with SessionLocal.begin() as db:
-            job = self.owned(db)
-            detail = persist(db, result) if persist else result
-            detail = {**detail, "duration_ms": round((time.perf_counter() - started) * 1000)}
-            db.add(JobEvent(job_id=self.job_id, step=step, status="succeeded", detail=detail))
-            job.progress = max(job.progress, min(progress, 99))
-            return detail
+        try:
+            result = work()
+            with SessionLocal.begin() as db:
+                job = self.owned(db)
+                detail = persist(db, result) if persist else result
+                detail = {**detail, "duration_ms": round((time.perf_counter() - started) * 1000)}
+                db.add(JobEvent(job_id=self.job_id, step=step, status="succeeded", detail=detail))
+                job.progress = max(job.progress, min(progress, 99))
+                return detail
+        except Exception as exc:
+            try:
+                with SessionLocal.begin() as db:
+                    self.owned(db)
+                    db.add(
+                        JobEvent(
+                            job_id=self.job_id,
+                            step=step,
+                            status="failed",
+                            detail={
+                                "error_code": exc.code
+                                if isinstance(exc, JobFailure)
+                                else "STEP_FAILED",
+                                "duration_ms": round((time.perf_counter() - started) * 1000),
+                            },
+                        )
+                    )
+            except Exception:
+                pass  # Original failure wins if ownership or the database is unavailable.
+            raise
 
-    def finish(self, status: str, result: dict | None = None,
-               code: str | None = None, message: str | None = None) -> None:
+    def finish(
+        self,
+        status: str,
+        result: dict | None = None,
+        code: str | None = None,
+        message: str | None = None,
+    ) -> None:
         with SessionLocal.begin() as db:
             job = self.owned(db, allow_cancel=True)
             if job.cancel_requested:
@@ -123,6 +181,10 @@ class JobContext:
             job.error_message = message
             job.progress = 100 if status == "succeeded" else job.progress
             job.completed_at = now()
+            for run in db.scalars(
+                select(AIRun).where(AIRun.job_id == job.id, AIRun.validation_status == "running")
+            ):
+                run.validation_status = "interrupted"
             job.locked_by = None
             job.lease_expires_at = None
             if job.type == "convert":
@@ -165,7 +227,11 @@ def execute(job_id: int, token: str, handlers: dict[str, Handler]) -> None:
             pass
     except Exception as exc:
         code = exc.code if isinstance(exc, JobFailure) else "PROCESSING_FAILED"
-        message = exc.message if isinstance(exc, JobFailure) else "Processing failed; review the input and server configuration"
+        message = (
+            exc.message
+            if isinstance(exc, JobFailure)
+            else "Processing failed; review the input and server configuration"
+        )
         try:
             context.finish("failed", code=code, message=message)
         except LeaseLost:

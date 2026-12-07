@@ -35,6 +35,7 @@ export default function ProposalEditor() {
       ),
   });
   const [active, setActive] = useState("");
+  const [versionPage, setVersionPage] = useState(1);
   const [status, setStatus] = useState("");
   const [preview, setPreview] = useState<Version>();
   const [provider, setProvider] = useState("");
@@ -48,11 +49,14 @@ export default function ProposalEditor() {
     (s) => s.key === (active || query.data.sections[0]?.key),
   );
   const versions = useQuery({
-    queryKey: ["versions", id, section?.key],
+    queryKey: ["versions", id, section?.key, versionPage],
     queryFn: () =>
       must(
         api.GET("/api/v1/proposals/{uuid}/sections/{key}/versions", {
-          params: { path: { uuid: id, key: section!.key } },
+          params: {
+            path: { uuid: id, key: section!.key },
+            query: { page: versionPage },
+          },
         }),
       ),
     enabled: !!section,
@@ -192,6 +196,7 @@ export default function ProposalEditor() {
                     await editor.current?.flush();
                     setStatus("");
                     setActive(spec.key);
+                    setVersionPage(1);
                   } catch (e) {
                     toast.error(message(e));
                   }
@@ -303,24 +308,51 @@ export default function ProposalEditor() {
             ) : versions.error ? (
               <ErrorState error={versions.error} />
             ) : (
-              <ul className="space-y-1">
-                {versions.data.items.map((version) => (
-                  <li key={version.version_no}>
-                    <button
-                      className="min-h-11 w-full rounded-lg px-2 py-3 text-left hover:bg-background"
-                      onClick={() => setPreview(version)}
-                    >
-                      <span className="block text-sm font-medium">
-                        v{version.version_no} ·{" "}
-                        {version.source === "ai" ? "AI draft" : "You"}
-                      </span>
-                      <span className="mt-1 block text-xs text-muted">
-                        {relative(version.created_at)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <ul className="space-y-1">
+                  {versions.data.items.map((version) => (
+                    <li key={version.version_no}>
+                      <button
+                        className="min-h-11 w-full rounded-lg px-2 py-3 text-left hover:bg-background"
+                        onClick={() => setPreview(version)}
+                      >
+                        <span className="block text-sm font-medium">
+                          v{version.version_no} ·{" "}
+                          {version.source === "ai" ? "AI draft" : "You"}
+                        </span>
+                        <span className="mt-1 block text-xs text-muted">
+                          {relative(version.created_at)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {versions.data.total > 20 && (
+                  <div className="mt-3 border-t border-border pt-3">
+                    <div className="flex gap-2">
+                      <Button
+                        variant="secondary"
+                        className="flex-1 px-2"
+                        disabled={versionPage === 1}
+                        onClick={() => setVersionPage(versionPage - 1)}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        className="flex-1 px-2"
+                        disabled={versionPage * 20 >= versions.data.total}
+                        onClick={() => setVersionPage(versionPage + 1)}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                    <p className="mt-2 text-center text-xs text-muted">
+                      Page {versionPage} · {versions.data.total} versions
+                    </p>
+                  </div>
+                )}
+              </div>
             )}
           </Card>
         </aside>

@@ -16,6 +16,8 @@ if TEST_URL:
     os.environ["DATABASE_URL"] = TEST_URL
     os.environ["JOB_WORKERS"] = "0"
     os.environ["ENABLE_STUB_PROVIDER"] = "true"
+    os.environ["ENVIRONMENT"] = "test"
+    os.environ["COOKIE_SECURE"] = "false"
 
 
 @pytest.fixture
@@ -36,14 +38,28 @@ def mysql(tmp_path):
             connection.execute(text(f"DROP TABLE IF EXISTS `{table.name}`"))
         connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
         connection.execute(text("SET FOREIGN_KEY_CHECKS=1"))
-    command.upgrade(Config(str(__import__('pathlib').Path(__file__).parents[1] / "alembic.ini")), "head")
+    command.upgrade(
+        Config(str(__import__("pathlib").Path(__file__).parents[1] / "alembic.ini")), "head"
+    )
     settings.storage_root = tmp_path
     attempts.clear()
     with SessionLocal() as db:
         for role in ["admin", "author", "reviewer"]:
-            db.add(User(email=f"{role}@example.org", password_hash=hasher.hash("testing-password-123"), role=role))
+            db.add(
+                User(
+                    email=f"{role}@example.org",
+                    password_hash=hasher.hash("testing-password-123"),
+                    role=role,
+                )
+            )
         db.commit()
     with TestClient(app) as client:
-        assert client.post("/api/v1/auth/login", json={"email": "admin@example.org", "password": "testing-password-123"}).status_code == 200
+        assert (
+            client.post(
+                "/api/v1/auth/login",
+                json={"email": "admin@example.org", "password": "testing-password-123"},
+            ).status_code
+            == 200
+        )
         yield client
     engine.dispose()

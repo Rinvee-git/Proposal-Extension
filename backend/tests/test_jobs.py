@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import select, update
 
 from app.core.db import SessionLocal
-from app.models import Job, JobEvent, Project, User
+from app.models import AIRun, Job, JobEvent, Project, User
 from app.modules.jobs.service import JobContext, LeaseLost, claim, execute, now, recover
 
 
@@ -32,7 +32,9 @@ def test_process_kill_recovery_checkpoints_and_fencing(mysql, tmp_path):
     job_id, uuid = add_job()
     signal = tmp_path / "claimed"
     env = {**os.environ, "DATABASE_URL": os.environ["TEST_DATABASE_URL"]}
-    process = subprocess.Popen([sys.executable, str(Path(__file__).with_name("crash_worker.py")), str(signal)], env=env)
+    process = subprocess.Popen(
+        [sys.executable, str(Path(__file__).with_name("crash_worker.py")), str(signal)], env=env
+    )
     try:
         deadline = time.monotonic() + 20
         while not signal.exists() and time.monotonic() < deadline:
@@ -44,22 +46,43 @@ def test_process_kill_recovery_checkpoints_and_fencing(mysql, tmp_path):
         process.kill()
         process.wait(timeout=10)
         with SessionLocal.begin() as db:
-            db.execute(update(Job).where(Job.id == job_id).values(lease_expires_at=now() - timedelta(seconds=1)))
+            db.execute(
+                update(Job)
+                .where(Job.id == job_id)
+                .values(lease_expires_at=now() - timedelta(seconds=1))
+            )
         assert recover() == 1
+        with SessionLocal() as db:
+            interrupted = db.scalar(select(AIRun).where(AIRun.job_id == job_id))
+            assert interrupted and interrupted.validation_status == "interrupted"
+            assert interrupted.duration_ms is None
         claimed = claim()
         assert claimed and claimed[0] == job_id and claimed[1] != old_token
         with pytest.raises(LeaseLost):
             JobContext(job_id, old_token).finish("succeeded")
         context = JobContext(*claimed)
+
         def must_not_repeat():
             raise AssertionError("Completed step repeated")
+
         assert context.checkpoint("extract", 20, must_not_repeat)["document_uuid"] == "persisted"
-        execute(*claimed, {"convert": lambda ctx: ctx.checkpoint("validate", 95, lambda: {"ok": True})})
+        execute(
+            *claimed, {"convert": lambda ctx: ctx.checkpoint("validate", 95, lambda: {"ok": True})}
+        )
         response = mysql.get(f"/api/v1/jobs/{uuid}").json()
         assert response["status"] == "succeeded"
         assert response["attempts"] == 2
         with SessionLocal() as db:
-            assert len(db.scalars(select(JobEvent).where(JobEvent.step == "extract", JobEvent.status == "succeeded")).all()) == 1
+            assert (
+                len(
+                    db.scalars(
+                        select(JobEvent).where(
+                            JobEvent.step == "extract", JobEvent.status == "succeeded"
+                        )
+                    ).all()
+                )
+                == 1
+            )
     finally:
         if process.poll() is None:
             process.kill()
@@ -79,7 +102,11 @@ def test_concurrent_claim_cancel_retry_exhaustion(mysql):
     assert mysql.post(f"/api/v1/jobs/{uuid}/retry").status_code == 200
     claim()
     with SessionLocal.begin() as db:
-        db.execute(update(Job).where(Job.id == job_id).values(attempts=3, lease_expires_at=now() - timedelta(seconds=1)))
+        db.execute(
+            update(Job)
+            .where(Job.id == job_id)
+            .values(attempts=3, lease_expires_at=now() - timedelta(seconds=1))
+        )
     recover()
     assert mysql.get(f"/api/v1/jobs/{uuid}").json()["error_code"] == "ATTEMPTS_EXHAUSTED"
     assert mysql.get("/api/v1/jobs?status=failed").json()["total"] == 1

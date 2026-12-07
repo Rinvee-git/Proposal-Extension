@@ -1,0 +1,45 @@
+# Operations and deployment
+
+## Deployment
+
+Use Docker Compose v2 and a Docker engine. The default file defines only app and db. Copy .env.example to .env, generate unique secrets, set ALLOWED_ORIGINS to the exact public origin (scheme, host and port), and run `docker compose up --build -d`. `docker compose ps` should show both healthy. The entrypoint applies Alembic migrations before one Uvicorn process starts. Do not increase Uvicorn process count: each process would create another job pool and LibreOffice semaphore.
+
+Use HTTPS through the host's existing ingress and set COOKIE_SECURE=true for public deployments. The default false setting supports localhost HTTP. The database has no published port in the default configuration. Persistent volumes hold InnoDB data and filesystem documents separately. App runs with UID/GID 10001; its storage mount must remain writable. The lean build omits LibreOffice. Set PDF_ENABLED=true and rebuild to enable both its installation and API/UI controls. Rebuilding after changing this flag is required.
+
+After first bootstrap, remove BOOTSTRAP_PASSWORD from the environment if desired; existing users are preserved. Add authors/reviewers with `docker compose exec -it app python scripts/manage_user.py person@example.org --role author`; this prompts for the password without putting it in shell arguments. Reviewers can read/edit all projects; authors see their own; administrators additionally manage templates/settings/audit. There is no public self-registration. To reset a password, use an institution-approved administrator procedure and increment token_version to revoke sessions.
+
+All variables are documented in .env.example. AI keys live only in environment secrets. Empty external credentials do not authorize use. An administrator must separately enable external AI in Settings, after a data-transfer confirmation. Revoking the flag stops queued jobs and further calls within running jobs; a call already sent cannot be recalled. Ollama is omitted from default Compose: use `docker compose -f docker-compose.yml -f docker-compose.ollama.yml up --build -d` if desired, and pull the configured model into that optional service, or point OLLAMA_BASE_URL to an existing server.
+
+## Capacity and observability
+
+Start with one job worker and the documented small DB pool. Memory limits and MySQL values are starting configurations, not demonstrated optima. Tune from repeated benchmarks. Keep performance_schema enabled while measuring. To disable it after collecting a baseline, set performance_schema=OFF in low-memory.cnf and restart db during a maintenance window; instrumentation measurements will then be unavailable. Its memory is part of the DB footprint.
+
+GET /api/v1/health is liveness; GET /api/v1/health/ready checks MySQL. Jobs shows progress, attempts, errors, cancellation and retries. Completed steps are committed with job events; heartbeats extend leases. On process startup and periodically, expired running jobs requeue or exhaust attempts. Ownership tokens fence old workers from checkpoint/final writes. Shutdown requests stop new claims; unfinished jobs are recovered after lease expiration. Cancellation is cooperative between steps, so an active provider/LibreOffice call may finish first. A retry preserves completed checkpoints; use a new conversion when input/template choices change. An extraction digest prevents retries from mixing completed sections with revised evidence (INPUT_CHANGED). Regeneration retries cannot overwrite versions edited since its request.
+
+Auth, upload and provider failures use safe structured API errors. Do not enable request-body logging or HTTP debug logging around document/AI traffic. AI telemetry stores only provider/model/version, durations, optional usage counts and validation/retry status. Audit entries contain entity IDs and actions. Secrets and full research text are absent from these logs. MySQL query parameters are hidden in engine errors.
+
+## Backup and restore
+
+Run on the Docker host from the repository root, with the same Compose project/environment used for deployment:
+
+```text
+python scripts/backup.py backup /secure/backups/proposal-2026-12-07
+python scripts/backup.py verify /secure/backups/proposal-2026-12-07
+python scripts/backup.py restore /secure/backups/proposal-2026-12-07 --confirm-restore
+```
+
+The backup command stops app writes/workers, dumps InnoDB with mysqldump --single-transaction, copies storage from the stopped app container, hashes the backup and restarts app in a finally block. The DB stays running. Restrict access to backups: research text and password hashes are sensitive. Retain encrypted off-host copies according to institutional policy. Do not put backups in the repository or inside the source storage tree. Backup/restore requires the existing app container to exist; create the deployment first when restoring to a new host.
+
+Restore verifies checksums before stopping the app, imports SQL into the configured database, copies files and restarts app. It overwrites current DB records; take a fresh backup first. Existing unreferenced storage files are retained rather than silently deleted. Restore to an isolated deployment before a production restore and verify login, project counts, document hashes and an export. The local test actually dumps a dedicated MySQL test database, imports it into a second test database, and verifies DB records and copied document SHA-256 values. The Docker transport path still needs validation on a Docker host.
+
+Filesystem/database failures can leave orphan files if a process dies after writing a file but before committing metadata. During maintenance, reconcile storage paths against documents.storage_path and remove only confirmed unreferenced, sufficiently old files after backup. No automatic retention/deletion is enabled; the institution must choose a retention policy.
+
+## Upgrade and rollback
+
+1. Record the deployed commit/image and back up DB plus storage.
+2. Fetch/build the reviewed release and run checks against a disposable MySQL 8.4 instance.
+3. Stop app writes, deploy the new app image and let its entrypoint upgrade migrations. Keep MySQL data/storage volumes.
+4. Check readiness, login, draft/edit/export and recovery; review job failures.
+5. If schema compatibility is uncertain, rollback by restoring the matching pre-upgrade DB/storage backup and old image. Do not downgrade a live schema blindly. Never use `docker compose down -v` on a deployment with needed data.
+
+Before release on a capable host, run a container restart test while a long stubbed conversion is in progress, wait for its old lease to expire, and verify checkpoint reuse/completion. Process-kill recovery is tested locally; an actual Docker restart and production MySQL 8.4 were not available on the development host. Also run image-stage measurements and both PDF-enabled and lean image builds. Record those observations instead of marking these checks passed in advance.

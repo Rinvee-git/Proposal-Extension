@@ -1,4 +1,5 @@
 """Generate a real docxtpl template and fixed research input (no synthetic measurements)."""
+
 from pathlib import Path
 
 from docx import Document

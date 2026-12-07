@@ -39,5 +39,9 @@ def audit(db: Session, user: User, action: str, entity_type: str, uuid: str) -> 
 
 def paginate(db: Session, statement, page: int, page_size: int) -> dict:
     total = db.scalar(select(func.count()).select_from(statement.order_by(None).subquery())) or 0
-    return {"items": list(db.scalars(statement.offset((page - 1) * page_size).limit(page_size))),
-            "total": total, "page": page, "page_size": page_size}
+    return {
+        "items": list(db.scalars(statement.offset((page - 1) * page_size).limit(page_size))),
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }

@@ -61,9 +61,18 @@ def section_view(db, section) -> SectionView:
 @router.get("/{uuid}", response_model=ProposalView)
 def get_proposal(uuid: str, user: CurrentUser, db: DB):
     proposal = proposal_access(db, user, uuid)
-    return {**{key: getattr(proposal, key) for key in ["uuid", "created_at", "updated_at", "title", "status", "placeholder_schema"]},
-            "sections": [section_view(db, section) for section in db.scalars(select(Section).where(
-                Section.proposal_id == proposal.id).order_by(Section.position))]}
+    return {
+        **{
+            key: getattr(proposal, key)
+            for key in ["uuid", "created_at", "updated_at", "title", "status", "placeholder_schema"]
+        },
+        "sections": [
+            section_view(db, section)
+            for section in db.scalars(
+                select(Section).where(Section.proposal_id == proposal.id).order_by(Section.position)
+            )
+        ],
+    }
 
 
 @router.get("/{uuid}/sections/{key}", response_model=SectionView)
@@ -82,18 +91,35 @@ def save(uuid: str, key: str, body: SectionSave, user: CurrentUser, db: DB):
 
 
 @router.get("/{uuid}/sections/{key}/versions", response_model=Page[VersionView])
-def versions(uuid: str, key: str, user: CurrentUser, db: DB,
-             page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
+def versions(
+    uuid: str,
+    key: str,
+    user: CurrentUser,
+    db: DB,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
     from app.core.repository import paginate
+
     section = section_for(db, proposal_access(db, user, uuid).id, key)
-    return paginate(db, select(SectionVersion).where(SectionVersion.section_id == section.id)
-                    .order_by(SectionVersion.version_no.desc()), page, page_size)
+    return paginate(
+        db,
+        select(SectionVersion)
+        .where(SectionVersion.section_id == section.id)
+        .order_by(SectionVersion.version_no.desc()),
+        page,
+        page_size,
+    )
 
 
 @router.post("/{uuid}/sections/{key}/restore/{version}", response_model=SectionView)
 def restore(uuid: str, key: str, version: int, body: Restore, user: CurrentUser, db: DB):
     section = section_for(db, proposal_access(db, user, uuid).id, key, lock=True)
-    previous = db.scalar(select(SectionVersion).where(SectionVersion.section_id == section.id, SectionVersion.version_no == version))
+    previous = db.scalar(
+        select(SectionVersion).where(
+            SectionVersion.section_id == section.id, SectionVersion.version_no == version
+        )
+    )
     if not previous:
         fail("NOT_FOUND", "Version not found", 404)
     save_version(db, section, previous.content, "user", body.base_version)

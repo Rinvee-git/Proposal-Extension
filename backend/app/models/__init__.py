@@ -18,8 +18,11 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
-    __table_args__: Any = {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4",
-                      "mysql_collate": "utf8mb4_0900_ai_ci"}
+    __table_args__: Any = {
+        "mysql_engine": "InnoDB",
+        "mysql_charset": "utf8mb4",
+        "mysql_collate": "utf8mb4_0900_ai_ci",
+    }
 
 
 class Record:
@@ -33,8 +36,11 @@ class Record:
 
 class User(Record, Base):
     __tablename__ = "users"
-    __table_args__ = {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4",
-                      "mysql_collate": "utf8mb4_0900_ai_ci"}
+    __table_args__ = {
+        "mysql_engine": "InnoDB",
+        "mysql_charset": "utf8mb4",
+        "mysql_collate": "utf8mb4_0900_ai_ci",
+    }
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="author")
@@ -55,8 +61,13 @@ class Project(Record, Base):
 
 class Document(Record, Base):
     __tablename__ = "documents"
-    __table_args__ = (UniqueConstraint("project_id", "sha256", "kind", name="uq_document_hash"), OPTIONS)
-    project_id: Mapped[int | None] = mapped_column(ForeignKey("research_projects.id", ondelete="RESTRICT"))
+    __table_args__ = (
+        UniqueConstraint("project_id", "sha256", "kind", name="uq_document_hash"),
+        OPTIONS,
+    )
+    project_id: Mapped[int | None] = mapped_column(
+        ForeignKey("research_projects.id", ondelete="RESTRICT")
+    )
     kind: Mapped[str] = mapped_column(String(20))
     original_name: Mapped[str] = mapped_column(String(255))
     storage_path: Mapped[str] = mapped_column(String(255))
@@ -67,7 +78,9 @@ class Document(Record, Base):
 
 class Extraction(Record, Base):
     __tablename__ = "extractions"
-    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), unique=True)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), unique=True
+    )
     structure: Mapped[dict] = mapped_column(JSON)
     extractor_version: Mapped[str] = mapped_column(String(30), default="v1")
 
@@ -83,7 +96,9 @@ class Template(Record, Base):
 
 class Proposal(Record, Base):
     __tablename__ = "proposals"
-    project_id: Mapped[int] = mapped_column(ForeignKey("research_projects.id", ondelete="RESTRICT"), index=True)
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("research_projects.id", ondelete="RESTRICT"), index=True
+    )
     template_id: Mapped[int] = mapped_column(ForeignKey("templates.id", ondelete="RESTRICT"))
     title: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(30), default="in_review")
@@ -93,7 +108,9 @@ class Proposal(Record, Base):
 class Job(Record, Base):
     __tablename__ = "conversion_jobs"
     __table_args__ = (Index("ix_job_status_lease", "status", "lease_expires_at"), OPTIONS)
-    project_id: Mapped[int] = mapped_column(ForeignKey("research_projects.id", ondelete="RESTRICT"), index=True)
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("research_projects.id", ondelete="RESTRICT"), index=True
+    )
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     type: Mapped[str] = mapped_column(String(20), default="convert")
     status: Mapped[str] = mapped_column(String(20), default="queued")
@@ -123,13 +140,15 @@ class JobEvent(Record, Base):
 
 class AIRun(Record, Base):
     __tablename__ = "ai_runs"
-    job_id: Mapped[int] = mapped_column(ForeignKey("conversion_jobs.id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("conversion_jobs.id", ondelete="CASCADE"), index=True
+    )
     provider: Mapped[str] = mapped_column(String(30))
     model: Mapped[str] = mapped_column(String(100))
     prompt_version: Mapped[str] = mapped_column(String(40))
     input_tokens: Mapped[int | None] = mapped_column(Integer)
     output_tokens: Mapped[int | None] = mapped_column(Integer)
-    duration_ms: Mapped[int] = mapped_column(Integer)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
     validation_status: Mapped[str] = mapped_column(String(30))
     retry_count: Mapped[int] = mapped_column(Integer)
 
@@ -146,7 +165,10 @@ class Section(Record, Base):
 
 class SectionVersion(Record, Base):
     __tablename__ = "section_versions"
-    __table_args__ = (UniqueConstraint("section_id", "version_no", name="uq_section_version"), OPTIONS)
+    __table_args__ = (
+        UniqueConstraint("section_id", "version_no", name="uq_section_version"),
+        OPTIONS,
+    )
     section_id: Mapped[int] = mapped_column(ForeignKey("proposal_sections.id", ondelete="CASCADE"))
     version_no: Mapped[int] = mapped_column(Integer)
     content: Mapped[dict] = mapped_column(JSON)

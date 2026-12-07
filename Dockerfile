@@ -8,7 +8,7 @@ RUN npm run build
 FROM python:3.12-slim-bookworm AS backend-deps
 WORKDIR /build
 COPY backend/ ./backend/
-RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir ./backend
+RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -c backend/constraints.txt ./backend
 
 FROM python:3.12-slim-bookworm AS runtime
 ARG ENABLE_PDF=false
@@ -18,6 +18,7 @@ ENV PATH="/opt/venv/bin:$PATH" PYTHONPATH=/app/backend PYTHONUNBUFFERED=1 PYTHON
 WORKDIR /app
 COPY --from=backend-deps /opt/venv /opt/venv
 COPY --chown=app:app backend/ /app/backend/
+COPY --chown=app:app scripts/ /app/scripts/
 COPY --from=frontend-build --chown=app:app /frontend/dist /app/frontend/dist
 COPY --chmod=755 docker/entrypoint.sh /entrypoint.sh
 USER app

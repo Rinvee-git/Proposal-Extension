@@ -25,8 +25,13 @@ async def upload(uuid: str, file: UploadFile, user: CurrentUser, db: DB):
     except IntegrityError:
         db.rollback()
         safe_path(document.storage_path).unlink(missing_ok=True)
-        existing = db.scalar(select(Document).where(Document.project_id == project.id,
-                             Document.sha256 == document.sha256, Document.kind == "source"))
+        existing = db.scalar(
+            select(Document).where(
+                Document.project_id == project.id,
+                Document.sha256 == document.sha256,
+                Document.kind == "source",
+            )
+        )
         if existing:
             return existing
         raise

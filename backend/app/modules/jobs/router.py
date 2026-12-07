@@ -39,14 +39,23 @@ class JobView(View):
 
 def job_view(db, job: Job) -> JobView:
     result = JobView.model_validate(job)
-    result.events = [EventView.model_validate(event) for event in db.scalars(select(JobEvent).where(
-        JobEvent.job_id == job.id).order_by(JobEvent.id))]
+    result.events = [
+        EventView.model_validate(event)
+        for event in db.scalars(
+            select(JobEvent).where(JobEvent.job_id == job.id).order_by(JobEvent.id)
+        )
+    ]
     return result
 
 
 @router.get("", response_model=Page[JobView])
-def jobs(user: CurrentUser, db: DB, status: str | None = None,
-         page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
+def jobs(
+    user: CurrentUser,
+    db: DB,
+    status: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
     statement = select(Job).join(Project, Project.id == Job.project_id).order_by(Job.id.desc())
     if user.role not in {"admin", "reviewer"}:
         statement = statement.where(Project.owner_id == user.id)
@@ -72,6 +81,10 @@ def cancel(uuid: str, user: CurrentUser, db: DB):
     if job.status == "queued":
         job.status = "cancelled"
         job.completed_at = now()
+        if job.type == "convert":
+            project = db.get(Project, job.project_id)
+            if project:
+                project.status = "cancelled"
     audit(db, user, "job.cancel", "job", job.uuid)
     db.commit()
     return job_view(db, job)
@@ -88,6 +101,10 @@ def retry(uuid: str, user: CurrentUser, db: DB):
     job.cancel_requested = False
     job.error_code = job.error_message = None
     job.completed_at = None
+    if job.type == "convert":
+        project = db.get(Project, job.project_id)
+        if project:
+            project.status = "converting"
     audit(db, user, "job.retry", "job", job.uuid)
     db.commit()
     return job_view(db, job)

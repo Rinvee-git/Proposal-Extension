@@ -1,3 +1,5 @@
+import hashlib
+import json
 from pathlib import Path
 
 import pymupdf
@@ -28,6 +30,12 @@ class Structure(BaseModel):
     blocks: list[Block] = Field(default_factory=list, max_length=20000)
 
 
+def structure_digest(structure: dict) -> str:
+    return hashlib.sha256(
+        json.dumps(structure, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()
+
+
 def extract(path: Path) -> dict:
     blocks: list[dict] = []
     try:
@@ -42,24 +50,46 @@ def extract(path: Path) -> dict:
                     text = page.get_text("text").strip()
                     length += len(text)
                     if length > settings.max_extracted_chars:
-                        raise JobFailure("DOCUMENT_TOO_LONG", "Extracted text exceeds the configured limit")
+                        raise JobFailure(
+                            "DOCUMENT_TOO_LONG", "Extracted text exceeds the configured limit"
+                        )
                     if text:
                         blocks.append({"type": "paragraph", "text": text})
             if not blocks:
-                raise JobFailure("SCANNED_PDF", "No extractable text; scanned PDFs require OCR before upload")
+                raise JobFailure(
+                    "SCANNED_PDF", "No extractable text; scanned PDFs require OCR before upload"
+                )
         else:
             document = WordDocument(str(path))
             for block in document.iter_inner_content():
                 if hasattr(block, "rows"):
                     rows = [[cell.text for cell in row.cells] for row in block.rows]
-                    blocks.append({"type": "table", "rows": rows, "text": "\n".join(" | ".join(row) for row in rows)})
+                    blocks.append(
+                        {
+                            "type": "table",
+                            "rows": rows,
+                            "text": "\n".join(" | ".join(row) for row in rows),
+                        }
+                    )
                 else:
                     text = block.text.strip()
                     if not text:
                         continue
                     style = block.style.name if block.style else ""
-                    level = int(style[-1]) if style.startswith("Heading ") and style[-1:].isdigit() else None
-                    kind = "heading" if level or style == "Title" else ("list" if "List" in style or block._p.xpath("./w:pPr/w:numPr") else "paragraph")
+                    level = (
+                        int(style[-1])
+                        if style.startswith("Heading ") and style[-1:].isdigit()
+                        else None
+                    )
+                    kind = (
+                        "heading"
+                        if level or style == "Title"
+                        else (
+                            "list"
+                            if "List" in style or block._p.xpath("./w:pPr/w:numPr")
+                            else "paragraph"
+                        )
+                    )
                     blocks.append({"type": kind, "text": text, "level": level})
         if sum(len(block["text"]) for block in blocks) > settings.max_extracted_chars:
             raise JobFailure("DOCUMENT_TOO_LONG", "Extracted text exceeds the configured limit")
@@ -69,19 +99,32 @@ def extract(path: Path) -> dict:
         active = None
         for extracted_block in blocks:
             lower = extracted_block["text"].lower().strip(":. ")
-            detected = next((key for key, labels in {
-                "objectives": ["objective", "objectives", "aims"], "methods": ["methods", "methodology"],
-                "findings": ["findings", "results"], "recommendations": ["recommendations", "conclusions"]
-            }.items() if lower in labels), None)
+            detected = next(
+                (
+                    key
+                    for key, labels in {
+                        "objectives": ["objective", "objectives", "aims"],
+                        "methods": ["methods", "methodology"],
+                        "findings": ["findings", "results"],
+                        "recommendations": ["recommendations", "conclusions"],
+                    }.items()
+                    if lower in labels
+                ),
+                None,
+            )
             if detected:
                 active = detected
             elif active:
-                values[active] = (values.get(active, "") + "\n" + extracted_block["text"]).strip()[:100_000]
+                values[active] = (values.get(active, "") + "\n" + extracted_block["text"]).strip()[
+                    :100_000
+                ]
         return Structure.model_validate(values).model_dump()
     except JobFailure:
         raise
     except Exception:
-        raise JobFailure("EXTRACTION_FAILED", "Document could not be parsed; check its format") from None
+        raise JobFailure(
+            "EXTRACTION_FAILED", "Document could not be parsed; check its format"
+        ) from None
 
 
 def extraction_for(db: Session, document: Document) -> Extraction:
@@ -96,8 +139,10 @@ def extraction_for(db: Session, document: Document) -> Extraction:
 
 def chunk_structure(structure: dict, limit: int) -> list[str]:
     # Corrections take priority over the original blocks and are explicitly labeled.
-    corrected = "\n".join(f"{key}: {structure.get(key, '')}" for key in [
-        "title", "objectives", "methods", "findings", "recommendations"])
+    corrected = "\n".join(
+        f"{key}: {structure.get(key, '')}"
+        for key in ["title", "objectives", "methods", "findings", "recommendations"]
+    )
     original = "\n".join(block.get("text", "") for block in structure.get("blocks", []))
     text = "REVIEWED STRUCTURE\n" + corrected + "\nORIGINAL SOURCE\n" + original
-    return [text[start:start + limit] for start in range(0, len(text), limit)]
+    return [text[start : start + limit] for start in range(0, len(text), limit)]

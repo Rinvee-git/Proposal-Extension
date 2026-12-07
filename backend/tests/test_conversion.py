@@ -21,13 +21,21 @@ def setup_conversion(client, kind="stub"):
     template_response = template(client)
     assert template_response.status_code == 201, template_response.text
     project = client.post("/api/v1/projects", json={"title": "Garden study"}).json()
-    client.post(f"/api/v1/projects/{project['uuid']}/documents", files={"file": ("research.docx", (FIXTURES / "research.docx").read_bytes())})
+    client.post(
+        f"/api/v1/projects/{project['uuid']}/documents",
+        files={"file": ("research.docx", (FIXTURES / "research.docx").read_bytes())},
+    )
     preview = client.get(f"/api/v1/projects/{project['uuid']}/extraction")
     assert preview.status_code == 200, preview.text
     corrected = {**preview.json(), "objectives": "Corrected objective for local use"}
-    assert client.put(f"/api/v1/projects/{project['uuid']}/extraction", json=corrected).status_code == 200
-    response = client.post(f"/api/v1/projects/{project['uuid']}/conversions", json={
-        "template_uuid": template_response.json()["uuid"], "provider": kind})
+    assert (
+        client.put(f"/api/v1/projects/{project['uuid']}/extraction", json=corrected).status_code
+        == 200
+    )
+    response = client.post(
+        f"/api/v1/projects/{project['uuid']}/conversions",
+        json={"template_uuid": template_response.json()["uuid"], "provider": kind},
+    )
     assert response.status_code == 202, response.text
     return project, response.json()
 
@@ -57,7 +65,13 @@ def test_full_draft_edit_versions_restore_and_regenerate(mysql):
     assert saved.status_code == 200, saved.text
     assert saved.json()["current_version"] == 2
     assert mysql.put(section_url, json={"content": content, "base_version": 1}).status_code == 409
-    assert mysql.put(section_url, json={"content": {"type": "doc", "content": [{"type": "image"}]}, "base_version": 2}).status_code == 400
+    assert (
+        mysql.put(
+            section_url,
+            json={"content": {"type": "doc", "content": [{"type": "image"}]}, "base_version": 2},
+        ).status_code
+        == 400
+    )
     versions = mysql.get(section_url + "/versions").json()
     assert versions["total"] == 2
     restored = mysql.post(section_url + "/restore/1", json={"base_version": 2})
@@ -70,7 +84,13 @@ def test_full_draft_edit_versions_restore_and_regenerate(mysql):
         assert db.scalar(select(func.count(AIRun.id))) == 7
     assert mysql.get("/api/v1/settings").json()["external_ai_enabled"] is False
     assert mysql.patch("/api/v1/settings", json={"external_ai_enabled": True}).status_code == 400
-    assert mysql.patch("/api/v1/settings", json={"external_ai_enabled": True, "confirm_external_transfer": True}).status_code == 200
+    assert (
+        mysql.patch(
+            "/api/v1/settings",
+            json={"external_ai_enabled": True, "confirm_external_transfer": True},
+        ).status_code
+        == 200
+    )
     assert mysql.get("/api/v1/settings/audit").json()["total"] > 0
 
 
@@ -80,11 +100,19 @@ def test_manual_drafting_and_regeneration_conflict(mysql):
     completed = run_job(mysql, job)
     url = f"/api/v1/proposals/{completed['result']['proposal_uuid']}/sections/rationale"
     assert mysql.get(url).json()["source"] == "user"
-    regenerated = mysql.post(url + "/regenerate", json={"provider": "stub", "base_version": 1}).json()
-    mysql.put(url, json={"content": content_from_paragraphs(["Preserve this edit"]), "base_version": 1})
+    regenerated = mysql.post(
+        url + "/regenerate", json={"provider": "stub", "base_version": 1}
+    ).json()
+    mysql.put(
+        url, json={"content": content_from_paragraphs(["Preserve this edit"]), "base_version": 1}
+    )
     execute(*claim(), {"convert": conversion})
-    assert mysql.get(f"/api/v1/jobs/{regenerated['uuid']}").json()["error_code"] == "VERSION_CONFLICT"
-    assert mysql.get(url).json()["content"]["content"][0]["content"][0]["text"] == "Preserve this edit"
+    assert (
+        mysql.get(f"/api/v1/jobs/{regenerated['uuid']}").json()["error_code"] == "VERSION_CONFLICT"
+    )
+    assert (
+        mysql.get(url).json()["content"]["content"][0]["content"][0]["text"] == "Preserve this edit"
+    )
 
 
 @pytest.mark.parametrize("kind", ["stub", "ollama", "external"])
@@ -92,14 +120,22 @@ def test_provider_contract(kind, monkeypatch):
     monkeypatch.setattr(settings, "external_api_key", SecretStr("test-key"))
     monkeypatch.setattr(settings, "external_base_url", "https://approved.example/v1")
     monkeypatch.setattr(settings, "ollama_base_url", "http://localhost:11434")
+
     def handler(request):
         body = json.loads(request.content)
         assert body["messages"][0]["role"] == "system"
         content = json.dumps({"paragraphs": ["Evidence-based draft for review"]})
-        response = {"message": {"content": content}} if kind == "ollama" else {"choices": [{"message": {"content": content}}]}
+        response = (
+            {"message": {"content": content}}
+            if kind == "ollama"
+            else {"choices": [{"message": {"content": content}}]}
+        )
         return httpx.Response(200, json=response)
+
     adapter = StubProvider() if kind == "stub" else HTTPProvider(kind, httpx.MockTransport(handler))
-    result = adapter.generate_structured(system="Draft cautiously", prompt="Section: Rationale\nSource", schema=Draft, timeout_s=10)
+    result = adapter.generate_structured(
+        system="Draft cautiously", prompt="Section: Rationale\nSource", schema=Draft, timeout_s=10
+    )
     assert Draft.model_validate(result).paragraphs
 
 

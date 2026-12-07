@@ -1,4 +1,5 @@
 """Executable proof that supported editor structures map to Word structures."""
+
 from io import BytesIO
 
 from docx import Document
@@ -24,7 +25,9 @@ def verify() -> None:
     assert loaded.paragraphs[3].runs[1].italic
     assert loaded.tables[0].cell(0, 1).text == "B"
     assert [p.style.name if p.style else None for p in loaded.paragraphs[:3]] == [
-        "Heading 1", "Heading 2", "Heading 3"
+        "Heading 1",
+        "Heading 2",
+        "Heading 3",
     ]
     print("Restricted subset DOCX round trip passed")
 

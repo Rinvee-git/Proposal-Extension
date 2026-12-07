@@ -24,9 +24,18 @@ class ProjectView(View):
 
 def view(db, project: Project) -> ProjectView:
     result = ProjectView.model_validate(project)
-    result.source_name = db.scalar(select(Document.original_name).where(
-        Document.project_id == project.id, Document.kind == "source").order_by(Document.id.desc()).limit(1))
-    proposal = db.scalar(select(Proposal).where(Proposal.project_id == project.id).order_by(Proposal.id.desc()).limit(1))
+    result.source_name = db.scalar(
+        select(Document.original_name)
+        .where(Document.project_id == project.id, Document.kind == "source")
+        .order_by(Document.id.desc())
+        .limit(1)
+    )
+    proposal = db.scalar(
+        select(Proposal)
+        .where(Proposal.project_id == project.id)
+        .order_by(Proposal.id.desc())
+        .limit(1)
+    )
     if proposal:
         result.proposal_uuid = proposal.uuid
         template = db.get(Template, proposal.template_id)
@@ -37,14 +46,30 @@ def view(db, project: Project) -> ProjectView:
 @router.get("/stats")
 def stats(user: CurrentUser, db: DB) -> dict[str, int]:
     scope = [] if user.role in {"admin", "reviewer"} else [Project.owner_id == user.id]
-    running = db.scalar(select(func.count(Job.id)).join(Project, Job.project_id == Project.id).where(
-        *scope, Job.status.in_(["queued", "running"]))) or 0
-    counts = dict(db.execute(select(Project.status, func.count()).where(*scope).group_by(Project.status)).all())
-    return {"running_jobs": running, "awaiting_review": counts.get("in_review", 0), "exported": counts.get("exported", 0)}
+    running = (
+        db.scalar(
+            select(func.count(Job.id))
+            .join(Project, Job.project_id == Project.id)
+            .where(*scope, Job.status.in_(["queued", "running"]))
+        )
+        or 0
+    )
+    counts = dict(
+        db.execute(
+            select(Project.status, func.count()).where(*scope).group_by(Project.status)
+        ).all()
+    )
+    return {
+        "running_jobs": running,
+        "awaiting_review": counts.get("in_review", 0),
+        "exported": counts.get("exported", 0),
+    }
 
 
 @router.get("", response_model=Page[ProjectView])
-def projects(user: CurrentUser, db: DB, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
+def projects(
+    user: CurrentUser, db: DB, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)
+):
     statement = select(Project).order_by(Project.updated_at.desc(), Project.id.desc())
     if user.role not in {"admin", "reviewer"}:
         statement = statement.where(Project.owner_id == user.id)

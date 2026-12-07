@@ -9,7 +9,10 @@ from app.core.config import settings
 from app.core.errors import fail
 from app.models import Document
 
-MIME = {".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".pdf": "application/pdf"}
+MIME = {
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".pdf": "application/pdf",
+}
 
 
 def safe_path(relative: str) -> Path:
@@ -32,13 +35,21 @@ def validate_file(path: Path, suffix: str) -> None:
     try:
         with zipfile.ZipFile(path) as archive:
             entries = archive.infolist()
-            if len(entries) > 10000 or sum(item.file_size for item in entries) > settings.max_archive_mb * 1024**2:
+            if (
+                len(entries) > 10000
+                or sum(item.file_size for item in entries) > settings.max_archive_mb * 1024**2
+            ):
                 fail("ARCHIVE_TOO_LARGE", "Expanded document exceeds the safety limit", 413)
-            if "word/document.xml" not in archive.namelist() or "[Content_Types].xml" not in archive.namelist():
+            if (
+                "word/document.xml" not in archive.namelist()
+                or "[Content_Types].xml" not in archive.namelist()
+            ):
                 fail("INVALID_DOCX", "Missing Word document content")
             for entry in entries:
                 if entry.flag_bits & 1 or "vbaProject" in entry.filename:
-                    fail("UNSUPPORTED_DOCX", "Encrypted or macro-enabled documents are not supported")
+                    fail(
+                        "UNSUPPORTED_DOCX", "Encrypted or macro-enabled documents are not supported"
+                    )
                 if entry.filename.endswith((".xml", ".rels")):
                     xml = archive.read(entry)
                     if b"<!DOCTYPE" in xml or b"<!ENTITY" in xml:
@@ -73,5 +84,12 @@ async def store_upload(upload: UploadFile, kind: str, project_id: int | None) ->
     finally:
         temporary.unlink(missing_ok=True)
         await upload.close()
-    return Document(project_id=project_id, kind=kind, original_name=name, storage_path=relative,
-                    mime_type=MIME[suffix], size_bytes=size, sha256=checksum.hexdigest())
+    return Document(
+        project_id=project_id,
+        kind=kind,
+        original_name=name,
+        storage_path=relative,
+        mime_type=MIME[suffix],
+        size_bytes=size,
+        sha256=checksum.hexdigest(),
+    )
