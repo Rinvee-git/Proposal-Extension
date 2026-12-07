@@ -1,0 +1,3 @@
+# ADR 003: restricted documents and opt-in AI
+
+Accepted. Template DB schemas define ordered section keys. Template placeholders use docxtpl RichText (`{{r rationale }}`); title uses `{{ title }}`. Restricted TipTap is validated on save and export. DOCX XML preserves table/list structure during extraction; export preserves the supported content via generated subdocuments. Provider adapters use httpx and JSON schema/Pydantic validation. All prompts are versioned. Default provider is disabled; stub is opt-in for deterministic verification. External transfer requires an administrator flag and an audit event for each job. No text or credentials are kept in AI telemetry.

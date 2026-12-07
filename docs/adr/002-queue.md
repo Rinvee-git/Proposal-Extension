@@ -1,0 +1,3 @@
+# ADR 002: leased MySQL jobs
+
+Accepted. Claim by SELECT FOR UPDATE SKIP LOCKED. Each claim increments attempts and assigns an unpredictable ownership token. Heartbeat extends a bounded lease; recovery requeues expired leases or exhausts attempts. Checkpoints and result writes lock and verify ownership before commit. A cancelled or replaced worker cannot finalize a job. Step outputs are persisted with the step event atomically. Extraction is an initial synchronous preview operation; conversion workers use its persisted, human-corrected result. Regeneration uses the convert job type with a section key. Calls may repeat after a crash, but completed step outputs are reused. One LibreOffice conversion per process; one process per app container.
