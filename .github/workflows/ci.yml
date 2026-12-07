@@ -1,0 +1,36 @@
+name: checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: testing
+          MYSQL_DATABASE: proposal_test
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping -ptesting" --health-interval=5s --health-retries=30
+    env:
+      DATABASE_URL: mysql+pymysql://root:testing@127.0.0.1:3306/proposal_test
+      TEST_DATABASE_URL: mysql+pymysql://root:testing@127.0.0.1:3306/proposal_test
+      ENABLE_STUB_PROVIDER: 'true'
+      JOB_WORKERS: '0'
+      BOOTSTRAP_PASSWORD: testing-password-123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: pip install -e './backend[dev]'
+      - run: ruff check backend scripts spikes
+      - run: mypy --config-file backend/pyproject.toml backend/app
+      - run: alembic -c backend/alembic.ini upgrade head
+      - run: pytest backend/tests
+      - run: npm ci && npm run lint && npm run typecheck && npm test && npm run build
+        working-directory: frontend
+      - run: python scripts/generate_openapi.py && git diff --exit-code frontend/src/api.generated.d.ts
+      - run: npx playwright install --with-deps chromium && npm run test:e2e
+        working-directory: frontend
+      - run: docker build -t proposal-converter:ci .

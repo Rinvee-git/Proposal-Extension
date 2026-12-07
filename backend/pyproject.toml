@@ -30,10 +30,12 @@ target-version = "py312"
 select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.mypy]
+plugins = ["pydantic.mypy"]
 python_version = "3.12"
 ignore_missing_imports = true
 check_untyped_defs = true
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 markers = ["mysql: requires real MySQL", "libreoffice: requires soffice"]

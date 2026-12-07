@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: proposal
+      MYSQL_USER: proposal
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/conf.d/low-memory.cnf:/etc/mysql/conf.d/low-memory.cnf:ro
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" -e "SELECT 1" "$$MYSQL_DATABASE"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    mem_limit: ${DB_MEMORY_LIMIT:-512m}
+    restart: unless-stopped
+  app:
+    build:
+      context: .
+      args:
+        ENABLE_PDF: ${PDF_ENABLED:-false}
+    env_file: .env
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: mysql+pymysql://proposal:${DB_PASSWORD}@db:3306/proposal
+      STORAGE_ROOT: /data/storage
+      STATIC_DIR: /app/frontend/dist
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["${APP_PORT:-8000}:8000"]
+    volumes: [storage:/data/storage]
+    mem_limit: ${APP_MEMORY_LIMIT:-768m}
+    restart: unless-stopped
+volumes:
+  mysql_data:
+  storage:

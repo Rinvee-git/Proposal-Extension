@@ -13,3 +13,4 @@ playwright-report/
 *.log
 .local/
 *.egg-info/
+*.tsbuildinfo

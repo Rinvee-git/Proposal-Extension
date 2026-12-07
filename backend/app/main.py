@@ -1,0 +1,84 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.core.config import settings
+from app.core.db import SessionLocal, engine
+from app.modules.auth.router import router as auth_router
+from app.modules.auth.service import bootstrap
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings.storage_root.mkdir(parents=True, exist_ok=True)
+    with SessionLocal() as db:
+        bootstrap(db)
+    yield
+    engine.dispose()
+
+
+app = FastAPI(title="Research-to-Extension Proposal Converter", version="0.1.0", lifespan=lifespan)
+app.include_router(auth_router, prefix="/api/v1")
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, exc: HTTPException):
+    detail = exc.detail if isinstance(exc.detail, dict) else {"code": "HTTP_ERROR", "message": str(exc.detail)}
+    return JSONResponse({"error": detail}, status_code=exc.status_code)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    return JSONResponse({"error": {"code": "VALIDATION_ERROR", "message": "Invalid request fields"}}, status_code=422)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(request: Request, exc: SQLAlchemyError):
+    return JSONResponse({"error": {"code": "DATABASE_ERROR", "message": "Database operation unavailable"}}, status_code=503)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and origin:
+        if origin not in settings.allowed_origins.split(","):
+            return JSONResponse({"error": {"code": "ORIGIN_DENIED", "message": "Origin not allowed"}}, status_code=403)
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "same-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    if request.url.path.startswith("/api"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/api/v1/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/v1/health/ready")
+def ready() -> dict[str, str]:
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+    return {"status": "ready"}
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def static(path: str):
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(404, detail={"code": "NOT_FOUND", "message": "API route not found"})
+    root = settings.static_dir.resolve()
+    file = (root / path).resolve()
+    if file.is_relative_to(root) and file.is_file():
+        return FileResponse(file)
+    if "." in path.rsplit("/", 1)[-1]:
+        raise HTTPException(404, "Asset not found")
+    if (root / "index.html").is_file():
+        return FileResponse(root / "index.html")
+    return JSONResponse({"message": "Build the frontend with npm ci && npm run build"}, status_code=503)

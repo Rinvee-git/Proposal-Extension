@@ -1,0 +1,21 @@
+[mysqld]
+character-set-server=utf8mb4
+collation-server=utf8mb4_0900_ai_ci
+# Starting points, not measured optima. Smaller buffer pool increases disk reads.
+innodb_buffer_pool_size=128M
+# Bounds session memory; leave space for app workers, migrations and administration.
+max_connections=40
+# Lower cache trades repeated table opens for memory.
+table_open_cache=256
+# Small temporary tables spill to disk sooner.
+tmp_table_size=16M
+max_heap_table_size=16M
+# Per-session buffers multiply with concurrent connections.
+sort_buffer_size=256K
+join_buffer_size=256K
+read_buffer_size=128K
+read_rnd_buffer_size=256K
+# Smaller redo capacity bounds disk use but may increase checkpoint frequency.
+innodb_redo_log_capacity=64M
+# Keep instrumentation on for measurement; see operations guide before disabling.
+performance_schema=ON
