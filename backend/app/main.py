@@ -11,6 +11,8 @@ from app.core.db import SessionLocal, engine
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.service import bootstrap
 from app.modules.documents.router import router as documents_router
+from app.modules.jobs.router import router as jobs_router
+from app.modules.jobs.service import WorkerPool
 from app.modules.projects.router import router as projects_router
 from app.modules.templates.router import router as templates_router
 
@@ -20,8 +22,13 @@ async def lifespan(app: FastAPI):
     settings.storage_root.mkdir(parents=True, exist_ok=True)
     with SessionLocal() as db:
         bootstrap(db)
-    yield
-    engine.dispose()
+    workers = WorkerPool({})
+    workers.start()
+    try:
+        yield
+    finally:
+        workers.shutdown()
+        engine.dispose()
 
 
 app = FastAPI(title="Research-to-Extension Proposal Converter", version="0.1.0", lifespan=lifespan)
@@ -29,6 +36,7 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(projects_router, prefix="/api/v1")
 app.include_router(documents_router, prefix="/api/v1")
 app.include_router(templates_router, prefix="/api/v1")
+app.include_router(jobs_router, prefix="/api/v1")
 
 
 @app.exception_handler(HTTPException)
