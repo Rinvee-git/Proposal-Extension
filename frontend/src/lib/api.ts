@@ -11,6 +11,10 @@ api.use({
       } catch {
         /* retain safe status */
       }
+      if (response.status === 429) {
+        const seconds = Number(response.headers.get("Retry-After") || 60);
+        text += ` Try again in ${Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60} seconds.`;
+      }
       if (response.status === 401 && location.pathname !== "/login")
         location.assign("/login");
       throw new Error(text);

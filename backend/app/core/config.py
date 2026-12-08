@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     ai_chunk_chars: int = Field(6000, ge=500, le=12000)
     ollama_base_url: str = ""
     ollama_model: str = "llama3.2"
+    ollama_context_size: int = Field(4096, ge=2048, le=32768)
+    ollama_max_output_tokens: int = Field(1024, ge=256, le=8192)
+    ollama_threads: int = Field(2, ge=1, le=16)
     external_base_url: str = ""
     external_model: str = ""
     external_api_key: SecretStr | None = None

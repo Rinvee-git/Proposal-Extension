@@ -1,0 +1,127 @@
+/* RGB channels keep Tailwind opacity utilities available. All product colors live here. */
+:root {
+  color-scheme: light;
+  --bg: 238 242 253;
+  --bg-glow: 212 222 252;
+  --surface: 255 255 255;
+  --surface-glass: rgb(var(--surface) / 0.88);
+  --border: 213 220 243;
+  /* Darkened from the reference's BCC6EA to give input outlines 3:1 contrast. */
+  --border-strong: 123 136 184;
+  --text: 16 26 74;
+  /* Darkened from 5B6594 so helper text also passes on the full glow color. */
+  --text-muted: 83 93 139;
+  --navy: 20 32 107;
+  --primary: 45 80 224;
+  --primary-2: 47 107 200;
+  --primary-dark: 26 47 158;
+  --primary-tint: 228 234 253;
+  --primary-foreground: 255 255 255;
+  --sky: 78 160 255;
+  --sky-soft: 110 168 255;
+  --cyan: 127 224 245;
+  --grid-line: 201 212 247;
+  --chip-border: 207 216 247;
+  --success-bg: 223 243 230;
+  --success-text: 22 97 58;
+  --info-bg: 221 233 251;
+  --info-text: 29 74 143;
+  --warning-bg: 251 236 208;
+  --warning-text: 122 74 5;
+  --danger-bg: 253 226 226;
+  --danger-text: 155 28 28;
+  --danger-action: 155 28 28;
+  --danger-hover: 122 22 22;
+  --danger-foreground: 255 255 255;
+  --neutral-bg: 230 234 249;
+  --neutral-text: 58 68 120;
+  --table-divider: 232 236 249;
+  --table-hover: 238 242 253;
+  --overlay: 11 16 51;
+  --editor-surface: 255 255 255;
+  --editor-text: 16 26 74;
+  --editor-muted: 91 101 148;
+  --editor-border: 123 136 184;
+  --editor-header: 238 242 253;
+  --editor-selection: 228 234 253;
+  --focus-glow: 0 0 0 4px rgb(var(--primary) / 0.18);
+  --card-rest:
+    0 1px 2px rgb(var(--navy) / 0.06), 0 8px 24px -12px rgb(var(--navy) / 0.18);
+  --card-hover:
+    0 2px 4px rgb(var(--navy) / 0.08), 0 22px 40px -16px rgb(var(--navy) / 0.3);
+  --button-rest: 0 6px 14px -6px rgb(var(--primary) / 0.7);
+  --button-hover: 0 12px 20px -8px rgb(var(--primary) / 0.8);
+  --radius: 0.75rem;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-hover: 350ms;
+  --motion-entrance: 700ms;
+  /* Existing primitives and shadcn-style semantic aliases. */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --muted: var(--text-muted);
+  --muted-foreground: var(--text-muted);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --secondary: var(--primary-tint);
+  --secondary-foreground: var(--primary-dark);
+  --accent: var(--primary-tint);
+  --accent-foreground: var(--primary-dark);
+  --destructive: var(--danger-action);
+  --destructive-foreground: var(--danger-foreground);
+  --input: var(--border-strong);
+  --ring: var(--primary);
+  --page-glow: rgb(var(--bg-glow));
+  --button-end: rgb(var(--primary-2));
+  --plane-border: rgb(var(--primary));
+  --plane-one: rgb(var(--primary) / 0.14);
+  --plane-two: rgb(var(--primary) / 0.28);
+  --plane-three: rgb(var(--primary) / 0.9);
+  --shimmer-one: rgb(var(--primary));
+  --shimmer-two: rgb(var(--sky-soft));
+  --pulse-ring: rgb(var(--info-text) / 0.18);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: 11 16 51;
+  --bg-glow: 22 32 79;
+  --surface: 20 27 77;
+  --border: 51 63 114;
+  --border-strong: 119 136 195;
+  --text: 232 236 255;
+  --text-muted: 176 187 224;
+  --navy: 232 236 255;
+  /* Slightly brighter than 5B7BFF: normal-size links on dark cards need AA. */
+  --primary: 100 132 255;
+  --primary-2: 126 165 255;
+  --primary-dark: 189 204 255;
+  --primary-tint: 40 53 111;
+  --primary-foreground: 11 16 51;
+  --sky: 126 184 255;
+  --sky-soft: 160 197 255;
+  --cyan: 127 224 245;
+  --grid-line: 54 71 139;
+  --chip-border: 83 103 173;
+  --success-bg: 20 53 43;
+  --success-text: 152 225 180;
+  --info-bg: 30 49 91;
+  --info-text: 174 207 255;
+  --warning-bg: 66 49 29;
+  --warning-text: 255 213 145;
+  --danger-bg: 66 30 48;
+  --danger-text: 255 180 180;
+  --danger-action: 255 180 180;
+  --danger-hover: 255 201 201;
+  --danger-foreground: 60 16 28;
+  --neutral-bg: 39 48 92;
+  --neutral-text: 196 205 241;
+  --table-divider: 43 52 104;
+  --table-hover: 30 40 94;
+  --card-rest:
+    0 1px 2px rgb(var(--overlay) / 0.24),
+    0 8px 24px -12px rgb(var(--overlay) / 0.5);
+  --card-hover:
+    0 2px 4px rgb(var(--overlay) / 0.3),
+    0 22px 40px -16px rgb(var(--overlay) / 0.7);
+}

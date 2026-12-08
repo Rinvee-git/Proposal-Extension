@@ -69,6 +69,11 @@ def test_official_form_preserves_package_and_fills_grids(tmp_path):
     for table in document.tables:
         assert any("Cell 1,0" in cell.text for row in table.rows for cell in row.cells)
         assert not any("Cell 0,0" in cell.text for row in table.rows for cell in row.cells)
+        assert not table._tbl.xpath("./w:tblPr/w:tblpPr")
+        assert table.rows[0]._tr.xpath("./w:trPr/w:tblHeader")
+        data_row = next(row for row in table.rows if "Cell 1,0" in row.cells[0].text)
+        assert data_row._tr.xpath("./w:trPr/w:cantSplit")
+        assert all(cell.paragraphs[0].paragraph_format.right_indent == 0 for cell in data_row.cells)
     text = "\n".join(p.text for p in document.paragraphs)
     assert "University President/Campus Director" in text
     assert "{{" not in text

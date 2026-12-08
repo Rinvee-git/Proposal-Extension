@@ -10,6 +10,22 @@ After first bootstrap, remove BOOTSTRAP_PASSWORD from the environment if desired
 
 All variables are documented in .env.example. AI keys live only in environment secrets. Empty external credentials do not authorize use. An administrator must separately enable external AI in Settings, after a data-transfer confirmation. Revoking the flag stops queued jobs and further calls within running jobs; a call already sent cannot be recalled. Ollama is omitted from default Compose: use `docker compose -f docker-compose.yml -f docker-compose.ollama.yml up --build -d` if desired, and pull the configured model into that optional service, or point OLLAMA_BASE_URL to an existing server.
 
+## Local AI proposal generation
+
+The optional Ollama service runs a real model locally and requires no API key. Configure `.env` with `AI_PROVIDER=ollama`, `ENABLE_STUB_PROVIDER=false`, `OLLAMA_BASE_URL=http://ollama:11434`, `OLLAMA_MODEL=qwen2.5:1.5b` and `AI_TIMEOUT_S=300`. The [Qwen2.5 model library](https://ollama.com/library/qwen2.5) lists the 1.5B model at 986 MB. It is a modest starting model for limited hardware, not a claim of institutional drafting quality. Default context is 4096 tokens, output limit 1024 tokens, two CPU threads, one loaded model and one parallel inference. The optional service has a 2304 MB memory cap. Tune after measuring your own workload; CPU-only generation can take minutes for a complete proposal.
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d ollama
+docker compose -f docker-compose.yml -f docker-compose.ollama.yml exec ollama ollama pull qwen2.5:1.5b
+docker compose -f docker-compose.yml -f docker-compose.ollama.yml up --build -d app
+```
+
+The official image remains the default. On a CPU-only machine, `OLLAMA_IMAGE=alpine/ollama:latest` selects a smaller community-maintained image; its [source Dockerfile](https://github.com/alpine-docker/ollama/blob/master/Dockerfile) copies Ollama's CPU runtime and removes GPU backends. Pin the image digest for a reproducible installation. Models persist in the `ollama_data` volume. The inference endpoint is internal to the Compose network and is not published on the host.
+
+In Settings, choose **Ollama (local)** as the default provider. Existing database settings take precedence over the initial environment default. Start a New conversion, upload the research, review extraction, keep QF-EX02 selected and click Generate proposal. One proposal contains all 28 sections and six editable tables. Section-v4 field-specific prompts plus JSON schemas require the correct table column counts. The app validates and saves generated prose and rows as versioned sections; no manual copying into Word is required. Export DOCX applies the institution's form. Fixed activity metadata, checklist ticks and signatures still require final completion in Word. Unknown facts should be marked For confirmation. A basic-field answer that only copies the form label is replaced with For confirmation. Structural validation does not establish factual correctness; check the proposed activities, institutional alignment, schedules and budget before approval. The [local AI verification](measurements/local-ai.md) records the tested flow and observed content limitations.
+
+If you prefer ordinary `docker compose` commands on this local setup, add `COMPOSE_FILE=docker-compose.yml;docker-compose.ollama.yml` and `COMPOSE_PATH_SEPARATOR=;` to `.env`. This explicitly opts that deployment into the third service; fresh installations without these values still use only app and db. The API's external-provider consent flag remains separate and is not enabled for local Ollama.
+
 ## Capacity and observability
 
 Start with one job worker and the documented small DB pool. Memory limits and MySQL values are starting configurations, not demonstrated optima. Tune from repeated benchmarks. Keep performance_schema enabled while measuring. To disable it after collecting a baseline, set performance_schema=OFF in low-memory.cnf and restart db during a maintenance window; instrumentation measurements will then be unavailable. Its memory is part of the DB footprint.
@@ -43,3 +59,7 @@ Filesystem/database failures can leave orphan files if a process dies after writ
 5. If schema compatibility is uncertain, rollback by restoring the matching pre-upgrade DB/storage backup and old image. Do not downgrade a live schema blindly. Never use `docker compose down -v` on a deployment with needed data.
 
 Before release on a capable host, run a container restart test while a long stubbed conversion is in progress, wait for its old lease to expire, and verify checkpoint reuse/completion. Process-kill recovery is tested locally; an actual Docker restart and production MySQL 8.4 were not available on the development host. Also run image-stage measurements and both PDF-enabled and lean image builds. Record those observations instead of marking these checks passed in advance.
+
+## Display preferences
+
+Use the sidebar Theme selector for System, Light or Dark. Theme and Reduce motion choices are saved per account in this browser, with separate guest preferences on Login. The OS reduced-motion setting always wins. Administrators can also change these display preferences in Settings. Browser storage restrictions preserve session-only behavior. See [royal blue theme verification](measurements/ui-theme.md) for contrast and before/after measurements. OAuth discovery currently advertises no providers; Google sign-in remains unavailable.

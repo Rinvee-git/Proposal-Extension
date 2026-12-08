@@ -8,6 +8,35 @@ export default {
         foreground: "rgb(var(--foreground) / <alpha-value>)",
         border: "rgb(var(--border) / <alpha-value>)",
         muted: "rgb(var(--muted) / <alpha-value>)",
+        "border-strong": "rgb(var(--border-strong) / <alpha-value>)",
+        "table-divider": "rgb(var(--table-divider) / <alpha-value>)",
+        navy: "rgb(var(--navy) / <alpha-value>)",
+        overlay: "rgb(var(--overlay) / <alpha-value>)",
+        success: {
+          DEFAULT: "rgb(var(--success-text) / <alpha-value>)",
+          soft: "rgb(var(--success-bg) / <alpha-value>)",
+        },
+        info: {
+          DEFAULT: "rgb(var(--info-text) / <alpha-value>)",
+          soft: "rgb(var(--info-bg) / <alpha-value>)",
+        },
+        warning: {
+          DEFAULT: "rgb(var(--warning-text) / <alpha-value>)",
+          soft: "rgb(var(--warning-bg) / <alpha-value>)",
+        },
+        danger: {
+          DEFAULT: "rgb(var(--danger-text) / <alpha-value>)",
+          soft: "rgb(var(--danger-bg) / <alpha-value>)",
+          hover: "rgb(var(--danger-hover) / <alpha-value>)",
+        },
+        neutral: {
+          DEFAULT: "rgb(var(--neutral-text) / <alpha-value>)",
+          soft: "rgb(var(--neutral-bg) / <alpha-value>)",
+        },
+        destructive: {
+          DEFAULT: "rgb(var(--destructive) / <alpha-value>)",
+          foreground: "rgb(var(--destructive-foreground) / <alpha-value>)",
+        },
         primary: {
           DEFAULT: "rgb(var(--primary) / <alpha-value>)",
           dark: "rgb(var(--primary-dark) / <alpha-value>)",
@@ -16,7 +45,7 @@ export default {
         },
       },
       fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
-      borderRadius: { lg: "12px" },
+      borderRadius: { lg: "8px" },
       boxShadow: {
         depth: "var(--card-rest)",
         "depth-hover": "var(--card-hover)",

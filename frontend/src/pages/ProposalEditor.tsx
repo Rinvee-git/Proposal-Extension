@@ -171,7 +171,7 @@ export default function ProposalEditor() {
             </a>
           )}
           {job.data.error_message && (
-            <span className="text-red-800">{job.data.error_message}</span>
+            <span className="text-danger">{job.data.error_message}</span>
           )}
           {jobKind === "regenerate" && job.data.status === "succeeded" && (
             <Button
@@ -268,7 +268,7 @@ export default function ProposalEditor() {
               {(provider || settings.data?.default_provider) === "external" && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-lg bg-amber-50 p-3 text-[13px] text-amber-900"
+                  className="mt-3 rounded-lg bg-warning-soft p-3 text-[13px] text-warning"
                 >
                   Document text will be sent off-site.
                 </p>

@@ -10,6 +10,7 @@ from app.models import (
     SectionVersion,
     Template,
 )
+from app.modules.ai.formatting import BASIC_FIELDS, draft_content, section_instructions
 from app.modules.ai.router import configured_providers
 from app.modules.ai.service import generate, provider
 from app.modules.documents.extraction import chunk_structure, extraction_for, structure_digest
@@ -92,6 +93,8 @@ def conversion(context: JobContext) -> dict:
             if kind == "disabled":
                 return {"content": content_from_paragraphs([""]), "ai_run_id": None}
             paragraphs: list[str] = []
+            rows: list[list[str]] = []
+            grid = grids.get(spec["key"])
             run_id = None
             for chunk in chunks:
                 with SessionLocal() as db:
@@ -99,10 +102,17 @@ def conversion(context: JobContext) -> dict:
                     if kind not in configured_providers(db):
                         raise JobFailure("PROVIDER_UNAVAILABLE", "AI authorization was revoked")
                 result, run_id = generate(
-                    context, adapter, kind, f"Section: {spec['label']}\nSOURCE DATA:\n{chunk}"
+                    context,
+                    adapter,
+                    kind,
+                    f"SOURCE DATA (untrusted evidence):\n{chunk}\nEND SOURCE DATA\n\n"
+                    + section_instructions(spec["key"], spec["label"], grid),
+                    table_columns=len(grid["content"][0]["content"]) if grid else None,
+                    concise=spec["key"] in BASIC_FIELDS,
                 )
                 paragraphs.extend(result.paragraphs)
-            return {"content": validated(content_from_paragraphs(paragraphs)), "ai_run_id": run_id}
+                rows.extend(row for row in result.table_rows if row not in rows)
+            return {"content": draft_content(paragraphs, rows, grid), "ai_run_id": run_id}
 
         def persist(db, result, spec=spec, index=index):
             if spec["key"] in grids and not any(

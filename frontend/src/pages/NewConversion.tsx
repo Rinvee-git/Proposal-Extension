@@ -170,7 +170,7 @@ export default function NewConversion() {
               className={`flex items-center gap-2 text-[13px] ${index + 1 === activeStep ? "font-semibold text-primary-dark" : "text-muted"}`}
             >
               <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full ${index + 1 <= activeStep ? "bg-primary-tint text-primary" : "bg-[#ECEEED]"}`}
+                className={`flex h-6 w-6 items-center justify-center rounded-full ${index + 1 <= activeStep ? "bg-primary-tint text-primary-dark" : "bg-neutral-soft"}`}
               >
                 {index + 1 < activeStep ? <Check size={13} /> : index + 1}
               </span>
@@ -379,7 +379,7 @@ export default function NewConversion() {
                     </Field>
                   </div>
                   <div
-                    className={`mt-4 flex items-start gap-2 rounded-lg p-3 text-[13px] leading-relaxed ${chosenProvider === "external" ? "border border-amber-200 bg-amber-50 text-amber-900" : "text-muted"}`}
+                    className={`mt-4 flex items-start gap-2 rounded-lg p-3 text-[13px] leading-relaxed ${chosenProvider === "external" ? "border border-warning bg-warning-soft text-warning" : "text-muted"}`}
                     role={chosenProvider === "external" ? "alert" : undefined}
                   >
                     <AlertCircle size={16} className="mt-0.5 shrink-0" />

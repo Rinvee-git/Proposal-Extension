@@ -1,17 +1,18 @@
 import json
+import re
 import time
 from pathlib import Path
-from typing import Protocol
+from typing import Annotated, Protocol
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import AIRun
 from app.modules.jobs.service import JobContext, JobFailure
 
-PROMPT_VERSION = "section-v1"
+PROMPT_VERSION = "section-v4"
 SYSTEM = (
     Path(__file__)
     .with_name("prompts")
@@ -23,6 +24,49 @@ SYSTEM = (
 class Draft(BaseModel):
     model_config = ConfigDict(extra="forbid")
     paragraphs: list[str] = Field(min_length=1, max_length=20)
+    table_rows: list[
+        Annotated[list[Annotated[str, Field(max_length=1000)]], Field(min_length=1, max_length=20)]
+    ] = Field(default_factory=list, max_length=99)
+
+
+class BasicFieldDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    value: str = Field(min_length=1, max_length=180)
+
+
+def basic_field_content(value: BasicFieldDraft, prompt: str) -> Draft:
+    labels = re.findall(r"^Section: (.*)$", prompt, re.MULTILINE)
+    if labels and value.value.strip().casefold() == labels[-1].strip().casefold():
+        # A copied form label supplies no value. Preserve it as an explicit open item.
+        return Draft(paragraphs=["For confirmation"])
+    return Draft(paragraphs=[value.value])
+
+
+def structured_schema(schema: type[BaseModel]) -> dict:
+    value = schema.model_json_schema()
+    # Strict compatible endpoints require every property, even defaulted arrays.
+    value["required"] = list(value.get("properties", {}))
+    return value
+
+
+def section_schema(columns: int | None) -> type[BaseModel]:
+    paragraphs = list[Annotated[str, Field(min_length=1, max_length=700)]]
+    if columns is None:
+        return create_model(
+            "NarrativeDraft",
+            __base__=Draft,
+            paragraphs=(paragraphs, Field(min_length=1, max_length=2)),
+            table_rows=(list[list[str]], Field(default_factory=list, max_length=0)),
+        )
+    row = Annotated[
+        list[Annotated[str, Field(max_length=1000)]], Field(min_length=columns, max_length=columns)
+    ]
+    return create_model(
+        "TableDraft",
+        __base__=Draft,
+        paragraphs=(paragraphs, Field(min_length=1, max_length=2)),
+        table_rows=(list[row], Field(min_length=1, max_length=3)),
+    )
 
 
 class AIProvider(Protocol):
@@ -42,12 +86,17 @@ class StubProvider:
     def generate_structured(
         self, *, system: str, prompt: str, schema: type[BaseModel], timeout_s: int
     ) -> BaseModel:
-        label = prompt.split("\n", 1)[0].removeprefix("Section: ")
+        labels = re.findall(r"^Section: (.*)$", prompt, re.MULTILINE)
+        label = labels[-1] if labels else "Draft"
+        if "value" in schema.model_fields:
+            return schema.model_validate({"value": "For confirmation (test)"})
+        columns = re.search(r"exactly (\d+) cells per row", prompt)
         return schema.model_validate(
             {
                 "paragraphs": [
                     f"{label}: deterministic draft for review. Confirm the research evidence, local needs and implementation details before approval."
-                ]
+                ],
+                "table_rows": [["For confirmation (test)"] * int(columns[1])] if columns else [],
             }
         )
 
@@ -68,8 +117,13 @@ class HTTPProvider:
                 "model": settings.ollama_model,
                 "messages": messages,
                 "stream": False,
-                "format": schema.model_json_schema(),
-                "options": {"temperature": 0},
+                "format": structured_schema(schema),
+                "options": {
+                    "temperature": 0,
+                    "num_ctx": settings.ollama_context_size,
+                    "num_predict": settings.ollama_max_output_tokens,
+                    "num_thread": settings.ollama_threads,
+                },
             }
             headers = {}
         else:
@@ -88,7 +142,7 @@ class HTTPProvider:
                     "json_schema": {
                         "name": "section_draft",
                         "strict": True,
-                        "schema": schema.model_json_schema(),
+                        "schema": structured_schema(schema),
                     },
                 },
             }
@@ -134,7 +188,14 @@ def provider(kind: str) -> AIProvider:
     raise JobFailure("PROVIDER_UNCONFIGURED", "Selected AI provider is unavailable")
 
 
-def generate(context: JobContext, adapter: AIProvider, kind: str, prompt: str) -> tuple[Draft, int]:
+def generate(
+    context: JobContext,
+    adapter: AIProvider,
+    kind: str,
+    prompt: str,
+    table_columns: int | None = None,
+    concise: bool = False,
+) -> tuple[Draft, int]:
     correction = ""
     for retry in range(settings.ai_validation_retries + 1):
         model = (
@@ -164,18 +225,35 @@ def generate(context: JobContext, adapter: AIProvider, kind: str, prompt: str) -
         result = None
         failure: Exception | None = None
         try:
-            result = Draft.model_validate(
-                adapter.generate_structured(
-                    system=SYSTEM,
-                    prompt=prompt + correction,
-                    schema=Draft,
-                    timeout_s=settings.ai_timeout_s,
-                )
+            raw_result = adapter.generate_structured(
+                system=SYSTEM,
+                prompt=prompt + correction,
+                schema=BasicFieldDraft if concise else section_schema(table_columns),
+                timeout_s=settings.ai_timeout_s,
+            )
+            result = (
+                basic_field_content(BasicFieldDraft.model_validate(raw_result), prompt)
+                if concise
+                else Draft.model_validate(raw_result)
             )
             if any(
                 not paragraph.strip() or len(paragraph) > 5000 for paragraph in result.paragraphs
             ):
                 raise ValueError("Paragraphs must be nonempty and within 5000 characters")
+            if table_columns is None and result.table_rows:
+                raise ValueError("This section has no table; return an empty table_rows array")
+            if table_columns is not None and (
+                not result.table_rows or any(len(row) != table_columns for row in result.table_rows)
+            ):
+                raise ValueError(
+                    f"Return at least one table row with exactly {table_columns} cells"
+                )
+            if (
+                sum(len(text) for text in result.paragraphs)
+                + sum(len(cell) for row in result.table_rows for cell in row)
+                > 90000
+            ):
+                raise ValueError("Section content exceeds 90000 characters")
             valid = True
         except (ValidationError, ValueError) as exc:
             failure = exc
@@ -187,7 +265,11 @@ def generate(context: JobContext, adapter: AIProvider, kind: str, prompt: str) -
             correction = (
                 "\nValidation failed: "
                 + json.dumps(errors)[:1500]
-                + ". Return nonempty paragraphs (maximum 20, 5000 characters each), matching the JSON schema exactly."
+                + (
+                    '. Return only {"value":"..."}; use For confirmation if the field is absent. Do not return paragraphs or table_rows.'
+                    if concise
+                    else ". Return 1 or 2 short paragraphs and table_rows matching the supplied JSON schema exactly."
+                )
             )
         except (httpx.HTTPError, KeyError, TypeError):
             failure = JobFailure(

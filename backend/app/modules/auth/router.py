@@ -1,3 +1,4 @@
+import math
 import threading
 import time
 from collections import defaultdict, deque
@@ -28,6 +29,22 @@ class UserView(BaseModel):
     role: str
 
 
+class OAuthProviderView(BaseModel):
+    id: str
+    authorization_url: str
+
+
+class AuthProvidersView(BaseModel):
+    providers: list[OAuthProviderView] = Field(default_factory=list)
+
+
+@router.get("/providers", response_model=AuthProvidersView)
+def providers():
+    # Password-only deployment. Advertise providers only after their complete
+    # authorization-code/PKCE implementation and configuration are available.
+    return AuthProvidersView()
+
+
 @router.post("/login", response_model=UserView)
 def login(body: Login, request: Request, response: Response, db: DB):
     address = request.client.host if request.client else "unknown"
@@ -37,12 +54,13 @@ def login(body: Login, request: Request, response: Response, db: DB):
             if not attempts[key] or attempts[key][-1] < now - 60:
                 del attempts[key]
         if len(attempts) >= 10000 and address not in attempts:
-            fail("RATE_LIMIT", "Try again later", 429)
+            fail("RATE_LIMIT", "Try again later", 429, headers={"Retry-After": "60"})
         history = attempts[address]
         while history and history[0] < now - 60:
             history.popleft()
         if len(history) >= 10:
-            fail("RATE_LIMIT", "Too many login attempts; wait one minute", 429)
+            delay = max(1, math.ceil(60 - (now - history[0])))
+            fail("RATE_LIMIT", "Too many login attempts", 429, headers={"Retry-After": str(delay)})
         history.append(now)
     user = db.scalar(select(User).where(User.email == body.email.lower()))
     valid = verify(body.password, user.password_hash if user else DUMMY_HASH)

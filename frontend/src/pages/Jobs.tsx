@@ -98,7 +98,7 @@ export default function Jobs() {
                         <td>
                           <Badge status={job.status}>{job.status}</Badge>
                           {job.error_message && (
-                            <p className="mt-2 max-w-56 text-xs text-red-800">
+                            <p className="mt-2 max-w-56 text-xs text-danger">
                               {job.error_message}
                             </p>
                           )}

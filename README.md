@@ -12,6 +12,8 @@ React, TypeScript, Tailwind/shadcn-style components, TipTap, TanStack Query and 
 
 Default AI is disabled; the complete manual drafting flow works without any AI endpoint. For deterministic verification set ENABLE_STUB_PROVIDER=true and AI_PROVIDER=stub. The stub produces visibly labeled test drafts, not research analysis. Ollama requires an available model on OLLAMA_BASE_URL; an optional Compose override is supplied. External AI requires environment credentials **and** an administrator's confirmed opt-in in Settings. Its off-site transfer is visible and audited.
 
+For automatic local drafting, follow [local AI setup](docs/operations.md#local-ai-proposal-generation). Uploaded research is drafted into one proposal using the selected template, including its table matrices. AI output is a proposal draft: verify factual claims, costs, schedules and missing-information markers before submission.
+
 DOCX export is always available. To include LibreOffice, set PDF_ENABLED=true before building. Otherwise the image omits LibreOffice and the PDF control is hidden. PDF conversion is serialized and uses isolated profiles and a timeout.
 
 ## Development and verification

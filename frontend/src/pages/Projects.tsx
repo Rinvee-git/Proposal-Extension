@@ -73,7 +73,7 @@ export default function Projects() {
                 <span className="text-sm text-muted">{item.label}</span>
                 <item.icon size={18} className="text-primary" />
               </div>
-              <div className="mt-4 text-3xl font-semibold tracking-tight">
+              <div className="mt-4 text-3xl font-semibold tracking-tight text-navy">
                 {stats.data ? (stats.data[item.key] ?? 0) : "—"}
               </div>
             </DepthCard>

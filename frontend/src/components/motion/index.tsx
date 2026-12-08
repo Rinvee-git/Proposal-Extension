@@ -12,7 +12,7 @@ import { useMotion } from "./preferences";
 
 export { MotionProvider, MotionToggle, useMotion } from "./preferences";
 
-function useLoop(running: boolean) {
+export function useLoop(running: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [foreground, setForeground] = useState(!document.hidden);

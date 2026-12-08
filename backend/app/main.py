@@ -70,7 +70,7 @@ async def http_error(request: Request, exc: StarletteHTTPException):
         if isinstance(exc.detail, dict)
         else {"code": "HTTP_ERROR", "message": str(exc.detail)}
     )
-    return JSONResponse({"error": detail}, status_code=exc.status_code)
+    return JSONResponse({"error": detail}, status_code=exc.status_code, headers=exc.headers)
 
 
 @app.exception_handler(RequestValidationError)

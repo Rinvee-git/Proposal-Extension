@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
+import { api, must } from "../lib/api";
+import { Button, Card, ErrorState, Field, Input } from "../components/ui";
+import {
+  LayerStack,
+  MotionProvider,
+  MotionToggle,
+  useLoop,
+} from "../components/motion";
+import { Logo } from "../components/brand/Logo";
+import { ThemeProvider, ThemeToggle } from "../components/theme";
+
+export function LoginBrand() {
+  const { ref, active } = useLoop(true);
+  return (
+    <aside
+      ref={ref}
+      className="login-brand"
+      aria-hidden="true"
+      data-motion-active={active}
+    >
+      <div className="login-floor" />
+      <div className="research-chip chip-abstract">Abstract</div>
+      <div className="research-chip chip-methodology">Methodology</div>
+      <div className="research-chip chip-hypothesis">H₀ rejected</div>
+      <div className="login-brand-center">
+        <div className="login-stack">
+          <LayerStack large />
+        </div>
+        <Logo large />
+        <p className="brand-tagline">Upload · Draft · Export</p>
+      </div>
+      <div className="research-bars">
+        <b />
+        <b />
+        <b />
+      </div>
+    </aside>
+  );
+}
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const providers = useQuery({
+    queryKey: ["auth-providers"],
+    queryFn: () => must(api.GET("/api/v1/auth/providers")),
+    retry: false,
+  });
+  const google = providers.data?.providers?.find(
+    (provider) => provider.id === "google",
+  );
+  return (
+    <ThemeProvider userId="guest">
+      <MotionProvider userId="guest">
+        <main className="login-page" aria-label="Proposal Converter sign in">
+          <LoginBrand />
+          <section className="login-form-panel" aria-labelledby="login-title">
+            <Card className="login-card">
+              <h1 id="login-title" className="text-2xl font-bold text-navy">
+                Welcome back
+              </h1>
+              <p className="mb-7 mt-2 text-sm text-muted">
+                Sign in to continue to your workspace.
+              </p>
+              <form
+                className="space-y-5"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setBusy(true);
+                  setError(undefined);
+                  try {
+                    const user = await must(
+                      api.POST("/api/v1/auth/login", {
+                        body: { email, password },
+                      }),
+                    );
+                    client.setQueryData(["me"], user);
+                    navigate("/projects", { replace: true });
+                  } catch (error) {
+                    setError(error);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                {!!error && <ErrorState error={error} />}
+                <Field label="Email address" htmlFor="email">
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    maxLength={254}
+                  />
+                </Field>
+                <Field label="Password" htmlFor="password">
+                  <div className="password-field">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      maxLength={512}
+                      className="pr-12"
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </Field>
+                <Button className="w-full" disabled={busy} aria-busy={busy}>
+                  {busy ? "Signing in…" : "Sign in"}
+                </Button>
+              </form>
+              {google && (
+                <div className="oauth-options">
+                  <div className="oauth-divider">Or sign in with</div>
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    onClick={() => location.assign(google.authorization_url)}
+                  >
+                    <span aria-hidden="true" className="font-bold text-primary">
+                      G
+                    </span>
+                    Google
+                  </Button>
+                </div>
+              )}
+            </Card>
+            <p className="login-footer">
+              From research evidence to community action.
+            </p>
+            <div className="login-preferences">
+              <ThemeToggle compact />
+              <MotionToggle compact />
+            </div>
+          </section>
+        </main>
+      </MotionProvider>
+    </ThemeProvider>
+  );
+}

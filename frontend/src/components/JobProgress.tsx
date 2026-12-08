@@ -61,7 +61,7 @@ export function JobProgress({
           return (
             <li key={step} className="flex items-center gap-3">
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full ${status === "succeeded" ? "bg-primary-tint text-primary" : "bg-background text-muted"}`}
+                className={`flex h-7 w-7 items-center justify-center rounded-full ${status === "succeeded" ? "bg-primary-tint text-primary-dark" : "bg-background text-muted"}`}
               >
                 <Icon size={15} />
               </span>
@@ -103,7 +103,7 @@ export function JobProgress({
         </Button>
       )}
       {job?.status === "failed" && (
-        <p role="alert" className="mt-4 text-sm text-red-800">
+        <p role="alert" className="mt-4 text-sm text-danger">
           {job.error_message}
         </p>
       )}

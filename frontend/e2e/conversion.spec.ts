@@ -5,7 +5,7 @@ test("login, upload, extraction correction, stub draft and versioned edit", asyn
   page,
 }) => {
   await page.goto("/login");
-  await page.getByLabel("Email", { exact: true }).fill("admin@example.org");
+  await page.getByLabel("Email address", { exact: true }).fill("admin@example.org");
   await page
     .getByLabel("Password", { exact: true })
     .fill("testing-password-123");

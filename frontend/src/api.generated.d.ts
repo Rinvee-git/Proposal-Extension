@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Providers */
+        get: operations["providers_api_v1_auth_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -477,6 +494,11 @@ export interface components {
             /** Entity Id */
             entity_id: string;
         };
+        /** AuthProvidersView */
+        AuthProvidersView: {
+            /** Providers */
+            providers?: components["schemas"]["OAuthProviderView"][];
+        };
         /** Block */
         Block: {
             /** Type */
@@ -624,6 +646,13 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** OAuthProviderView */
+        OAuthProviderView: {
+            /** Id */
+            id: string;
+            /** Authorization Url */
+            authorization_url: string;
         };
         /** Page[AuditView] */
         Page_AuditView_: {
@@ -942,6 +971,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    providers_api_v1_auth_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthProvidersView"];
+                };
+            };
+        };
+    };
     login_api_v1_auth_login_post: {
         parameters: {
             query?: never;

@@ -155,6 +155,14 @@ def bind_template_tables(template, sections: dict[str, dict]) -> dict[str, dict]
         columns = len(table.columns)
         if any(len(row["content"]) != columns for row in rows):
             raise ValueError(f"{key} requires a {columns}-column table")
+        # Filled grids must participate in page flow; the source's floating budget
+        # table can otherwise paint through the footer when its body expands.
+        for position in table._tbl.xpath("./w:tblPr/w:tblpPr"):
+            position.getparent().remove(position)
+        for header in table.rows[:start]:
+            props = header._tr.get_or_add_trPr()
+            if props.find(qn("w:tblHeader")) is None:
+                props.append(OxmlElement("w:tblHeader"))
         # A nonmerged data row preserves the reference cell widths/borders.
         prototype = next(
             (deepcopy(row._tr) for row in table.rows[start:end] if len(row._tr.tc_lst) == columns),
@@ -165,6 +173,9 @@ def bind_template_tables(template, sections: dict[str, dict]) -> dict[str, dict]
         anchor = table.rows[start]._tr
         for row in rows:
             clone = deepcopy(prototype)
+            props = clone.get_or_add_trPr()
+            if props.find(qn("w:cantSplit")) is None:
+                props.append(OxmlElement("w:cantSplit"))
             for cell, value in zip(clone.tc_lst, row["content"], strict=True):
                 paragraph = cell.p_lst[0]
                 for child in list(cell):
@@ -181,6 +192,11 @@ def bind_template_tables(template, sections: dict[str, dict]) -> dict[str, dict]
                     if index:
                         target = Paragraph(cast(CT_P, OxmlElement("w:p")), table)
                         cell.append(target._p)
+                    # Empty source cells include large placeholder indents. Filled
+                    # text needs the usable cell width, while retaining its style.
+                    target.paragraph_format.left_indent = 0
+                    target.paragraph_format.right_indent = 0
+                    target.paragraph_format.first_line_indent = 0
                     inline(target, block.get("content", []))
             anchor.addprevious(clone)
         for row in list(table._tbl.tr_lst)[len(rows) + start : len(rows) + end]:

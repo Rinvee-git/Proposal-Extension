@@ -19,6 +19,7 @@ import {
 } from "../components/ui";
 import { providerNames } from "./NewConversion";
 import { RiseIn, MotionToggle } from "../components/motion";
+import { ThemeToggle } from "../components/theme";
 export default function Settings() {
   const query = useSettings();
   const client = useQueryClient();
@@ -55,6 +56,7 @@ export default function Settings() {
       <RiseIn stable>
         <Card>
           <CardTitle>Display preferences</CardTitle>
+          <ThemeToggle />
           <MotionToggle />
         </Card>
       </RiseIn>

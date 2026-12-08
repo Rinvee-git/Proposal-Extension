@@ -6,16 +6,17 @@ import { X } from "lucide-react";
 import { cn } from "../lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
           "motion-primary bg-primary text-primary-foreground hover:bg-primary-dark",
         secondary:
-          "border border-border bg-surface text-foreground hover:bg-background",
+          "border border-border-strong bg-surface text-foreground hover:bg-background",
         ghost: "text-muted hover:bg-primary-tint hover:text-primary-dark",
-        destructive: "bg-red-700 text-white hover:bg-red-800",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-danger-hover",
       },
     },
     defaultVariants: { variant: "default" },
@@ -43,7 +44,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-surface p-5 shadow-[0_2px_4px_#1c232103]",
+        "rounded-xl border border-border bg-surface p-5 shadow-depth",
         className,
       )}
       {...props}
@@ -60,7 +61,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-50",
+      "min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-50",
       className,
     )}
     {...props}
@@ -75,7 +76,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "min-h-11 w-full rounded-lg border border-border bg-surface px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary",
+        "min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary",
         className,
       )}
       {...props}
@@ -89,18 +90,18 @@ export function Badge({
   status = "neutral",
 }: React.PropsWithChildren<{ status?: string }>) {
   const colors: Record<string, string> = {
-    succeeded: "bg-[#DFF3E6] text-[#16613A]",
-    exported: "bg-[#DFF3E6] text-[#16613A]",
-    running: "bg-[#DDE9FB] text-[#1D4A8F]",
-    converting: "bg-[#DDE9FB] text-[#1D4A8F]",
-    in_review: "bg-[#FBECD0] text-[#7A4A05]",
-    failed: "bg-red-50 text-red-800",
+    succeeded: "bg-success-soft text-success",
+    exported: "bg-success-soft text-success",
+    running: "bg-info-soft text-info",
+    converting: "bg-info-soft text-info",
+    in_review: "bg-warning-soft text-warning",
+    failed: "bg-danger-soft text-danger",
   };
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold",
-        colors[status] || "bg-[#ECEEED] text-[#3B4642]",
+        colors[status] || "bg-neutral-soft text-neutral",
       )}
     >
       {children}
@@ -110,7 +111,7 @@ export function Badge({
 export function Progress({ value }: { value: number }) {
   return (
     <div
-      className="h-2.5 overflow-hidden rounded-full bg-[#ECEEED]"
+      className="h-2.5 overflow-hidden rounded-full bg-neutral-soft"
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
@@ -165,7 +166,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+      className="rounded-lg border border-danger bg-danger-soft p-4 text-sm text-danger"
     >
       <p>
         {error instanceof Error
@@ -215,9 +216,9 @@ export function Dialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay/30 backdrop-blur-sm" />
         <DialogPrimitive.Content
-          className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-surface p-6 shadow-xl"
+          className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border-strong bg-surface p-6 shadow-xl"
           aria-describedby={undefined}
         >
           <DialogPrimitive.Title className="mb-4 pr-10 text-lg font-bold">

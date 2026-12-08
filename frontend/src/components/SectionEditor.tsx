@@ -212,12 +212,12 @@ export const SectionEditor = forwardRef<
         </div>
       )}
       <div
-        className="flex flex-wrap gap-1 border-b border-border bg-background/50 p-2"
+        className="editor-toolbar flex flex-wrap gap-1 border-b border-border bg-background/50 p-2"
         role="toolbar"
         aria-label="Editor formatting"
       >
         <Button
-          variant="ghost"
+          variant="secondary"
           className="px-3"
           aria-label="Bold"
           aria-pressed={editor.isActive("bold")}
@@ -226,7 +226,7 @@ export const SectionEditor = forwardRef<
           <Bold size={17} />
         </Button>
         <Button
-          variant="ghost"
+          variant="secondary"
           className="px-3"
           aria-label="Italic"
           aria-pressed={editor.isActive("italic")}
@@ -235,7 +235,7 @@ export const SectionEditor = forwardRef<
           <Italic size={17} />
         </Button>
         <Button
-          variant="ghost"
+          variant="secondary"
           aria-pressed={editor.isActive("heading", { level: 2 })}
           onClick={() =>
             editor.chain().focus().toggleHeading({ level: 2 }).run()
@@ -244,7 +244,7 @@ export const SectionEditor = forwardRef<
           Heading 2
         </Button>
         <Button
-          variant="ghost"
+          variant="secondary"
           className="px-3"
           aria-label="Bullet list"
           aria-pressed={editor.isActive("bulletList")}
@@ -253,7 +253,7 @@ export const SectionEditor = forwardRef<
           <List size={18} />
         </Button>
         <Button
-          variant="ghost"
+          variant="secondary"
           className="px-3"
           aria-label="Ordered list"
           aria-pressed={editor.isActive("orderedList")}
@@ -262,7 +262,7 @@ export const SectionEditor = forwardRef<
           <ListOrdered size={18} />
         </Button>
         <Button
-          variant="ghost"
+          variant="secondary"
           className="px-3"
           aria-label="Insert table"
           onClick={() =>
@@ -278,13 +278,13 @@ export const SectionEditor = forwardRef<
         {editor.isActive("table") && (
           <>
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={() => editor.chain().focus().addRowAfter().run()}
             >
               Add row
             </Button>
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={() => editor.chain().focus().deleteTable().run()}
             >
               Delete table
