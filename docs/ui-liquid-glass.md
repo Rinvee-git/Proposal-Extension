@@ -37,3 +37,11 @@ Deployment uses the existing `proposal-extension` Compose project and its main a
 The owner requested a less dated finish on 2026-12-09 after reviewing Templates. Broad white gradient reflections, bright beveled edges and metallic-looking switch knobs were removed. Shared surfaces now use even translucency, restrained one-pixel edges, diffuse shadows and subtle blue tint. The desktop sidebar floats within the existing navigation column; mobile navigation retains its established layout. Primary actions keep the royal blue palette, and opaque writing surfaces and semantic status colors are preserved.
 
 The same frontend checks and both production-build Chrome verification scripts listed above were rerun for this refinement. No runtime dependency, database, AI configuration or deployment topology changes were introduced.
+
+## Sidebar switch transition
+
+The owner requested a sliding glass selection for workspace navigation. `SidebarNavigation.tsx` keeps one decorative indicator mounted while routes change; `sidebar.css` moves it with a CSS transform and gently stretches the lens while pressed. Link labels, icons, page content and writing surfaces stay stationary. Existing sidebar styling and the cleaner button treatment are preserved.
+
+The selected row follows nested routes, with proposals under Projects and audit logs under Settings. Administrator-only links remain filtered; the indicator index is computed from the visible links. Links retain keyboard behavior and `aria-current`; the decoration is hidden from assistive technology and never intercepts clicks. Both device and in-app reduced motion remove transitions while preserving selection position.
+
+Validation on Windows with the production Vite build and installed Chrome: frontend lint, type checks, formatting, build and all 18 unit tests passed. `node scripts/ui-sidebar-verify.mjs` verified a controlled intermediate frame of the actual CSS transition, persistent indicator identity, rapid navigation, history, keyboard navigation, nested routes, stable writing-area ancestors, reduced motion, author menus and mobile alignment. `node scripts/ui-theme-verify.mjs` passed light/dark contrast and preference regressions. Browser output and screenshots are ignored under `.local/sidebar-glass/`. No performance benchmark is claimed.

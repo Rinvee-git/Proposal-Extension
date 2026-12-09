@@ -10,7 +10,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createBrowserRouter,
   Link,
-  NavLink,
   Navigate,
   Outlet,
   RouterProvider,
@@ -18,15 +17,7 @@ import {
   useBlocker,
   useLocation,
 } from "react-router-dom";
-import {
-  FolderOpen,
-  LayoutTemplate,
-  ListChecks,
-  LogOut,
-  Menu,
-  Settings as SettingsIcon,
-  X,
-} from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { api, must, type User } from "./lib/api";
 import { Button, Loading } from "./components/ui";
 import { SaveBeforeNavigation } from "./lib/navigation";
@@ -34,6 +25,7 @@ import { MotionProvider, MotionToggle } from "./components/motion";
 import Login from "./pages/Login";
 import { Logo } from "./components/brand/Logo";
 import { ThemeProvider, ThemeToggle } from "./components/theme";
+import { SidebarNavigation } from "./components/SidebarNavigation";
 import Projects from "./pages/Projects";
 import NewConversion from "./pages/NewConversion";
 import Jobs from "./pages/Jobs";
@@ -80,12 +72,6 @@ function Shell() {
       </main>
     );
   if (user.error) return <Navigate to="/login" replace />;
-  const links = [
-    { to: "/projects", label: "Projects", icon: FolderOpen },
-    { to: "/templates", label: "Templates", icon: LayoutTemplate, admin: true },
-    { to: "/jobs", label: "Jobs", icon: ListChecks },
-    { to: "/settings", label: "Settings", icon: SettingsIcon, admin: true },
-  ];
   return (
     <ThemeProvider key={user.data.uuid} userId={user.data.uuid}>
       <MotionProvider userId={user.data.uuid}>
@@ -123,23 +109,10 @@ function Shell() {
             <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[.13em] text-muted">
               Workspace
             </p>
-            <nav className="space-y-1">
-              {links
-                .filter((link) => !link.admin || user.data.role === "admin")
-                .map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => setMenu(false)}
-                    className={({ isActive }) =>
-                      `glass-nav motion-nav flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm ${isActive ? "bg-primary-tint font-semibold text-primary-dark" : "text-muted hover:bg-background"}`
-                    }
-                  >
-                    <link.icon size={18} />
-                    {link.label}
-                  </NavLink>
-                ))}
-            </nav>
+            <SidebarNavigation
+              role={user.data.role}
+              onNavigate={() => setMenu(false)}
+            />
             <div className="mt-auto border-t border-border px-2 pt-5">
               <p className="truncate text-[13px] font-semibold">
                 {user.data.email}
