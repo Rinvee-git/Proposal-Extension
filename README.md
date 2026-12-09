@@ -18,6 +18,16 @@ Institutional Google sign-in is available when configured: a verified university
 
 Administrators manage accounts under **Users**: create password accounts, assign User/Reviewer/Admin roles, disable or enable access, and reset passwords. Changes to roles, access, or passwords invalidate existing sessions and are audited. The designated owner, `rbetonio@southernleytestateu.edu.ph`, is a protected administrator. New Google sign-ins cannot select their own role. Account creation is administrator-only; credentials must be shared securely because the system does not send account invitation emails. See [ADR 007](docs/adr/007-user-management.md).
 
+Role permissions follow the fixed policy in [ADR 008](docs/adr/008-role-permissions.md). Effective permissions are returned by `/api/v1/auth/me` and enforced independently by the API. This version does not include an interactive permission editor.
+
+| Access | User | Reviewer | Admin |
+| --- | --- | --- | --- |
+| Projects and jobs | Own projects | Existing review scope | All |
+| Templates | View active templates and schemas | View active templates and schemas | Upload, edit, activate, deactivate |
+| Global AI settings | View | View | Edit |
+| Personal theme and motion | Edit | Edit | Edit |
+| User management and audit logs | No | No | Yes |
+
 Before export, review every section and confirm the listed versions. Changed versions require a fresh acknowledgement; the queued export keeps its reviewed snapshot. DOCX export is always available. To include LibreOffice, set PDF_ENABLED=true before building. Otherwise the image omits LibreOffice and the PDF control is hidden. PDF conversion is serialized and uses isolated profiles and a timeout.
 
 ## Development and verification

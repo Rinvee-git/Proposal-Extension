@@ -1066,6 +1066,8 @@ export interface components {
             email: string;
             /** Role */
             role: string;
+            /** Permissions */
+            readonly permissions: string[];
         };
         /** ValidationError */
         ValidationError: {

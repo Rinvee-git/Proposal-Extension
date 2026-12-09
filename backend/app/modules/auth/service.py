@@ -14,7 +14,7 @@ from app.core.db import get_db
 from app.core.errors import fail
 from app.core.repository import audit
 from app.models import User
-from app.modules.auth.policy import OWNER_EMAIL
+from app.modules.auth.policy import OWNER_EMAIL, can
 
 hasher = PasswordHasher()
 DUMMY_HASH = hasher.hash("constant-time-unknown-account-password")
@@ -66,12 +66,28 @@ CurrentUser = Annotated[User, Depends(current_user)]
 
 
 def administrator(user: CurrentUser) -> User:
-    if user.role != "admin":
+    if not can(user.role, "users.manage"):
         fail("FORBIDDEN", "Administrator access required", 403)
     return user
 
 
 Admin = Annotated[User, Depends(administrator)]
+
+
+def require_permission(permission: str):
+    def permitted(user: CurrentUser) -> User:
+        if not can(user.role, permission):
+            fail("FORBIDDEN", "You do not have permission to perform this action", 403)
+        return user
+
+    return permitted
+
+
+TemplateReader = Annotated[User, Depends(require_permission("templates.view"))]
+TemplateManager = Annotated[User, Depends(require_permission("templates.manage"))]
+SettingsReader = Annotated[User, Depends(require_permission("settings.view"))]
+SettingsManager = Annotated[User, Depends(require_permission("settings.manage"))]
+AuditReader = Annotated[User, Depends(require_permission("audit.view"))]
 
 
 def bootstrap(db: Session) -> None:

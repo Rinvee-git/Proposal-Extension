@@ -19,6 +19,7 @@ import {
 } from "react-router-dom";
 import { LogOut, Menu, X } from "lucide-react";
 import { api, must, type User } from "./lib/api";
+import { can } from "./lib/permissions";
 import { Button, Loading } from "./components/ui";
 import { SaveBeforeNavigation } from "./lib/navigation";
 import { MotionProvider } from "./components/motion";
@@ -111,7 +112,7 @@ function Shell() {
               Workspace
             </p>
             <SidebarNavigation
-              role={user.data.role}
+              permissions={user.data.permissions}
               onNavigate={() => setMenu(false)}
             />
             <div className="mt-auto border-t border-border px-2 pt-5">
@@ -153,13 +154,12 @@ function Shell() {
     </ThemeProvider>
   );
 }
-function AdminOnly() {
+function PermissionOnly({
+  permission,
+  children,
+}: React.PropsWithChildren<{ permission: string }>) {
   const user = useOutletContext<User>();
-  return user.role === "admin" ? (
-    <Outlet />
-  ) : (
-    <Navigate to="/projects" replace />
-  );
+  return can(user, permission) ? children : <Navigate to="/projects" replace />;
 }
 const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
@@ -173,13 +173,36 @@ const router = createBrowserRouter([
       { path: "/proposals/:id", element: <ProposalEditor /> },
       { path: "/jobs", element: <Jobs /> },
       {
-        element: <AdminOnly />,
-        children: [
-          { path: "/templates", element: <Templates /> },
-          { path: "/users", element: <Users /> },
-          { path: "/settings", element: <Settings /> },
-          { path: "/settings/audit", element: <AuditLog /> },
-        ],
+        path: "/templates",
+        element: (
+          <PermissionOnly permission="templates.view">
+            <Templates />
+          </PermissionOnly>
+        ),
+      },
+      {
+        path: "/users",
+        element: (
+          <PermissionOnly permission="users.manage">
+            <Users />
+          </PermissionOnly>
+        ),
+      },
+      {
+        path: "/settings",
+        element: (
+          <PermissionOnly permission="settings.view">
+            <Settings />
+          </PermissionOnly>
+        ),
+      },
+      {
+        path: "/settings/audit",
+        element: (
+          <PermissionOnly permission="audit.view">
+            <AuditLog />
+          </PermissionOnly>
+        ),
       },
       {
         path: "*",

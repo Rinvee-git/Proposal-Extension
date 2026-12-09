@@ -7,7 +7,7 @@ from app.core.errors import fail
 from app.core.repository import audit, paginate
 from app.core.schemas import Page, View
 from app.models import AppSetting, AuditLog
-from app.modules.auth.service import DB, Admin, CurrentUser
+from app.modules.auth.service import DB, AuditReader, SettingsManager, SettingsReader
 
 router = APIRouter(tags=["settings"])
 
@@ -73,12 +73,12 @@ def settings_view(db) -> SettingsView:
 
 
 @router.get("/settings", response_model=SettingsView)
-def get_settings(user: CurrentUser, db: DB):
+def get_settings(user: SettingsReader, db: DB):
     return settings_view(db)
 
 
 @router.patch("/settings", response_model=SettingsView)
-def update(body: SettingsPatch, user: Admin, db: DB):
+def update(body: SettingsPatch, user: SettingsManager, db: DB):
     if body.external_ai_enabled is True and not body.confirm_external_transfer:
         fail("CONFIRMATION_REQUIRED", "Confirm that external AI receives document text")
     if body.external_ai_enabled is not None:
@@ -119,6 +119,6 @@ class AuditView(View):
 
 @router.get("/settings/audit", response_model=Page[AuditView])
 def audit_log(
-    user: Admin, db: DB, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)
+    user: AuditReader, db: DB, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)
 ):
     return paginate(db, select(AuditLog).order_by(AuditLog.id.desc()), page, page_size)

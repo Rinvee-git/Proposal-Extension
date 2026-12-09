@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { api, must, type Schemas, type Template } from "../lib/api";
 import { useTemplates } from "../lib/queries";
+import { usePermissions } from "../lib/permissions";
 import { message } from "../lib/utils";
 import {
   Badge,
@@ -31,6 +32,7 @@ const example = JSON.stringify(
   2,
 );
 export default function Templates() {
+  const canManage = usePermissions()("templates.manage");
   const [page, setPage] = useState(1);
   const query = useTemplates(page, 20);
   const [open, setOpen] = useState(false);
@@ -54,6 +56,7 @@ export default function Templates() {
   }
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (!canManage) return;
     setBusy(true);
     setError(undefined);
     try {
@@ -99,23 +102,31 @@ export default function Templates() {
         title="Templates"
         subtitle="Institution formats and the sections they require"
       >
-        <Button onClick={() => edit()}>Upload template</Button>
+        {canManage && <Button onClick={() => edit()}>Upload template</Button>}
       </Header>
       <Card>
-        <p className="mb-5 text-sm leading-relaxed text-muted">
-          Use <code>{"{{ title }}"}</code> for the title and{" "}
-          <code>{"{{p rationale }}"}</code> for section subdocuments. Put each
-          section placeholder in its own paragraph. Upload a new version to
-          revise a template already used by a proposal.
-        </p>
+        {canManage ? (
+          <p className="mb-5 text-sm leading-relaxed text-muted">
+            Use <code>{"{{ title }}"}</code> for the title and{" "}
+            <code>{"{{p rationale }}"}</code> for section subdocuments. Put each
+            section placeholder in its own paragraph. Upload a new version to
+            revise a template already used by a proposal.
+          </p>
+        ) : (
+          <p className="mb-5 text-sm leading-relaxed text-muted">
+            Browse available institution templates and view their section
+            schemas. Administrators manage template uploads and availability.
+          </p>
+        )}
         {query.isPending ? (
           <Loading variant="table" label="Loading templates" />
         ) : query.error ? (
           <ErrorState error={query.error} />
         ) : !query.data.items.length ? (
           <Empty title="No templates yet">
-            Upload your institution’s Word template and define its section
-            placeholders.
+            {canManage
+              ? "Upload your institution’s Word template and define its section placeholders."
+              : "Contact an administrator to add an institution template."}
           </Empty>
         ) : (
           <>
@@ -151,24 +162,26 @@ export default function Templates() {
                           >
                             View schema
                           </Button>
-                          <Button
-                            variant="ghost"
-                            onClick={async () => {
-                              try {
-                                await must(
-                                  api.PATCH("/api/v1/templates/{uuid}", {
-                                    params: { path: { uuid: template.uuid } },
-                                    body: { is_active: !template.is_active },
-                                  }),
-                                );
-                                void query.refetch();
-                              } catch (e) {
-                                toast.error(message(e));
-                              }
-                            }}
-                          >
-                            {template.is_active ? "Deactivate" : "Activate"}
-                          </Button>
+                          {canManage && (
+                            <Button
+                              variant="ghost"
+                              onClick={async () => {
+                                try {
+                                  await must(
+                                    api.PATCH("/api/v1/templates/{uuid}", {
+                                      params: { path: { uuid: template.uuid } },
+                                      body: { is_active: !template.is_active },
+                                    }),
+                                  );
+                                  void query.refetch();
+                                } catch (e) {
+                                  toast.error(message(e));
+                                }
+                              }}
+                            >
+                              {template.is_active ? "Deactivate" : "Activate"}
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -198,6 +211,7 @@ export default function Templates() {
               maxLength={255}
               onChange={(e) => setName(e.target.value)}
               required
+              readOnly={!canManage}
             />
           </Field>
           {!selected && (
@@ -229,9 +243,14 @@ export default function Templates() {
               value={schema}
               onChange={(e) => setSchema(e.target.value)}
               required
+              readOnly={!canManage}
             />
           </Field>
-          <Button disabled={busy}>{busy ? "Saving…" : "Save template"}</Button>
+          {canManage && (
+            <Button disabled={busy}>
+              {busy ? "Saving…" : "Save template"}
+            </Button>
+          )}
         </form>
       </Dialog>
     </>

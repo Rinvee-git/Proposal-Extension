@@ -54,7 +54,8 @@ try {
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   const motion = await page.evaluate(() => window.__navMotion);
   expect(motion.offset).toBeGreaterThan(2);
-  expect(motion.offset).toBeLessThan(140);
+  const destination = await page.getByRole('link', { name: 'Settings', exact: true }).evaluate(e => e.getBoundingClientRect().top - e.parentElement.getBoundingClientRect().top);
+  expect(motion.offset).toBeLessThan(destination);
   await aligned(page, 'Settings');
   expect(await indicator.evaluate(e => e === document.querySelector('.sidebar-glass-indicator'))).toBe(true);
   result.motion = motion;
@@ -105,10 +106,10 @@ try {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const author = await browser.newContext({ reducedMotion: 'reduce' });
   const ap = await author.newPage();
-  await ap.route('**/api/v1/auth/me', route => route.fulfill({ json: { uuid: 'author-nav', email: 'author@example.org', role: 'author' } }));
+  await ap.route('**/api/v1/auth/me', route => route.fulfill({ json: { uuid: 'author-nav', email: 'author@example.org', role: 'author', permissions: ['projects.view','templates.view','jobs.view','settings.view'] } }));
   await ap.goto(`${base}/projects`);
   const authorNav = ap.getByRole('navigation', { name: 'Workspace navigation' });
-  await expect(authorNav.getByRole('link')).toHaveCount(2);
+  await expect(authorNav.getByRole('link')).toHaveCount(4);
   await authorNav.getByRole('link', { name: 'Jobs' }).click();
   await aligned(ap, 'Jobs');
   expect(await ap.locator('.sidebar-glass-indicator').evaluate(e => e.getAnimations().length)).toBe(0);

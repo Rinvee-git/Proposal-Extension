@@ -14,7 +14,7 @@ try {
   const owner = { uuid: 'audit-user', email: 'rbetonio@southernleytestateu.edu.ph', role: 'admin',
     is_active: true, google_linked: true, protected: true, created_at: '2026-12-09T00:00:00Z' };
   const users = [owner];
-  await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { ...owner, role: currentRole } }));
+  await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { ...owner, role: currentRole, permissions: ['projects.view','templates.view','jobs.view','settings.view', ...(currentRole === 'admin' ? ['templates.manage','settings.manage','users.manage','audit.view'] : [])] } }));
   await page.route('**/api/v1/users**', async route => {
     const request = route.request();
     if (request.method() === 'POST') {

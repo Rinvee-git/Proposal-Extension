@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.errors import fail
 from app.models import User
 from app.modules.auth import oauth
+from app.modules.auth.policy import permissions_for
 from app.modules.auth.service import DB, DUMMY_HASH, CurrentUser, token, verify
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -32,6 +33,11 @@ class UserView(BaseModel):
     uuid: str
     email: str
     role: str
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def permissions(self) -> list[str]:
+        return permissions_for(self.role)
 
 
 class OAuthProviderView(BaseModel):

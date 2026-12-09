@@ -9,22 +9,37 @@ import { Link, useLocation } from "react-router-dom";
 import type { CSSProperties } from "react";
 
 const links = [
-  { to: "/projects", label: "Projects", Icon: FolderOpen },
-  { to: "/templates", label: "Templates", Icon: LayoutTemplate, admin: true },
-  { to: "/jobs", label: "Jobs", Icon: ListChecks },
-  { to: "/users", label: "Users", Icon: Users, admin: true },
-  { to: "/settings", label: "Settings", Icon: Settings, admin: true },
+  {
+    to: "/projects",
+    label: "Projects",
+    Icon: FolderOpen,
+    permission: "projects.view",
+  },
+  {
+    to: "/templates",
+    label: "Templates",
+    Icon: LayoutTemplate,
+    permission: "templates.view",
+  },
+  { to: "/jobs", label: "Jobs", Icon: ListChecks, permission: "jobs.view" },
+  { to: "/users", label: "Users", Icon: Users, permission: "users.manage" },
+  {
+    to: "/settings",
+    label: "Settings",
+    Icon: Settings,
+    permission: "settings.view",
+  },
 ];
 
 export function SidebarNavigation({
-  role,
+  permissions,
   onNavigate,
 }: {
-  role: string;
+  permissions: string[];
   onNavigate: () => void;
 }) {
   const { pathname } = useLocation();
-  const visible = links.filter((link) => !link.admin || role === "admin");
+  const visible = links.filter((link) => permissions.includes(link.permission));
   const index = visible.findIndex(
     ({ to }) =>
       pathname === to ||

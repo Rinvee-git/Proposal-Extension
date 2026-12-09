@@ -26,7 +26,7 @@ const server = createServer(async (req, res) => {
   if (pathname.startsWith('/api/')) {
     let value;
     if (pathname.endsWith('/auth/providers')) value = { providers: [] };
-    else if (pathname.endsWith('/auth/me') || pathname.endsWith('/auth/login')) value = { uuid: 'audit-user', email: 'audit@example.org', role: 'admin' };
+    else if (pathname.endsWith('/auth/me') || pathname.endsWith('/auth/login')) value = { uuid: 'audit-user', email: 'audit@example.org', role: 'admin', permissions: ['projects.view','templates.view','jobs.view','settings.view','templates.manage','settings.manage','users.manage','audit.view'] };
     else if (pathname.endsWith('/projects/stats')) value = { running_jobs: 0, awaiting_review: 20, exported: 12 };
     else if (pathname.endsWith('/projects')) value = projects;
     else if (pathname.endsWith('/projects/motion-job')) value = { ...record, title: 'Conversion in progress', source_name: 'research.docx', proposal_uuid: null };

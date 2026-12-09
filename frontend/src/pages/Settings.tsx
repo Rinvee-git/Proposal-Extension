@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { api, must } from "../lib/api";
 import { useSettings } from "../lib/queries";
+import { usePermissions } from "../lib/permissions";
 import { message, relative } from "../lib/utils";
 import {
   Button,
@@ -21,11 +22,14 @@ import { providerNames } from "./NewConversion";
 import { RiseIn, MotionToggle } from "../components/motion";
 import { ThemeToggle } from "../components/theme";
 export default function Settings() {
+  const allowed = usePermissions();
+  const canManage = allowed("settings.manage");
   const query = useSettings();
   const client = useQueryClient();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   async function enable(value: boolean) {
+    if (!canManage) return;
     setBusy(true);
     try {
       await must(
@@ -52,7 +56,7 @@ export default function Settings() {
     <>
       <Header
         title="Settings"
-        subtitle="Configure drafting and review privacy controls"
+        subtitle="Workspace preferences and drafting configuration"
       />
       <RiseIn stable>
         <Card>
@@ -69,7 +73,9 @@ export default function Settings() {
               <Select
                 id="default-provider"
                 value={query.data.default_provider}
+                disabled={!canManage}
                 onChange={async (e) => {
+                  if (!canManage) return;
                   try {
                     await must(
                       api.PATCH("/api/v1/settings", {
@@ -92,6 +98,12 @@ export default function Settings() {
                 ))}
               </Select>
             </Field>
+            {!canManage && (
+              <p className="mt-3 text-sm text-muted">
+                AI configuration is read-only. Contact an administrator to
+                change the provider or data-transfer settings.
+              </p>
+            )}
             <div className="mt-6 border-t border-border pt-5">
               <h3 className="text-sm font-semibold">
                 External AI data transfer
@@ -107,22 +119,29 @@ export default function Settings() {
                   ? "configured"
                   : "not configured in environment"}
               </p>
-              <Button
-                variant={
-                  query.data.external_ai_enabled ? "secondary" : "default"
-                }
-                className="mt-4"
-                disabled={busy}
-                onClick={() =>
-                  query.data.external_ai_enabled
-                    ? void enable(false)
-                    : setConfirm(true)
-                }
-              >
-                {query.data.external_ai_enabled
-                  ? "Disable external AI"
-                  : "Enable external AI"}
-              </Button>
+              {canManage ? (
+                <Button
+                  variant={
+                    query.data.external_ai_enabled ? "secondary" : "default"
+                  }
+                  className="mt-4"
+                  disabled={busy}
+                  onClick={() =>
+                    query.data.external_ai_enabled
+                      ? void enable(false)
+                      : setConfirm(true)
+                  }
+                >
+                  {query.data.external_ai_enabled
+                    ? "Disable external AI"
+                    : "Enable external AI"}
+                </Button>
+              ) : (
+                <p className="mt-4 text-sm font-medium">
+                  External AI:{" "}
+                  {query.data.external_ai_enabled ? "Enabled" : "Disabled"}
+                </p>
+              )}
             </div>
           </Card>
           <Card>
@@ -148,9 +167,11 @@ export default function Settings() {
                 </div>
               ))}
             </dl>
-            <Button asChild variant="secondary" className="mt-5">
-              <Link to="/settings/audit">View audit log</Link>
-            </Button>
+            {allowed("audit.view") && (
+              <Button asChild variant="secondary" className="mt-5">
+                <Link to="/settings/audit">View audit log</Link>
+              </Button>
+            )}
           </Card>
         </div>
       </RiseIn>

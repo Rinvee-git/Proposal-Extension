@@ -2984,13 +2984,22 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Permissions",
+            "readOnly": true
           }
         },
         "type": "object",
         "required": [
           "uuid",
           "email",
-          "role"
+          "role",
+          "permissions"
         ],
         "title": "UserView"
       },

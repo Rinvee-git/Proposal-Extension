@@ -12,7 +12,8 @@ from app.core.errors import fail
 from app.core.repository import audit, by_uuid, paginate
 from app.core.schemas import Page, PlaceholderSchema, TemplateView
 from app.models import Proposal, Template
-from app.modules.auth.service import DB, Admin, CurrentUser
+from app.modules.auth.policy import can
+from app.modules.auth.service import DB, TemplateManager, TemplateReader
 from app.modules.documents.service import safe_path, store_upload
 
 router = APIRouter(prefix="/templates", tags=["templates"])
@@ -68,10 +69,13 @@ class TemplatePatch(BaseModel):
 
 @router.get("", response_model=Page[TemplateView])
 def templates(
-    user: CurrentUser, db: DB, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)
+    user: TemplateReader,
+    db: DB,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
 ):
     statement = select(Template).order_by(Template.id.desc())
-    if user.role != "admin":
+    if not can(user.role, "templates.manage"):
         statement = statement.where(Template.is_active.is_(True))
     return paginate(db, statement, page, page_size)
 
@@ -79,7 +83,7 @@ def templates(
 @router.post("", response_model=TemplateView, status_code=201)
 async def create(
     file: UploadFile,
-    user: Admin,
+    user: TemplateManager,
     db: DB,
     name: str = Form(min_length=1, max_length=255),
     version: str = Form(min_length=1, max_length=40),
@@ -113,7 +117,7 @@ async def create(
 
 
 @router.patch("/{uuid}", response_model=TemplateView)
-def update(uuid: str, body: TemplatePatch, user: Admin, db: DB):
+def update(uuid: str, body: TemplatePatch, user: TemplateManager, db: DB):
     template = by_uuid(db, Template, uuid, lock=True)
     if (
         body.placeholder_schema
