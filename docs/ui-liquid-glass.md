@@ -49,3 +49,7 @@ Validation on Windows with the production Vite build and installed Chrome: front
 ## Display control placement
 
 The owner clarified that Theme and Reduce motion controls should remain on Login and under Settings > Display preferences. Only their sidebar placement is removed. Preference providers, stored per-user and guest values, automatic OS preferences and existing Settings permissions are preserved. Browser audits verify both control locations, their reload persistence and their absence from the rest of the workspace.
+
+## Light Login refinement
+
+The owner requested more visual depth in light mode. Login-only light selectors use a blue daylight background, a more distinct white glass card with a short blue/sky accent, clearer floating glass tiles/chips and a richer perspective grid. Existing semantic royal-blue colors, layout, shared cursor spring and reduced-motion behavior are retained. Dark mode and workspace surfaces are unaffected.
