@@ -1,0 +1,793 @@
+{
+  "timestamp": "2026-12-09T00:32:00.609Z",
+  "contrast": [
+    {
+      "theme": "light",
+      "pairs": [
+        {
+          "foreground": "text",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 14.78289860225961
+        },
+        {
+          "foreground": "text-muted",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 5.672301728810803
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 9.646199104640983
+        },
+        {
+          "foreground": "text",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 12.33855103969565
+        },
+        {
+          "foreground": "text-muted",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 4.734388449555359
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 8.051203163463942
+        },
+        {
+          "foreground": "text",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 16.552740787512064
+        },
+        {
+          "foreground": "text-muted",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 6.351402570752267
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 10.801063963155844
+        },
+        {
+          "foreground": "text",
+          "background": "primary-tint",
+          "minimum": 4.5,
+          "ratio": 13.783146680654262
+        },
+        {
+          "foreground": "text-muted",
+          "background": "primary-tint",
+          "minimum": 4.5,
+          "ratio": 5.2886899145190425
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "primary-tint",
+          "minimum": 4.5,
+          "ratio": 8.993836780409216
+        },
+        {
+          "foreground": "primary",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 5.622899440949262
+        },
+        {
+          "foreground": "primary",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 4.693154814213764
+        },
+        {
+          "foreground": "primary",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 6.296085728819985
+        },
+        {
+          "foreground": "border-strong",
+          "background": "bg",
+          "minimum": 3,
+          "ratio": 3.096874624883472
+        },
+        {
+          "foreground": "primary",
+          "background": "bg",
+          "minimum": 3,
+          "ratio": 5.622899440949262
+        },
+        {
+          "foreground": "border-strong",
+          "background": "surface",
+          "minimum": 3,
+          "ratio": 3.4676394864322657
+        },
+        {
+          "foreground": "primary",
+          "background": "surface",
+          "minimum": 3,
+          "ratio": 6.296085728819985
+        },
+        {
+          "foreground": "primary",
+          "background": "primary-tint",
+          "minimum": 3,
+          "ratio": 5.242628651550532
+        },
+        {
+          "foreground": "success-text",
+          "background": "success-bg",
+          "minimum": 4.5,
+          "ratio": 6.452722131770258
+        },
+        {
+          "foreground": "info-text",
+          "background": "info-bg",
+          "minimum": 4.5,
+          "ratio": 7.051180957420902
+        },
+        {
+          "foreground": "warning-text",
+          "background": "warning-bg",
+          "minimum": 4.5,
+          "ratio": 6.411335423579839
+        },
+        {
+          "foreground": "danger-text",
+          "background": "danger-bg",
+          "minimum": 4.5,
+          "ratio": 6.657373414528214
+        },
+        {
+          "foreground": "neutral-text",
+          "background": "neutral-bg",
+          "minimum": 4.5,
+          "ratio": 7.682996474255589
+        },
+        {
+          "foreground": "danger-foreground",
+          "background": "danger-action",
+          "minimum": 4.5,
+          "ratio": 8.15033214671344
+        },
+        {
+          "foreground": "danger-foreground",
+          "background": "danger-hover",
+          "minimum": 4.5,
+          "ratio": 10.747931905798522
+        },
+        {
+          "foreground": "primary-foreground",
+          "background": "primary",
+          "minimum": 4.5,
+          "ratio": 6.296085728819985
+        },
+        {
+          "foreground": "primary-foreground",
+          "background": "primary-2",
+          "minimum": 4.5,
+          "ratio": 5.1749991309789936
+        },
+        {
+          "foreground": "editor-text",
+          "background": "editor-surface",
+          "minimum": 4.5,
+          "ratio": 16.552740787512064
+        },
+        {
+          "foreground": "editor-text",
+          "background": "editor-selection",
+          "minimum": 4.5,
+          "ratio": 13.783146680654262
+        },
+        {
+          "foreground": "editor-muted",
+          "background": "editor-header",
+          "minimum": 4.5,
+          "ratio": 5.022770960887703
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "pairs": [
+        {
+          "foreground": "text",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 15.731510059088356
+        },
+        {
+          "foreground": "text-muted",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 9.708685102736272
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 11.657720663269043
+        },
+        {
+          "foreground": "text",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 13.204086638013058
+        },
+        {
+          "foreground": "text-muted",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 8.148888362033398
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 9.784791991448515
+        },
+        {
+          "foreground": "text",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 13.815869134388581
+        },
+        {
+          "foreground": "text-muted",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 8.52644929460544
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 10.238148943364454
+        },
+        {
+          "foreground": "text",
+          "background": "primary-tint",
+          "minimum": 4.5,
+          "ratio": 9.772172821037433
+        },
+        {
+          "foreground": "text-muted",
+          "background": "primary-tint",
+          "minimum": 4.5,
+          "ratio": 6.030886312414718
+        },
+        {
+          "foreground": "primary-dark",
+          "background": "primary-tint",
+          "minimum": 4.5,
+          "ratio": 7.24159731602053
+        },
+        {
+          "foreground": "primary",
+          "background": "bg",
+          "minimum": 4.5,
+          "ratio": 5.533050455766268
+        },
+        {
+          "foreground": "primary",
+          "background": "bg-glow",
+          "minimum": 4.5,
+          "ratio": 4.644110915991063
+        },
+        {
+          "foreground": "primary",
+          "background": "surface",
+          "minimum": 4.5,
+          "ratio": 4.859285645415389
+        },
+        {
+          "foreground": "border-strong",
+          "background": "bg",
+          "minimum": 3,
+          "ratio": 5.36380058904705
+        },
+        {
+          "foreground": "primary",
+          "background": "bg",
+          "minimum": 3,
+          "ratio": 5.533050455766268
+        },
+        {
+          "foreground": "border-strong",
+          "background": "surface",
+          "minimum": 3,
+          "ratio": 4.710645495752545
+        },
+        {
+          "foreground": "primary",
+          "background": "surface",
+          "minimum": 3,
+          "ratio": 4.859285645415389
+        },
+        {
+          "foreground": "primary",
+          "background": "primary-tint",
+          "minimum": 3,
+          "ratio": 3.4370460990825737
+        },
+        {
+          "foreground": "success-text",
+          "background": "success-bg",
+          "minimum": 4.5,
+          "ratio": 8.745467542196762
+        },
+        {
+          "foreground": "info-text",
+          "background": "info-bg",
+          "minimum": 4.5,
+          "ratio": 8.00249291550302
+        },
+        {
+          "foreground": "warning-text",
+          "background": "warning-bg",
+          "minimum": 4.5,
+          "ratio": 8.9882244218045
+        },
+        {
+          "foreground": "danger-text",
+          "background": "danger-bg",
+          "minimum": 4.5,
+          "ratio": 8.520016617154651
+        },
+        {
+          "foreground": "neutral-text",
+          "background": "neutral-bg",
+          "minimum": 4.5,
+          "ratio": 8.024730587336341
+        },
+        {
+          "foreground": "danger-foreground",
+          "background": "danger-action",
+          "minimum": 4.5,
+          "ratio": 9.695559903792427
+        },
+        {
+          "foreground": "danger-foreground",
+          "background": "danger-hover",
+          "minimum": 4.5,
+          "ratio": 11.262575248074185
+        },
+        {
+          "foreground": "primary-foreground",
+          "background": "primary",
+          "minimum": 4.5,
+          "ratio": 5.533050455766268
+        },
+        {
+          "foreground": "primary-foreground",
+          "background": "primary-2",
+          "minimum": 4.5,
+          "ratio": 7.669043489397716
+        },
+        {
+          "foreground": "editor-text",
+          "background": "editor-surface",
+          "minimum": 4.5,
+          "ratio": 16.552740787512064
+        },
+        {
+          "foreground": "editor-text",
+          "background": "editor-selection",
+          "minimum": 4.5,
+          "ratio": 13.783146680654262
+        },
+        {
+          "foreground": "editor-muted",
+          "background": "editor-header",
+          "minimum": 4.5,
+          "ratio": 5.022770960887703
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "theme": "light",
+      "route": "login",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".chip-abstract"
+            ],
+            [
+              ".chip-methodology"
+            ],
+            [
+              ".chip-hypothesis"
+            ],
+            [
+              ".brand-logo-full > .brand-wordmark"
+            ],
+            [
+              ".brand-logo-full > .brand-wordmark > span"
+            ],
+            [
+              ".brand-tagline"
+            ],
+            [
+              "#login-title"
+            ],
+            [
+              ".mb-7"
+            ],
+            [
+              "label[for=\"email\"]"
+            ],
+            [
+              "label[for=\"password\"]"
+            ],
+            [
+              ".inline-flex"
+            ],
+            [
+              ".login-footer"
+            ],
+            [
+              ".theme-control > span"
+            ],
+            [
+              ".flex > span"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "route": "projects",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".motion-primary"
+            ],
+            [
+              ".text-center"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "route": "projects/new",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".text-primary-dark.text-\\[13px\\].gap-2"
+            ],
+            [
+              ".text-\\[13px\\].gap-2.text-muted:nth-child(2)"
+            ],
+            [
+              "nav[aria-label=\"Conversion steps\"] > .text-\\[13px\\].gap-2.text-muted:nth-child(3)"
+            ],
+            [
+              ".text-\\[13px\\].gap-2.text-muted:nth-child(4)"
+            ],
+            [
+              ".text-primary.font-medium[href$=\"projects\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "route": "templates",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".motion-primary"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "route": "jobs",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "route": "settings",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".motion-primary"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "route": "proposals/motion-audit",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "route": "login",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".chip-abstract"
+            ],
+            [
+              ".chip-methodology"
+            ],
+            [
+              ".chip-hypothesis"
+            ],
+            [
+              ".brand-logo-full > .brand-wordmark"
+            ],
+            [
+              ".brand-logo-full > .brand-wordmark > span"
+            ],
+            [
+              ".brand-tagline"
+            ],
+            [
+              "#login-title"
+            ],
+            [
+              ".mb-7"
+            ],
+            [
+              "label[for=\"email\"]"
+            ],
+            [
+              "label[for=\"password\"]"
+            ],
+            [
+              ".inline-flex"
+            ],
+            [
+              ".login-footer"
+            ],
+            [
+              ".theme-control > span"
+            ],
+            [
+              ".flex > span"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "route": "projects",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".motion-primary"
+            ],
+            [
+              ".text-center"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "route": "projects/new",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".text-primary-dark.text-\\[13px\\].gap-2"
+            ],
+            [
+              ".text-\\[13px\\].gap-2.text-muted:nth-child(2)"
+            ],
+            [
+              "nav[aria-label=\"Conversion steps\"] > .text-\\[13px\\].gap-2.text-muted:nth-child(3)"
+            ],
+            [
+              ".text-\\[13px\\].gap-2.text-muted:nth-child(4)"
+            ],
+            [
+              ".text-primary.font-medium[href$=\"projects\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "route": "templates",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".motion-primary"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "route": "jobs",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "route": "settings",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ],
+            [
+              ".motion-primary"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "route": "proposals/motion-audit",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              ".mt-1\\.5"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "behavior": [
+    "Password toggle",
+    "Unconfigured OAuth hidden",
+    "Forced and OS reduced motion: zero running animations",
+    "Motion preference reload persistence",
+    "Hidden/offscreen loop pause",
+    "Guest and authenticated theme isolation/persistence",
+    "Retry-After hint in alert",
+    "Mobile stacking without horizontal overflow",
+    "Form works with brand panel absent",
+    "No uncaught browser errors"
+  ],
+  "status": "passed",
+  "failedPairs": []
+}

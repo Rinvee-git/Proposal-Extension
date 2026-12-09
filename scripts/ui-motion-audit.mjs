@@ -50,9 +50,9 @@ const server = createServer(async (req, res) => {
     res.end(JSON.stringify(value)); return;
   }
   try {
-    const file = pathname.startsWith('/assets/') ? resolve(root, 'frontend/dist', '.' + pathname) : resolve(root, 'frontend/dist/index.html');
+    const file = (pathname.startsWith('/assets/') || pathname.startsWith('/brand/') || pathname === '/manifest.webmanifest') ? resolve(root, 'frontend/dist', '.' + pathname) : resolve(root, 'frontend/dist/index.html');
     if (!file.startsWith(resolve(root, 'frontend/dist'))) throw new Error('Path');
-    res.writeHead(200, { 'content-type': ({ '.js': 'application/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff' })[extname(file)] || 'text/html' });
+    res.writeHead(200, { 'content-type': ({ '.js': 'application/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.webmanifest': 'application/manifest+json' })[extname(file)] || 'text/html' });
     res.end(await readFile(file));
   } catch { res.writeHead(404); res.end(); }
 });

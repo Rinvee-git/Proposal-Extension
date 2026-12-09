@@ -19,6 +19,10 @@ try {
     for(const route of routes) {
       await page.goto(base+'/'+route);await page.getByRole('heading',{level:1}).waitFor();await page.waitForTimeout(900);
       await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+      if (route === 'login') {
+        await expect(page.locator('.login-full-logo img')).toBeVisible();
+        expect(await page.locator('.login-full-logo img').evaluate(e=>e.naturalWidth)).toBeGreaterThan(0);
+      }
       await page.addScriptTag({path:resolve(root,'.local/ui-motion-tools/node_modules/axe-core/axe.min.js')});
       const contrast=await page.evaluate(async()=>{
         const r=await window.axe.run(document,{runOnly:{type:'rule',values:['color-contrast']}});
@@ -81,6 +85,9 @@ try {
     await page.waitForTimeout(200);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     expect(await page.locator('.login-brand').evaluate(e=>e.getBoundingClientRect().height)).toBeLessThan(240);
+    await expect(page.locator('.login-full-logo')).toBeHidden();
+    await expect(page.locator('.login-mobile-logo img')).toBeVisible();
+    expect(await page.locator('.login-mobile-logo img').evaluate(e=>e.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
     await page.screenshot({path:resolve(out,`login-mobile-${theme}.png`),fullPage:true});
   }
