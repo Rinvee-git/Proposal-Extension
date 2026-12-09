@@ -58,9 +58,6 @@
   flex-shrink: 0;
   max-width: 100%;
 }
-.brand-logo-mark .brand-mascot {
-  border-radius: 50%;
-}
 .brand-logo-full {
   flex-direction: column;
   gap: 40px;

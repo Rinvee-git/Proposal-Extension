@@ -27,6 +27,36 @@
       "sha256": "7d988d1eb1a7b8ff810ca3963cd3e6ce49ef4ed07124af4c706a0735d48224ff"
     },
     {
+      "path": "frontend/public/brand/icon-transparent-16.png",
+      "bytes": 822,
+      "sha256": "2cb74a1b886828069daaeb797ea8662d53940ed9a72251244850dfa9dd78840d"
+    },
+    {
+      "path": "frontend/public/brand/icon-transparent-180.png",
+      "bytes": 43247,
+      "sha256": "bd5656a5d20ae0811d3869efd22b77e595294354c5a522351e606d87b4fcca91"
+    },
+    {
+      "path": "frontend/public/brand/icon-transparent-192.png",
+      "bytes": 48617,
+      "sha256": "ed9236c949b62ee1fed401fad291fdfd0265009b1ba6ab6ee69c31cfa91f375a"
+    },
+    {
+      "path": "frontend/public/brand/icon-transparent-32.png",
+      "bytes": 2320,
+      "sha256": "4dc5f1bbcde6389919a93eaf8bec0afb8b937be0a7e6e3902d0ae99222561658"
+    },
+    {
+      "path": "frontend/public/brand/icon-transparent-512.png",
+      "bytes": 298976,
+      "sha256": "18d0f4055dd0c54f4ca9e9bacd8418282089851ae90b60b69d24c37cb484dd38"
+    },
+    {
+      "path": "frontend/public/brand/mascot-mark-transparent.png",
+      "bytes": 298976,
+      "sha256": "18d0f4055dd0c54f4ca9e9bacd8418282089851ae90b60b69d24c37cb484dd38"
+    },
+    {
       "path": "frontend/public/brand/mascot-mark.png",
       "bytes": 281932,
       "sha256": "d00d141605b75e70a74cbc55aef4c36fa5a5da4bdf712731de39bcfbc2328bcd"

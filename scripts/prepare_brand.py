@@ -1,4 +1,4 @@
-"""Resize the owner-supplied circular mark; never modify the supplied source artwork."""
+"""Resize the approved transparent derivative; preserve the supplied source artwork."""
 
 import hashlib
 import json
@@ -11,10 +11,15 @@ BRAND = ROOT / "frontend/public/brand"
 
 
 def main() -> None:
-    mark = pymupdf.Pixmap(str(BRAND / "mascot-mark.png"))
+    source = ROOT / "docs/brand-source/mascot-mark-transparent-source.png"
+    if not source.exists():
+        raise SystemExit("Transparent source missing; supplied artwork will not be changed")
+    mark = pymupdf.Pixmap(str(source))
+    scaled = pymupdf.Pixmap(mark, 512.0, 512.0)
+    scaled.save(str(BRAND / "mascot-mark-transparent.png"))
     for size in (16, 32, 180, 192, 512):
         scaled = pymupdf.Pixmap(mark, float(size), float(size))
-        scaled.save(str(BRAND / f"icon-{size}.png"))
+        scaled.save(str(BRAND / f"icon-transparent-{size}.png"))
     files = [
         *sorted(BRAND.glob("*.png")),
         ROOT / "docs/brand-source/mighty-kingfisher-student-blue.png",
