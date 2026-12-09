@@ -554,3 +554,30 @@
     linear-gradient(90deg, rgb(var(--primary) / 0.13) 1px, transparent 1px);
   background-color: rgb(var(--sky) / 0.035);
 }
+
+.google-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid rgb(var(--border-strong));
+  border-radius: 14px;
+  background: rgb(var(--surface));
+  color: rgb(var(--text));
+  font-size: 14px;
+  font-weight: 500;
+}
+.google-signin img {
+  flex-shrink: 0;
+  height: auto;
+}
+.google-signin:hover {
+  background: rgb(var(--primary-tint));
+}
+.google-signin:focus-visible {
+  outline: 2px solid rgb(var(--primary));
+  outline-offset: 3px;
+}

@@ -42,6 +42,9 @@ class User(Record, Base):
         "mysql_collate": "utf8mb4_0900_ai_ci",
     }
     email: Mapped[str] = mapped_column(String(254), unique=True)
+    google_subject: Mapped[str | None] = mapped_column(
+        String(255, collation="utf8mb4_bin"), unique=True
+    )
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="author")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -49,6 +52,16 @@ class User(Record, Base):
 
 
 OPTIONS = Base.__table_args__
+
+
+class OAuthLoginState(Record, Base):
+    __tablename__ = "oauth_login_states"
+    __table_args__ = (Index("ix_oauth_state_expiry", "expires_at"), OPTIONS)
+    state_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    browser_hash: Mapped[str] = mapped_column(String(64))
+    nonce_hash: Mapped[str] = mapped_column(String(64))
+    code_verifier: Mapped[str] = mapped_column(String(128))
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
 
 
 class Project(Record, Base):

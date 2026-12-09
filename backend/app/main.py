@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -13,6 +14,8 @@ from app.core.upload_limit import UploadLimitMiddleware
 from app.modules.ai.conversion_router import router as conversion_router
 from app.modules.ai.pipeline import conversion
 from app.modules.ai.router import router as settings_router
+from app.modules.auth.oauth import OAuthAccessLogFilter, callback_path
+from app.modules.auth.router import google_callback
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.service import bootstrap
 from app.modules.documents.extraction_router import router as extraction_router
@@ -46,7 +49,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Research-to-Extension Proposal Converter", version="0.1.0", lifespan=lifespan)
 app.add_middleware(UploadLimitMiddleware)
+logging.getLogger("uvicorn.access").addFilter(OAuthAccessLogFilter())
 app.include_router(auth_router, prefix="/api/v1")
+# Preserve the conventional callback used by the owner's Google configuration.
+app.add_api_route(
+    "/auth/google/callback", google_callback, methods=["GET"], include_in_schema=False
+)
+if callback_path() not in {"/auth/google/callback", "/api/v1/auth/google/callback"}:
+    raise ValueError(
+        "GOOGLE_CALLBACK_URL must end in /auth/google/callback or /api/v1/auth/google/callback"
+    )
 app.include_router(projects_router, prefix="/api/v1")
 app.include_router(documents_router, prefix="/api/v1")
 app.include_router(templates_router, prefix="/api/v1")
@@ -117,7 +129,7 @@ async def security_headers(request: Request, call_next):
             status_code=500,
         )
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Referrer-Policy"] = "same-origin"
+    response.headers.setdefault("Referrer-Policy", "same-origin")
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"

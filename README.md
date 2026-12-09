@@ -14,6 +14,8 @@ Default AI is disabled; the complete manual drafting flow works without any AI e
 
 For automatic local drafting, follow [local AI setup](docs/operations.md#local-ai-proposal-generation). Uploaded research is drafted into one proposal using the selected template, including its table matrices. AI output is a proposal draft: verify factual claims, costs, schedules and missing-information markers before submission.
 
+Institutional Google sign-in is available when configured: a verified university Workspace account must match an active HRMIS employee. Eligible first-time users become Authors; existing roles and disabled-account restrictions are preserved. See [institutional sign-in setup](docs/operations.md#institutional-google-sign-in) for the exact callback, environment settings and Google Cloud configuration. Password login remains available.
+
 Before export, review every section and confirm the listed versions. Changed versions require a fresh acknowledgement; the queued export keeps its reviewed snapshot. DOCX export is always available. To include LibreOffice, set PDF_ENABLED=true before building. Otherwise the image omits LibreOffice and the PDF control is hidden. PDF conversion is serialized and uses isolated profiles and a timeout.
 
 ## Development and verification

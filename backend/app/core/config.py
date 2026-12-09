@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +19,19 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173"
     bootstrap_email: str = "admin@example.org"
     bootstrap_password: SecretStr | None = None
+    google_client_id: str = ""
+    google_client_secret: SecretStr | None = None
+    google_redirect_uri: str = Field(
+        default="",
+        validation_alias=AliasChoices(
+            "GOOGLE_REDIRECT_URI", "GOOGLE_CALLBACK_URL", "GOOGLE_REDIRECT_URL", "GOOGLE_CALLBACK"
+        ),
+    )
+    google_workspace_domain: str = ""
+    hrmis_api_url: str = ""
+    hrmis_api_url1: str = ""
+    hrmis_api_url2: str = ""
+    hrmis_api_token: SecretStr | None = None
     storage_root: Path = Path("storage")
     static_dir: Path = Path(__file__).resolve().parents[3] / "frontend/dist"
     max_upload_mb: int = Field(25, ge=1, le=100)

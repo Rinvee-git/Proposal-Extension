@@ -1,6 +1,6 @@
 import { useState, type PropsWithChildren } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, FileText, Sparkles } from "lucide-react";
 import { api, must } from "../lib/api";
 import { Button, Card, ErrorState, Field, Input } from "../components/ui";
@@ -10,6 +10,26 @@ import { brand } from "../components/brand/brand.config";
 import { ThemeProvider, ThemeToggle } from "../components/theme";
 
 import { useLoginParallax } from "./useLoginParallax";
+
+const oauthErrors: Record<string, string> = {
+  oauth_not_configured:
+    "Institutional sign-in is not configured. Contact your administrator.",
+  oauth_state:
+    "Your sign-in session expired or could not be verified. Please try again.",
+  oauth_denied:
+    "Google sign-in was cancelled. You can try again or use your password.",
+  institutional_only:
+    "Use your university Google Workspace account to sign in.",
+  hrmis_unavailable:
+    "Employee verification is temporarily unavailable. Please try again later.",
+  not_eligible:
+    "An active HRMIS employee record is required for institutional sign-in.",
+  account_disabled: "Your account is disabled. Contact your administrator.",
+  oauth_conflict:
+    "This Google identity could not be linked. Contact your administrator.",
+  oauth_failed:
+    "Institutional sign-in could not be completed. Please try again.",
+};
 
 function LoginScene({ children }: PropsWithChildren) {
   const { ref, active } = useLoop(true);
@@ -87,6 +107,11 @@ function LoginFormBackdrop() {
 }
 
 export default function Login() {
+  const [search] = useSearchParams();
+  const oauthErrorKey = search.get("oauth_error") || "";
+  const oauthError = Object.hasOwn(oauthErrors, oauthErrorKey)
+    ? oauthErrors[oauthErrorKey]
+    : undefined;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -137,6 +162,14 @@ export default function Login() {
                   }
                 }}
               >
+                {oauthError && (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-danger-text/25 bg-danger-bg p-3 text-sm text-danger-text"
+                  >
+                    {oauthError}
+                  </p>
+                )}
                 {!!error && <ErrorState error={error} />}
                 <Field label="Email address" htmlFor="email">
                   <Input
@@ -181,16 +214,23 @@ export default function Login() {
               {google && (
                 <div className="oauth-options">
                   <div className="oauth-divider">Or sign in with</div>
-                  <Button
-                    variant="secondary"
-                    className="w-full"
+                  <button
+                    type="button"
+                    className="google-signin"
                     onClick={() => location.assign(google.authorization_url)}
                   >
-                    <span aria-hidden="true" className="font-bold text-primary">
-                      G
-                    </span>
-                    Google
-                  </Button>
+                    <img
+                      src="/identity/google-g.png"
+                      width="20"
+                      height="20"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    Sign in with Google
+                  </button>
+                  <p className="mt-3 text-center text-xs text-muted">
+                    Use your university employee account.
+                  </p>
                 </div>
               )}
             </Card>

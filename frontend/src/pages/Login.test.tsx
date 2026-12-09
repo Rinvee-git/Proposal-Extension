@@ -46,14 +46,14 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-function mount() {
+function mount(path = "/login") {
   return render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <Login />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -77,7 +77,7 @@ test("login layout snapshot and unconfigured OAuth stay password-only", async ()
     chips: [...view.container.querySelectorAll(".research-chip")].map(
       (e) => e.textContent,
     ),
-    google: screen.queryByRole("button", { name: "Google" }),
+    google: screen.queryByRole("button", { name: "Sign in with Google" }),
   }).toMatchInlineSnapshot(`
     {
       "chips": [
@@ -128,10 +128,24 @@ test("Google button appears only when advertised by the server", async () => {
   vi.mocked(api.GET).mockResolvedValue({
     data: {
       providers: [
-        { id: "google", authorization_url: "/api/v1/auth/google/login" },
+        { id: "google", authorization_url: "/api/v1/auth/google/start" },
       ],
     },
   } as never);
   mount();
-  expect(await screen.findByRole("button", { name: "Google" })).toBeVisible();
+  expect(
+    await screen.findByRole("button", { name: "Sign in with Google" }),
+  ).toBeVisible();
+});
+
+test("institutional callback failures show an actionable safe message", () => {
+  mount("/login?oauth_error=not_eligible");
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "An active HRMIS employee record is required",
+  );
+});
+test("untrusted callback text and inherited object keys are ignored", () => {
+  mount("/login?oauth_error=__proto__");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 });

@@ -6,7 +6,10 @@ from app.main import app
 from app.modules.auth.router import attempts, lock
 
 
-def test_unconfigured_oauth_discovery_does_not_offer_a_nonworking_provider():
+def test_unconfigured_oauth_discovery_does_not_offer_a_nonworking_provider(monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "google_client_id", "")
     client = TestClient(app)
     response = client.get("/api/v1/auth/providers")
     assert response.status_code == 200
