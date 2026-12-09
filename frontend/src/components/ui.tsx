@@ -133,7 +133,7 @@ export function Header({
   children,
 }: React.PropsWithChildren<{ title: string; subtitle: string }>) {
   return (
-    <header className="motion-fade flex flex-wrap items-center justify-between gap-4">
+    <header className="flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         <p className="mt-1.5 text-sm text-muted">{subtitle}</p>

@@ -17,7 +17,18 @@ try {
   for(const theme of ['light','dark']) {
     await page.emulateMedia({colorScheme:theme});
     for(const route of routes) {
-      await page.goto(base+'/'+route);await page.getByRole('heading',{level:1}).waitFor();await page.waitForTimeout(900);
+      await page.goto(base+'/'+route);await page.getByRole('heading',{level:1}).waitFor();
+      const movingFields=await page.evaluate(()=>{
+        const failures=[];
+        for(const field of document.querySelectorAll('input,textarea,select,table,[contenteditable="true"]')) {
+          for(let node=field;node;node=node.parentElement) {
+            if(node.getAnimations().some(a=>a.playState==='running')) {failures.push(node.className);break;}
+          }
+        }
+        return failures;
+      });
+      expect(movingFields).toEqual([]);
+      await page.waitForTimeout(900);
       await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
       if (route === 'login') {
         await expect(page.locator('.login-full-logo img')).toBeVisible();
@@ -95,7 +106,7 @@ try {
   const reduced=await browser.newContext({reducedMotion:'reduce'});const rp=await reduced.newPage();await rp.goto(base+'/login');await rp.getByRole('heading',{name:'Welcome back'}).waitFor();
   expect(await rp.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0);await reduced.close();
   expect(errors).toEqual([]);
-  result.behavior=['Password toggle','Unconfigured OAuth hidden','Forced and OS reduced motion: zero running animations','Motion preference reload persistence','Hidden/offscreen loop pause','Guest and authenticated theme isolation/persistence','Retry-After hint in alert','Mobile stacking without horizontal overflow','Form works with brand panel absent','No uncaught browser errors'];
+  result.behavior=['Fields, tables and editor have no animated ancestors','Password toggle','Unconfigured OAuth hidden','Forced and OS reduced motion: zero running animations','Motion preference reload persistence','Hidden/offscreen loop pause','Guest and authenticated theme isolation/persistence','Retry-After hint in alert','Mobile stacking without horizontal overflow','Form works with brand panel absent','No uncaught browser errors'];
   const failures=result.screens.filter(s=>s.violations.length);
   const failedPairs=result.contrast.flatMap(t=>t.pairs.filter(p=>p.ratio<p.minimum).map(p=>({theme:t.theme,...p})));
   result.status=failures.length||failedPairs.length?'failed':'passed';result.failedPairs=failedPairs;

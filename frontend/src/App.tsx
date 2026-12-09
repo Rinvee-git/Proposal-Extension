@@ -166,10 +166,7 @@ function Shell() {
           <main className="mx-auto flex max-w-[1900px] flex-col gap-5 px-5 py-7 md:ml-56 md:px-9 md:py-8">
             <Suspense fallback={<Loading />}>
               <SaveBeforeNavigation.Provider value={registerSave}>
-                <div
-                  key={route.pathname}
-                  className={`${route.pathname.startsWith("/proposals/") ? "" : "motion-route"} flex flex-col gap-5`}
-                >
+                <div key={route.pathname} className="flex flex-col gap-5">
                   <Outlet context={user.data} />
                 </div>
               </SaveBeforeNavigation.Provider>

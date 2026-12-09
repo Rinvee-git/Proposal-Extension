@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-09T00:32:00.609Z",
+  "timestamp": "2026-12-09T01:11:28.939Z",
   "contrast": [
     {
       "theme": "light",
@@ -777,6 +777,7 @@
     }
   ],
   "behavior": [
+    "Fields, tables and editor have no animated ancestors",
     "Password toggle",
     "Unconfigured OAuth hidden",
     "Forced and OS reduced motion: zero running animations",

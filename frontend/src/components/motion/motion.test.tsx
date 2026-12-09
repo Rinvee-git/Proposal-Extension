@@ -68,7 +68,8 @@ describe("motion primitives", () => {
         Hello
       </RiseIn>,
     );
-    expect(view.container.firstChild).toHaveClass("motion-fade");
+    expect(view.container.firstChild).not.toHaveClass("motion-fade");
+    expect(view.container.firstChild).not.toHaveClass("motion-rise");
     expect(view.container.firstChild).toHaveStyle("--rise-delay: 320ms");
   });
   test("LayerStack is decorative and pauses offscreen, hidden and stopped", () => {

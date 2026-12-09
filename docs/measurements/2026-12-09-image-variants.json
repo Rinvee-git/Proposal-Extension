@@ -1,18 +1,18 @@
 {
-  "date": "2026-12-09T01:07:10.872885+00:00",
+  "date": "2026-12-09T01:16:04.350552+00:00",
   "commands": [
     "docker image inspect TAG",
     "docker image ls TAG --format {{.Size}}"
   ],
   "images": {
     "proposal-measure:runtime": {
-      "id": "sha256:178930a4309d7d2cbf15f8eaeaa290f00dedc5e7760d503e1ee01d88f01c2584",
-      "inspect_size_bytes": 119612810,
+      "id": "sha256:bffe6b51604531ec17618e2f083ba7bff2d5891c9cbbf8372886bdb44ec919da",
+      "inspect_size_bytes": 119612934,
       "image_ls_size": "477MB"
     },
     "proposal-revalidation:pdf": {
-      "id": "sha256:0c004738c487e68865ea27f930541330ff0d37be99606cf8efe9530bb240ff2e",
-      "inspect_size_bytes": 270779080,
+      "id": "sha256:cd62d9914274a397b4bdcb74bc788c7a76bd1ff391f18cd3acd5856d510dd82b",
+      "inspect_size_bytes": 270778905,
       "image_ls_size": "1.02GB"
     },
     "mysql:8.4": {

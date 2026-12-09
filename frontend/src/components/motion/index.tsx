@@ -113,7 +113,7 @@ export function RiseIn({
 }: HTMLAttributes<HTMLDivElement> & { delay?: number; stable?: boolean }) {
   return (
     <div
-      className={cn(stable ? "motion-fade" : "motion-rise", className)}
+      className={cn(!stable && "motion-rise", className)}
       style={
         {
           ...style,
