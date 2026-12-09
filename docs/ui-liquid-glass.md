@@ -31,3 +31,9 @@ Generated screenshots and browser summaries are ignored under `.local/ui-theme/v
 Performance benchmarks: not measured for this styling change; no performance improvement is claimed. Browser coverage for the new system-wide treatment is Chrome; other browser engines were not measured in this change.
 
 Deployment uses the existing `proposal-extension` Compose project and its main app at port 8107. Only the app image/container is updated; MySQL, Ollama and their volumes are retained.
+
+## Refined glass finish
+
+The owner requested a less dated finish on 2026-12-09 after reviewing Templates. Broad white gradient reflections, bright beveled edges and metallic-looking switch knobs were removed. Shared surfaces now use even translucency, restrained one-pixel edges, diffuse shadows and subtle blue tint. The desktop sidebar floats within the existing navigation column; mobile navigation retains its established layout. Primary actions keep the royal blue palette, and opaque writing surfaces and semantic status colors are preserved.
+
+The same frontend checks and both production-build Chrome verification scripts listed above were rerun for this refinement. No runtime dependency, database, AI configuration or deployment topology changes were introduced.

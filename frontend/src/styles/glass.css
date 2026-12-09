@@ -3,12 +3,12 @@
   background:
     radial-gradient(
       ellipse 800px 560px at 95% 0%,
-      rgb(var(--primary) / 0.14),
+      rgb(var(--primary) / 0.12),
       transparent 70%
     ),
     radial-gradient(
       ellipse 720px 620px at 6% 70%,
-      rgb(var(--sky) / 0.1),
+      rgb(var(--sky) / 0.08),
       transparent 72%
     ),
     rgb(var(--bg));
@@ -18,10 +18,10 @@
 :root .glass-mobile-header {
   background-image: var(--glass-fill);
   background-color: transparent;
-  border-color: rgb(var(--border-strong) / 0.5);
+  border-color: rgb(var(--border-strong) / 0.25);
   box-shadow: var(--glass-edge), var(--glass-shadow);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
 }
 :root .glass-panel {
   border-radius: 20px;
@@ -31,8 +31,8 @@
 }
 :root .login-form-panel .login-card {
   background: var(--glass-fill);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
 }
 :root .glass-sidebar {
   border-radius: 0 24px 24px 0;
@@ -59,17 +59,9 @@
 :root .glass-nav[aria-current],
 :root .glass-nav:hover {
   color: rgb(var(--primary-dark));
-  border-color: rgb(var(--border-strong) / 0.6);
-  background:
-    linear-gradient(
-      155deg,
-      rgb(var(--glass-highlight) / 0.13),
-      transparent 60%
-    ),
-    rgb(var(--primary-tint) / 0.85);
-  box-shadow:
-    var(--glass-edge),
-    0 4px 10px -6px rgb(var(--primary) / 0.3);
+  border-color: rgb(var(--primary) / 0.2);
+  background: rgb(var(--primary-tint) / 0.65);
+  box-shadow: inset 0 1px 0 rgb(var(--glass-highlight) / 0.07);
 }
 :root .glass-button {
   position: relative;
@@ -83,27 +75,30 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 rgb(var(--glass-highlight) / 0.55),
-    inset 1px 0 0 rgb(var(--glass-highlight) / 0.14),
-    inset 0 -1px 0 rgb(var(--overlay) / 0.12);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
 }
 :root .glass-button-primary {
-  background:
-    linear-gradient(
-      180deg,
-      rgb(var(--glass-highlight) / 0.2),
-      transparent 22%,
-      rgb(var(--overlay) / 0.05)
-    ),
-    linear-gradient(135deg, rgb(var(--primary)), rgb(var(--primary-2)));
-  border: 1px solid rgb(var(--primary));
+  background: linear-gradient(
+    120deg,
+    rgb(var(--primary)),
+    rgb(var(--primary-2))
+  );
+  border: 1px solid rgb(var(--primary) / 0.5);
+  box-shadow: 0 5px 16px -8px rgb(var(--primary) / 0.45);
+}
+:root .glass-button-primary::before {
+  opacity: 0.45;
+}
+:root .glass-button-primary::after {
+  box-shadow: 0 8px 24px -10px rgb(var(--primary) / 0.4);
 }
 :root .glass-button-secondary {
-  background: var(--glass-fill);
-  box-shadow:
-    var(--glass-edge),
-    0 4px 12px -8px rgb(var(--overlay) / 0.3);
+  background: rgb(var(--surface) / 0.3);
+  border-color: rgb(var(--border-strong) / 0.4);
+  box-shadow: 0 2px 8px -5px rgb(var(--overlay) / 0.15);
+}
+:root .glass-button-secondary::before {
+  opacity: 0.6;
 }
 :root .glass-button-ghost::before {
   opacity: 0;
@@ -128,14 +123,8 @@
 :root .glass-field,
 textarea {
   border-radius: 12px;
-  background-image: linear-gradient(
-    155deg,
-    rgb(var(--glass-highlight) / 0.06),
-    transparent 60%
-  );
-  box-shadow:
-    inset 0 1px 3px rgb(var(--overlay) / 0.07),
-    0 1px 0 var(--glass-rim);
+  background-image: none;
+  box-shadow: inset 0 1px 2px rgb(var(--overlay) / 0.035);
 }
 select option {
   background: rgb(var(--surface));
@@ -143,9 +132,7 @@ select option {
 }
 :root .glass-badge {
   border-radius: 999px;
-  box-shadow:
-    inset 0 1px 0 rgb(var(--glass-highlight) / 0.3),
-    inset 0 0 0 1px currentColor;
+  box-shadow: inset 0 0 0 1px rgb(var(--glass-highlight) / 0.08);
 }
 :root .glass-progress {
   box-shadow:
@@ -157,7 +144,7 @@ select option {
 }
 :root .motion-drop {
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(var(--sky) / 0.1), transparent 70%),
+    radial-gradient(ellipse at 50% 0%, rgb(var(--sky) / 0.08), transparent 70%),
     rgb(var(--surface) / 0.35);
   border-radius: 18px;
   box-shadow: inset 0 1px 0 var(--glass-rim);
@@ -172,7 +159,7 @@ select option {
 }
 :root .glass-dialog {
   background-color: rgb(var(--surface) / 0.94);
-  border-color: rgb(var(--border-strong));
+  border-color: rgb(var(--border-strong) / 0.35);
   box-shadow:
     var(--glass-edge),
     0 24px 80px rgb(var(--overlay) / 0.4);
@@ -214,4 +201,21 @@ html[data-reduce-motion="true"] .glass-button:not(:disabled):active {
   :root .glass-panel {
     border-radius: 16px;
   }
+}
+
+/* A detached navigation surface lets the page color show around its edges. */
+@media (min-width: 768px) {
+  :root .glass-sidebar {
+    inset: 12px auto 12px 12px;
+    width: 200px;
+    padding-top: 24px;
+    border: 1px solid rgb(var(--border-strong) / 0.25);
+    border-radius: 24px;
+  }
+}
+
+:root .glass-sidebar .motion-compact {
+  gap: 8px;
+  font-size: 13px;
+  white-space: nowrap;
 }
