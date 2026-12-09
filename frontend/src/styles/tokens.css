@@ -4,6 +4,7 @@
   --bg: 238 242 253;
   --bg-glow: 212 222 252;
   --surface: 255 255 255;
+  --glass-highlight: 255 255 255;
   --surface-glass: rgb(var(--surface) / 0.88);
   --border: 213 220 243;
   /* Darkened from the reference's BCC6EA to give input outlines 3:1 contrast. */
