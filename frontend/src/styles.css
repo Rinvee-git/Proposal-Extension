@@ -5,6 +5,7 @@
 @import "./styles/tokens.css";
 @import "./components/motion/motion.css";
 @import "./styles/login.css";
+@import "./styles/preferences.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -106,30 +107,6 @@ tbody tr:hover {
 .editor-toolbar [aria-pressed="true"] {
   background: rgb(var(--primary-tint));
   color: rgb(var(--primary-dark));
-}
-.theme-control {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  margin-bottom: 12px;
-  border: 1px solid rgb(var(--border));
-  border-radius: 8px;
-  font-size: 14px;
-}
-.theme-control select {
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid rgb(var(--border-strong));
-  border-radius: 8px;
-  background: rgb(var(--surface));
-  color: rgb(var(--text));
-}
-.theme-compact {
-  padding: 0;
-  margin: 12px 0 0;
-  border: 0;
 }
 button:focus-visible,
 select:focus-visible,

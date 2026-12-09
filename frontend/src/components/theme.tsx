@@ -1,10 +1,13 @@
+import { Monitor, Sun, Moon } from "lucide-react";
 import {
   createContext,
   useContext,
+  useId,
   useLayoutEffect,
   useState,
   useSyncExternalStore,
   type PropsWithChildren,
+  type CSSProperties,
 } from "react";
 type Choice = "system" | "light" | "dark";
 const systemQuery = "(prefers-color-scheme: dark)";
@@ -56,20 +59,45 @@ export function ThemeProvider({
     </ThemeContext.Provider>
   );
 }
+const themes = [
+  { value: "system", label: "System", Icon: Monitor },
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+] as const;
+
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { choice, setChoice } = useContext(ThemeContext);
+  const name = useId();
   return (
-    <label className={`theme-control ${compact ? "theme-compact" : ""}`}>
+    <div className={`theme-control ${compact ? "theme-compact" : ""}`}>
       <span>Theme</span>
-      <select
+      <div
+        className="glass-segments"
+        role="radiogroup"
         aria-label="Color theme"
-        value={choice}
-        onChange={(e) => setChoice(e.target.value as Choice)}
+        style={
+          {
+            "--selection": themes.findIndex((theme) => theme.value === choice),
+          } as CSSProperties
+        }
       >
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
+        <span className="glass-selection" aria-hidden="true" />
+        {themes.map(({ value, label, Icon }) => (
+          <label className="glass-option" key={value}>
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              checked={choice === value}
+              onChange={() => setChoice(value)}
+            />
+            <span>
+              <Icon size={15} aria-hidden="true" />
+              <span>{label}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
   );
 }

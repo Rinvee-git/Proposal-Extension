@@ -61,20 +61,24 @@ export const useMotion = () => useContext(MotionContext);
 export function MotionToggle({ compact = false }: { compact?: boolean }) {
   const { forced, setForced } = useMotion();
   return (
-    <label
-      className={`flex min-h-11 cursor-pointer items-center gap-3 text-sm ${compact ? "py-2" : "rounded-lg border border-border p-3"}`}
-    >
-      <input
-        type="checkbox"
-        className="h-5 w-5 accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-        checked={forced}
-        onChange={(event) => setForced(event.target.checked)}
-      />
+    <label className={`motion-control ${compact ? "motion-compact" : ""}`}>
+      <span className="glass-switch">
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label="Reduce motion"
+          checked={forced}
+          onChange={(event) => setForced(event.target.checked)}
+        />
+        <span className="glass-switch-track" aria-hidden="true">
+          <span className="glass-switch-thumb" />
+        </span>
+      </span>
       <span>
         Reduce motion
         {!compact && (
-          <span className="mt-1 block text-xs text-muted">
-            Keep the interface still. Your device’s motion preference is always
+          <span className="motion-description">
+            Keep the interface still. Your device's motion preference is always
             respected.
           </span>
         )}

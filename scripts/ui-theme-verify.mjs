@@ -67,11 +67,11 @@ try {
   await page.getByLabel('Password',{exact:true}).fill('test-password');
   await page.getByRole('button',{name:'Show password'}).click();
   await expect(page.getByLabel('Password',{exact:true})).toHaveAttribute('type','text');
-  await page.getByRole('checkbox',{name:'Reduce motion',exact:true}).check();
+  await page.getByRole('switch',{name:'Reduce motion',exact:true}).check();
   await expect(page.locator('html')).toHaveAttribute('data-reduce-motion','true');
   expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0);
-  await page.reload();await expect(page.getByRole('checkbox',{name:'Reduce motion',exact:true})).toBeChecked();
-  await page.getByRole('checkbox',{name:'Reduce motion',exact:true}).uncheck();
+  await page.reload();await expect(page.getByRole('switch',{name:'Reduce motion',exact:true})).toBeChecked();
+  await page.getByRole('switch',{name:'Reduce motion',exact:true}).uncheck();
   // Observe the real visibility hook without relying on background-tab throttling.
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
   await expect(page.locator('.login-brand')).toHaveAttribute('data-motion-active','false');
@@ -80,10 +80,19 @@ try {
   await page.locator('.login-brand').evaluate(e=>{e.style.position='absolute';e.style.top='-3000px';});
   await expect(page.locator('.login-brand')).toHaveAttribute('data-motion-active','false');
   await page.reload();
-  await page.getByLabel('Color theme').selectOption('dark');await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.getByRole('radio',{name:'Dark',exact:true}).check();await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.goto(base+'/projects');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
-  await page.getByLabel('Color theme').selectOption('dark');await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await page.goto(base+'/login');await expect(page.getByLabel('Color theme')).toHaveValue('dark');
+  await page.getByRole('radio',{name:'Dark',exact:true}).check();await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.goto(base+'/login');await expect(page.getByRole('radio',{name:'Dark',exact:true})).toBeChecked();
+  // Native radio arrows and switch Space remain usable without a pointer.
+  await page.getByRole('radio',{name:'Dark',exact:true}).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('radio',{name:'Light',exact:true})).toBeChecked();
+  await page.getByRole('switch',{name:'Reduce motion',exact:true}).focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('html')).toHaveAttribute('data-reduce-motion','true');
+  expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0);
+  await page.keyboard.press('Space');
   // Accessible inline rate-limit hint from the server Retry-After header.
   await page.route('**/api/v1/auth/login',route=>route.fulfill({status:429,headers:{'Content-Type':'application/json','Retry-After':'37'},body:JSON.stringify({error:{code:'RATE_LIMIT',message:'Too many login attempts'}})}));
   await page.getByLabel('Email address').fill('test@example.org');await page.getByLabel('Password',{exact:true}).fill('unused-password');
@@ -92,7 +101,7 @@ try {
   await page.unroute('**/api/v1/auth/login');
   await page.setViewportSize({width:390,height:844});
   for(const theme of ['light','dark']) {
-    await page.getByLabel('Color theme').selectOption(theme);
+    await page.getByRole('radio',{name:theme === 'light' ? 'Light' : 'Dark',exact:true}).check();
     await page.waitForTimeout(200);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     expect(await page.locator('.login-brand').evaluate(e=>e.getBoundingClientRect().height)).toBeLessThan(240);
@@ -106,7 +115,7 @@ try {
   const reduced=await browser.newContext({reducedMotion:'reduce'});const rp=await reduced.newPage();await rp.goto(base+'/login');await rp.getByRole('heading',{name:'Welcome back'}).waitFor();
   expect(await rp.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0);await reduced.close();
   expect(errors).toEqual([]);
-  result.behavior=['Fields, tables and editor have no animated ancestors','Password toggle','Unconfigured OAuth hidden','Forced and OS reduced motion: zero running animations','Motion preference reload persistence','Hidden/offscreen loop pause','Guest and authenticated theme isolation/persistence','Retry-After hint in alert','Mobile stacking without horizontal overflow','Form works with brand panel absent','No uncaught browser errors'];
+  result.behavior=['Fields, tables and editor have no animated ancestors','Radio arrow keys and switch Space key','Password toggle','Unconfigured OAuth hidden','Forced and OS reduced motion: zero running animations','Motion preference reload persistence','Hidden/offscreen loop pause','Guest and authenticated theme isolation/persistence','Retry-After hint in alert','Mobile stacking without horizontal overflow','Form works with brand panel absent','No uncaught browser errors'];
   const failures=result.screens.filter(s=>s.violations.length);
   const failedPairs=result.contrast.flatMap(t=>t.pairs.filter(p=>p.ratio<p.minimum).map(p=>({theme:t.theme,...p})));
   result.status=failures.length||failedPairs.length?'failed':'passed';result.failedPairs=failedPairs;

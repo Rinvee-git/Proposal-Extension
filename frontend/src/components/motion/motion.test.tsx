@@ -127,7 +127,7 @@ describe("motion primitives", () => {
       </MotionProvider>,
     );
     visible();
-    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("switch", { name: "Reduce motion" }));
     expect(document.documentElement).toHaveAttribute(
       "data-reduce-motion",
       "true",
@@ -143,7 +143,9 @@ describe("motion primitives", () => {
         <MotionToggle />
       </MotionProvider>,
     );
-    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "Reduce motion" }),
+    ).not.toBeChecked();
   });
   test("system motion preference wins even when the user toggle is off", () => {
     vi.stubGlobal(
@@ -161,7 +163,9 @@ describe("motion primitives", () => {
       </MotionProvider>,
     );
     visible();
-    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "Reduce motion" }),
+    ).not.toBeChecked();
     expect(document.documentElement).toHaveAttribute(
       "data-reduce-motion",
       "true",

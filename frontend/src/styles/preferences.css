@@ -1,0 +1,183 @@
+.theme-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid rgb(var(--border));
+  border-radius: 16px;
+  font-size: 14px;
+}
+.theme-compact {
+  padding: 0;
+  margin: 12px 0 0;
+  border: 0;
+}
+.glass-segments,
+.glass-switch-track {
+  background: linear-gradient(
+    160deg,
+    rgb(var(--surface) / 0.85),
+    rgb(var(--primary-tint) / 0.6)
+  );
+  border: 1px solid rgb(var(--border-strong) / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--text) / 0.08),
+    0 4px 14px rgb(var(--overlay) / 0.08);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+.glass-segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  position: relative;
+  isolation: isolate;
+  padding: 4px;
+  border-radius: 999px;
+  width: 226px;
+  max-width: 100%;
+}
+.glass-selection {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: linear-gradient(
+    150deg,
+    rgb(var(--primary)),
+    rgb(var(--primary-2))
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--primary-foreground) / 0.3),
+    0 3px 9px rgb(var(--primary) / 0.25);
+  transform: translateX(calc(var(--selection) * 100%));
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: -1;
+}
+.glass-option {
+  position: relative;
+  cursor: pointer;
+  min-width: 0;
+}
+.glass-option input,
+.glass-switch input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.glass-option > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  border-radius: 999px;
+  color: rgb(var(--text));
+  font-size: 12px;
+  font-weight: 600;
+}
+.glass-option input:checked + span {
+  color: rgb(var(--primary-foreground));
+}
+.glass-option input:focus-visible + span,
+.glass-switch input:focus-visible + .glass-switch-track {
+  outline: 2px solid rgb(var(--primary));
+  outline-offset: 3px;
+}
+.glass-option input:hover:not(:checked) + span {
+  background: rgb(var(--primary) / 0.08);
+}
+.motion-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid rgb(var(--border));
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.motion-compact {
+  padding: 4px 0;
+  border: 0;
+}
+.motion-description {
+  display: block;
+  margin-top: 4px;
+  color: rgb(var(--text-muted));
+  font-size: 12px;
+}
+.glass-switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 32px;
+}
+.glass-switch-track {
+  width: 100%;
+  border-radius: 999px;
+}
+.glass-switch-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(var(--border-strong));
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    rgb(var(--text) / 0.9),
+    rgb(var(--text) / 0.65)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--surface) / 0.6),
+    0 2px 5px rgb(var(--overlay) / 0.2);
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glass-switch input:checked + .glass-switch-track {
+  background: linear-gradient(
+    140deg,
+    rgb(var(--primary)),
+    rgb(var(--primary-2))
+  );
+  border-color: rgb(var(--primary));
+}
+.glass-switch input:checked + .glass-switch-track .glass-switch-thumb {
+  transform: translateX(20px);
+  background: rgb(var(--primary-foreground));
+  border-color: rgb(var(--primary-foreground) / 0.7);
+}
+.login-preferences .theme-control {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.login-preferences .motion-control {
+  align-self: flex-end;
+  min-height: 46px;
+}
+@media (max-width: 480px) {
+  .login-preferences {
+    justify-content: center;
+    gap: 12px;
+  }
+  .login-preferences .theme-control {
+    align-items: center;
+    width: 100%;
+  }
+}
+
+aside .glass-option svg {
+  display: none;
+}
