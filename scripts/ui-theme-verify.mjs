@@ -30,8 +30,8 @@ try {
       expect(movingFields).toEqual([]);
       await page.waitForTimeout(900);
       await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
-      await expect(page.getByRole('switch',{name:'Reduce motion',exact:true})).toHaveCount(route === 'settings' ? 1 : 0);
-      await expect(page.getByRole('radio')).toHaveCount(route === 'settings' ? 3 : 0);
+      await expect(page.getByRole('switch',{name:'Reduce motion',exact:true})).toHaveCount(['login','settings'].includes(route) ? 1 : 0);
+      await expect(page.getByRole('radio')).toHaveCount(['login','settings'].includes(route) ? 3 : 0);
       if (route === 'login') {
         await expect(page.locator('.login-full-logo img')).toBeVisible();
         expect(await page.locator('.login-full-logo img').evaluate(e=>e.naturalWidth)).toBeGreaterThan(0);
@@ -89,7 +89,7 @@ try {
   await page.goto(base+'/projects');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await expect(page.getByRole('radio')).toHaveCount(0);
   await page.goto(base+'/login');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
-  await expect(page.getByRole('switch')).toHaveCount(0);
+  await expect(page.getByRole('switch')).toHaveCount(1);
   await page.goto(base+'/settings');await expect(page.getByRole('radio',{name:'Dark',exact:true})).toBeChecked();
   // Native radio arrows and switch Space remain usable without a pointer.
   await page.getByRole('radio',{name:'Dark',exact:true}).focus();
@@ -119,11 +119,18 @@ try {
     await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
     await page.screenshot({path:resolve(out,`login-mobile-${theme}.png`),fullPage:true});
   }
+  await page.getByRole('radio',{name:'Light',exact:true}).check();
+  await page.reload();await expect(page.getByRole('radio',{name:'Light',exact:true})).toBeChecked();
+  await page.getByRole('switch',{name:'Reduce motion',exact:true}).check();
+  await page.reload();await expect(page.getByRole('switch',{name:'Reduce motion',exact:true})).toBeChecked();
+  expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0);
+  await page.getByRole('switch',{name:'Reduce motion',exact:true}).uncheck();
+  await page.getByRole('radio',{name:'System',exact:true}).check();
   await page.locator('.login-brand').evaluate(e=>e.remove());await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   const reduced=await browser.newContext({reducedMotion:'reduce'});const rp=await reduced.newPage();await rp.goto(base+'/login');await rp.getByRole('heading',{name:'Welcome back'}).waitFor();
   expect(await rp.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0);await reduced.close();
   expect(errors).toEqual([]);
-  result.behavior=['Fields, tables and editor have no animated ancestors','Radio arrow keys and switch Space key','Password toggle','Unconfigured OAuth hidden','Forced and OS reduced motion: zero running animations','Motion preference reload persistence','Hidden/offscreen loop pause','Settings-only controls and account/guest preference isolation/persistence','Retry-After hint in alert','Mobile stacking without horizontal overflow','Form works with brand panel absent','No uncaught browser errors'];
+  result.behavior=['Fields, tables and editor have no animated ancestors','Radio arrow keys and switch Space key','Password toggle','Unconfigured OAuth hidden','Forced and OS reduced motion: zero running animations','Motion preference reload persistence','Hidden/offscreen loop pause','Login and Settings controls, no sidebar controls, account/guest preference isolation and persistence','Retry-After hint in alert','Mobile stacking without horizontal overflow','Form works with brand panel absent','No uncaught browser errors'];
   const failures=result.screens.filter(s=>s.violations.length);
   const failedPairs=result.contrast.flatMap(t=>t.pairs.filter(p=>p.ratio<p.minimum).map(p=>({theme:t.theme,...p})));
   result.status=failures.length||failedPairs.length?'failed':'passed';result.failedPairs=failedPairs;

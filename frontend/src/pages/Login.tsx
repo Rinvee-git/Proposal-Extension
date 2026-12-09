@@ -4,10 +4,10 @@ import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { api, must } from "../lib/api";
 import { Button, Card, ErrorState, Field, Input } from "../components/ui";
-import { MotionProvider, useLoop } from "../components/motion";
+import { MotionProvider, MotionToggle, useLoop } from "../components/motion";
 import { Logo } from "../components/brand/Logo";
 import { brand } from "../components/brand/brand.config";
-import { ThemeProvider } from "../components/theme";
+import { ThemeProvider, ThemeToggle } from "../components/theme";
 
 export function LoginBrand() {
   const { ref, active } = useLoop(true);
@@ -146,6 +146,10 @@ export default function Login() {
             <p className="login-footer">
               From research evidence to community action.
             </p>
+            <div className="login-preferences">
+              <ThemeToggle compact />
+              <MotionToggle compact />
+            </div>
           </section>
         </main>
       </MotionProvider>

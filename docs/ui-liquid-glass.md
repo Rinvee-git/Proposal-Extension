@@ -46,6 +46,6 @@ The selected row follows nested routes, with proposals under Projects and audit 
 
 Validation on Windows with the production Vite build and installed Chrome: frontend lint, type checks, formatting, build and all 18 unit tests passed. `node scripts/ui-sidebar-verify.mjs` verified a controlled intermediate frame of the actual CSS transition, persistent indicator identity, rapid navigation, history, keyboard navigation, nested routes, stable writing-area ancestors, reduced motion, author menus and mobile alignment. `node scripts/ui-theme-verify.mjs` passed light/dark contrast and preference regressions. Browser output and screenshots are ignored under `.local/sidebar-glass/`. No performance benchmark is claimed.
 
-## Settings-only display controls
+## Display control placement
 
-At the owner's request, Theme and Reduce motion controls are displayed only under Settings > Display preferences. Their sidebar and login placements were removed. Preference providers, stored per-user values, automatic OS preferences and existing Settings permissions are preserved. Browser audits now change preferences through Settings and verify the controls are absent from login and the rest of the workspace.
+The owner clarified that Theme and Reduce motion controls should remain on Login and under Settings > Display preferences. Only their sidebar placement is removed. Preference providers, stored per-user and guest values, automatic OS preferences and existing Settings permissions are preserved. Browser audits verify both control locations, their reload persistence and their absence from the rest of the workspace.
