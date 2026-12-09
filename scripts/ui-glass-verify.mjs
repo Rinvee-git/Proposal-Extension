@@ -22,6 +22,15 @@ try {
       await page.goto(`${base}/${route}`);
       await page.getByRole('heading', { level: 1 }).waitFor();
       await page.waitForTimeout(750);
+      await expect(page.locator('.glass-panel').first()).toHaveCSS('border-radius', '20px');
+      await expect(page.locator('.glass-button').first()).toHaveCSS('border-radius', '14px');
+      const panel = await page.locator('.glass-panel').first().evaluate(e => {
+        const style = getComputedStyle(e);
+        return { background: style.backgroundImage, shadow: style.boxShadow, blur: style.backdropFilter };
+      });
+      expect(panel.background).toContain('gradient');
+      expect(panel.shadow).toContain('inset');
+      expect(panel.blur).toContain('blur');
       await page.screenshot({ path: resolve(out, `${route.replaceAll('/', '-')}-${theme}.png`) });
       results.screens.push({ route, theme });
       if (route === 'templates' || route === 'settings') {
@@ -67,6 +76,7 @@ try {
     await page.goto(`${base}/${route}`);
     await page.getByRole('heading', { level: 1 }).waitFor();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.locator('.glass-panel').first()).toHaveCSS('border-radius', '16px');
     await page.screenshot({ path: resolve(out, `mobile-${route.replaceAll('/', '-')}.png`) });
   }
   await page.getByRole('button', { name: 'Toggle navigation' }).click();
