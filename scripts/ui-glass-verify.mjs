@@ -23,7 +23,7 @@ try {
       await page.getByRole('heading', { level: 1 }).waitFor();
       await page.waitForTimeout(750);
       await expect(page.locator('.glass-panel').first()).toHaveCSS('border-radius', '20px');
-      expect(await page.locator('.glass-button').first().evaluate(e => parseFloat(getComputedStyle(e).borderRadius) >= e.getBoundingClientRect().height / 2)).toBe(true);
+      await expect(page.locator('.glass-button').first()).toHaveCSS('border-radius', '14px');
       const panel = await page.locator('.glass-panel').first().evaluate(e => {
         const style = getComputedStyle(e);
         return { background: style.backgroundImage, shadow: style.boxShadow, blur: style.backdropFilter };
