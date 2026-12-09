@@ -15,21 +15,41 @@ export function useLoginParallax(
     let x = 0,
       y = 0,
       targetX = 0,
-      targetY = 0;
-    const draw = () => {
-      x += (targetX - x) * 0.12;
-      y += (targetY - y) * 0.12;
-      const settled = Math.abs(targetX - x) + Math.abs(targetY - y) < 0.001;
+      targetY = 0,
+      velocityX = 0,
+      velocityY = 0,
+      lastTime = 0;
+    const draw = (time: number) => {
+      // Analytic critically damped spring: consistent at different refresh rates.
+      const dt = Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
+      const speed = node.hasAttribute("data-cursor-active") ? 14 : 10;
+      const decay = Math.exp(-speed * dt);
+      const offsetX = x - targetX,
+        offsetY = y - targetY;
+      const momentumX = velocityX + speed * offsetX;
+      const momentumY = velocityY + speed * offsetY;
+      x = targetX + (offsetX + momentumX * dt) * decay;
+      y = targetY + (offsetY + momentumY * dt) * decay;
+      velocityX = (velocityX - speed * momentumX * dt) * decay;
+      velocityY = (velocityY - speed * momentumY * dt) * decay;
+      const settled =
+        Math.abs(targetX - x) + Math.abs(targetY - y) < 0.001 &&
+        Math.abs(velocityX) + Math.abs(velocityY) < 0.003;
       if (settled) {
         x = targetX;
         y = targetY;
+        velocityX = velocityY = 0;
       }
       node.style.setProperty("--scene-x", x.toFixed(4));
       node.style.setProperty("--scene-y", y.toFixed(4));
       frame = settled ? 0 : requestAnimationFrame(draw);
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(draw);
+      if (!frame) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(draw);
+      }
     };
     const reset = () => {
       targetX = targetY = 0;
