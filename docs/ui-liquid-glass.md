@@ -37,3 +37,9 @@ Deployment uses the existing `proposal-extension` Compose project and its main a
 The owner requested a less dated finish on 2026-12-09 after reviewing Templates. Broad white gradient reflections, bright beveled edges and metallic-looking switch knobs were removed. Shared surfaces now use even translucency, restrained one-pixel edges, diffuse shadows and subtle blue tint. The desktop sidebar floats within the existing navigation column; mobile navigation retains its established layout. Primary actions keep the royal blue palette, and opaque writing surfaces and semantic status colors are preserved.
 
 The same frontend checks and both production-build Chrome verification scripts listed above were rerun for this refinement. No runtime dependency, database, AI configuration or deployment topology changes were introduced.
+
+## Reference capsule controls
+
+The owner's supplied clear capsule/blue-band reference supersedes the previous control finish. The owner clarified that the current page UI should remain as it is. This update changes only shared buttons and preference controls: a clear pill shell, a separate blue inner band, lens reflections and a sliding transparent switch lens. Destructive actions retain their semantic red band. Existing page surfaces, layout, sidebar, brand artwork and writing surfaces are unchanged.
+
+Control lens and rim tokens live in `tokens.css`. The production-build Chrome audits and frontend lint, types, formatting, build and 18 unit tests passed. The browser control check now verifies capsule geometry rather than the previous 14px button corner radius. Performance was not measured for this styling change.
