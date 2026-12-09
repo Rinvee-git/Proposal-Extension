@@ -21,10 +21,10 @@ import { LogOut, Menu, X } from "lucide-react";
 import { api, must, type User } from "./lib/api";
 import { Button, Loading } from "./components/ui";
 import { SaveBeforeNavigation } from "./lib/navigation";
-import { MotionProvider, MotionToggle } from "./components/motion";
+import { MotionProvider } from "./components/motion";
 import Login from "./pages/Login";
 import { Logo } from "./components/brand/Logo";
-import { ThemeProvider, ThemeToggle } from "./components/theme";
+import { ThemeProvider } from "./components/theme";
 import { SidebarNavigation } from "./components/SidebarNavigation";
 import Projects from "./pages/Projects";
 import NewConversion from "./pages/NewConversion";
@@ -120,8 +120,6 @@ function Shell() {
               <p className="mt-1 text-xs capitalize text-muted">
                 {user.data.role}
               </p>
-              <ThemeToggle compact />
-              <MotionToggle compact />
               <Button
                 variant="ghost"
                 className="mt-3 w-full justify-start px-0"

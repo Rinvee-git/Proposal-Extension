@@ -81,12 +81,16 @@ try {
     }
     return true;
   })).toBe(true);
+  await nav.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('switch', { name: 'Reduce motion', exact: true }).check();
   await nav.getByRole('link', { name: 'Jobs', exact: true }).click();
   await aligned(page, 'Jobs');
   expect(await page.locator('.sidebar-glass-indicator').evaluate(e => e.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
   await expect(page.locator('.sidebar-glass-indicator')).toHaveCSS('transition-duration', '0s');
+  await nav.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('switch', { name: 'Reduce motion', exact: true }).uncheck();
+  await nav.getByRole('link', { name: 'Jobs', exact: true }).click();
+  await aligned(page, 'Jobs');
   await page.screenshot({ path: resolve(out, 'desktop-dark.png') });
   await page.emulateMedia({ colorScheme: 'light' });
   await page.screenshot({ path: resolve(out, 'desktop-light.png') });

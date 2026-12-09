@@ -29,11 +29,15 @@ try {
       await expect(page.locator('.layer-stage')).toHaveAttribute('data-motion-active', 'false');
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(page.locator('.layer-stage')).toHaveAttribute('data-motion-active', 'true');
+      await page.goto(base + '/settings');
       const reduce = page.getByRole('switch', { name: 'Reduce motion', exact: true }); await reduce.check();
+      await page.goto(base + '/projects'); await page.getByText('Recent projects').waitFor();
       expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
-      await page.reload(); await page.getByText('Recent projects').waitFor(); await expect(reduce).toBeChecked();
+      await page.reload(); await page.getByText('Recent projects').waitFor();
+      await page.goto(base + '/settings'); await expect(reduce).toBeChecked();
+      await page.goto(base + '/projects'); await page.getByText('Recent projects').waitFor();
       await card.hover(); expect(await card.evaluate(e => getComputedStyle(e).transform)).toBe('none');
-      await reduce.uncheck();
+      await page.goto(base + '/settings'); await reduce.uncheck();
       await page.goto(base + '/proposals/motion-audit');
       const editor = page.getByRole('textbox', { name: 'Proposal section content' }); await editor.waitFor();
       await editor.click(); await page.keyboard.press('Control+Home');
@@ -55,15 +59,17 @@ try {
       await page.goto(base + '/projects/motion-job'); await page.getByRole('heading', { name: 'Job progress' }).waitFor();
       await expect(page.locator('.shimmer-progress')).toHaveAttribute('data-motion-active', 'true');
       await expect(page.locator('.motion-status').filter({ hasText: 'Running' })).toHaveAttribute('data-motion-active', 'true');
-      await page.getByRole('switch', { name: 'Reduce motion', exact: true }).check();
+      await page.goto(base + '/settings'); await page.getByRole('switch', { name: 'Reduce motion', exact: true }).check();
+      await page.goto(base + '/projects/motion-job'); await page.getByRole('heading', { name: 'Job progress' }).waitFor();
       expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
       await expect(page.locator('.shimmer-progress')).toHaveAttribute('data-motion-active', 'false');
-      await page.getByRole('switch', { name: 'Reduce motion', exact: true }).uncheck();
+      await page.goto(base + '/settings'); await page.getByRole('switch', { name: 'Reduce motion', exact: true }).uncheck();
       await page.goto(base + '/projects/new'); await page.getByText('Drop a .docx or .pdf here').waitFor();
       const drop = page.locator('.motion-drop'); await drop.dispatchEvent('dragover'); await expect(drop).toHaveAttribute('data-dragging', 'true');
       await drop.dispatchEvent('dragleave'); await expect(drop).toHaveAttribute('data-dragging', 'false');
       await page.setViewportSize({ width: 390, height: 844 }); await page.getByRole('button', { name: 'Toggle navigation' }).click();
-      await expect(page.getByRole('switch', { name: 'Reduce motion', exact: true })).toBeVisible();
+      await expect(page.locator('.glass-sidebar').getByRole('switch')).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeVisible();
       const systemContext = await browser.newContext({ reducedMotion: 'reduce' }); const systemPage = await systemContext.newPage();
       await systemPage.goto(base + '/projects'); await systemPage.getByText('Recent projects').waitFor();
       expect(await systemPage.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
@@ -71,7 +77,7 @@ try {
       await page.goto(base + '/projects'); await page.getByText('Recent projects').waitFor(); await page.waitForTimeout(850);
       await page.screenshot({ path: resolve(output, `${name}-dark.png`) });
       expect(errors).toEqual([]);
-      results.push({ name, version: browser.version(), status: 'passed', checks: ['hover / active navigation', 'offscreen pause', 'forced reduced motion + persistence', 'system reduced motion', 'stable editor ancestors + typing/autosave', 'focus ring', 'Settings toggle synchronization', 'Jobs no loops', 'drag feedback', 'mobile menu', 'dark rendering', 'no console exceptions'] });
+      results.push({ name, version: browser.version(), status: 'passed', checks: ['hover / active navigation', 'offscreen pause', 'forced reduced motion + persistence', 'system reduced motion', 'stable editor ancestors + typing/autosave', 'focus ring', 'Settings preference persistence', 'Jobs no loops', 'drag feedback', 'mobile menu', 'dark rendering', 'no console exceptions'] });
     } catch (error) { results.push({ name, status: 'failed', reason: error.stack }); }
     finally { await browser.close(); }
   }

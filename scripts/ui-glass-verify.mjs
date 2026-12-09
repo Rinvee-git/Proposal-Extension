@@ -81,8 +81,11 @@ try {
   }
   await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeVisible();
+  await expect(page.locator('.glass-sidebar').getByRole('switch')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('switch', { name: 'Reduce motion', exact: true }).check();
   expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await page.screenshot({ path: resolve(out, 'mobile-navigation.png') });
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
