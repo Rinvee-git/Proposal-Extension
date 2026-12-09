@@ -8,6 +8,7 @@
 @import "./styles/preferences.css";
 @import "./styles/glass.css";
 @import "./styles/sidebar.css";
+@import "./styles/loading.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

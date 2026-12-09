@@ -43,20 +43,18 @@ export default function Projects() {
   });
   return (
     <>
-      <RiseIn>
-        <Header
-          title="Projects"
-          subtitle="Research documents and their extension proposals"
-        >
-          <LayerStack />
-          <Button asChild>
-            <Link to="/projects/new">
-              <Plus size={17} />
-              New conversion
-            </Link>
-          </Button>
-        </Header>
-      </RiseIn>
+      <Header
+        title="Projects"
+        subtitle="Research documents and their extension proposals"
+      >
+        <LayerStack />
+        <Button asChild>
+          <Link to="/projects/new">
+            <Plus size={17} />
+            New conversion
+          </Link>
+        </Button>
+      </Header>
       <div className="grid gap-4 md:grid-cols-3">
         {[
           { label: "Running jobs", key: "running_jobs", icon: Activity },
@@ -74,7 +72,16 @@ export default function Projects() {
                 <item.icon size={18} className="text-primary" />
               </div>
               <div className="mt-4 text-3xl font-semibold tracking-tight text-navy">
-                {stats.data ? (stats.data[item.key] ?? 0) : "—"}
+                {stats.isPending ? (
+                  <Loading
+                    variant="stat"
+                    label={`Loading ${item.label.toLowerCase()}`}
+                  />
+                ) : stats.data ? (
+                  (stats.data[item.key] ?? 0)
+                ) : (
+                  "\u2014"
+                )}
               </div>
             </DepthCard>
           </RiseIn>
@@ -92,7 +99,7 @@ export default function Projects() {
             </span>
           </div>
           {query.isPending ? (
-            <Loading />
+            <Loading variant="table" label="Loading projects" />
           ) : query.error ? (
             <ErrorState
               error={query.error}

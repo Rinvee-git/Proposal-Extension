@@ -146,7 +146,8 @@ export default function ProposalEditor() {
       setBusy(false);
     }
   }
-  if (query.isPending) return <Loading />;
+  if (query.isPending)
+    return <Loading variant="editor" label="Loading proposal" />;
   if (query.error)
     return (
       <ErrorState error={query.error} retry={() => void query.refetch()} />
@@ -360,7 +361,11 @@ export default function ProposalEditor() {
                 </span>
               </CardTitle>
               {versions.isPending ? (
-                <Loading />
+                <Loading
+                  variant="list"
+                  label="Loading version history"
+                  rows={3}
+                />
               ) : versions.error ? (
                 <ErrorState error={versions.error} />
               ) : (

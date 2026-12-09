@@ -45,7 +45,8 @@ export default function Settings() {
       setBusy(false);
     }
   }
-  if (query.isPending) return <Loading />;
+  if (query.isPending)
+    return <Loading variant="settings" label="Loading settings" />;
   if (query.error) return <ErrorState error={query.error} />;
   return (
     <>
@@ -190,7 +191,7 @@ export function AuditLog() {
       />
       <Card>
         {query.isPending ? (
-          <Loading />
+          <Loading variant="table" label="Loading audit log" />
         ) : query.error ? (
           <ErrorState error={query.error} />
         ) : (

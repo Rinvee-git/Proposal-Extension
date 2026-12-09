@@ -51,7 +51,9 @@ export function Card({
   );
 }
 export function CardTitle({ children }: React.PropsWithChildren) {
-  return <h2 className="mb-4 text-[15px] font-bold">{children}</h2>;
+  return (
+    <h2 className="section-title mb-4 text-[15px] font-bold">{children}</h2>
+  );
 }
 export const Input = React.forwardRef<
   HTMLInputElement,
@@ -133,7 +135,7 @@ export function Header({
 }: React.PropsWithChildren<{ title: string; subtitle: string }>) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
-      <div>
+      <div className="section-heading">
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
       </div>
@@ -180,21 +182,13 @@ export function ErrorState({
     </div>
   );
 }
-export function Loading() {
-  return (
-    <div className="space-y-4" role="status" aria-label="Loading">
-      <div className="h-5 w-40 rounded bg-border" />
-      <div className="h-24 rounded-xl bg-border/40" />
-      <span className="sr-only">Loading…</span>
-    </div>
-  );
-}
+export { Loading, Skeleton } from "./Loading";
 export function Empty({
   title,
   children,
 }: React.PropsWithChildren<{ title: string }>) {
   return (
-    <div className="py-12 text-center">
+    <div className="section-empty py-12 text-center">
       <h3 className="font-semibold">{title}</h3>
       <div className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
         {children}

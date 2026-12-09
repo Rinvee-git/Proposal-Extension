@@ -109,7 +109,7 @@ export default function Templates() {
           revise a template already used by a proposal.
         </p>
         {query.isPending ? (
-          <Loading />
+          <Loading variant="table" label="Loading templates" />
         ) : query.error ? (
           <ErrorState error={query.error} />
         ) : !query.data.items.length ? (

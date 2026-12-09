@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { api, must, type Job } from "../lib/api";
 import { resultString } from "../lib/utils";
-import { Button, CardTitle } from "./ui";
+import { Button, CardTitle, Loading } from "./ui";
 import { DepthCard, ShimmerProgress, StatusBadge } from "./motion";
 const steps = [
   ["extract", "Extract structure"],
@@ -14,10 +14,19 @@ const steps = [
 export function JobProgress({
   job,
   refresh,
+  loading = false,
 }: {
   job?: Job;
+  loading?: boolean;
   refresh?: () => void;
 }) {
+  if (loading)
+    return (
+      <DepthCard hover={false}>
+        <CardTitle>Job progress</CardTitle>
+        <Loading variant="list" rows={4} label="Loading job progress" />
+      </DepthCard>
+    );
   const proposal = job && resultString(job.result, "proposal_uuid");
   return (
     <DepthCard>

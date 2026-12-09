@@ -144,6 +144,12 @@ export default function NewConversion() {
     setError(undefined);
     setFile(candidate);
   }
+  if (id && project.isPending)
+    return <Loading variant="page" label="Loading research project" />;
+  if (project.error)
+    return (
+      <ErrorState error={project.error} retry={() => void project.refetch()} />
+    );
   return (
     <>
       <Header
@@ -294,7 +300,7 @@ export default function NewConversion() {
                 proposal.
               </p>
               {preview.isPending ? (
-                <Loading />
+                <Loading variant="form" label="Loading extraction preview" />
               ) : preview.error ? (
                 <ErrorState
                   error={preview.error}
@@ -343,6 +349,12 @@ export default function NewConversion() {
                 <ErrorState error={templates.error} />
               ) : settings.error ? (
                 <ErrorState error={settings.error} />
+              ) : templates.isPending || settings.isPending ? (
+                <Loading
+                  variant="form"
+                  rows={2}
+                  label="Loading conversion options"
+                />
               ) : (
                 <>
                   <div className="grid gap-4 md:grid-cols-2">
@@ -446,7 +458,11 @@ export default function NewConversion() {
           </Link>
         </div>
         <div className="space-y-4">
-          <JobProgress job={job.data} refresh={() => void job.refetch()} />
+          <JobProgress
+            loading={!!jobId && job.isPending}
+            job={job.data}
+            refresh={() => void job.refetch()}
+          />
           {job.error && (
             <ErrorState error={job.error} retry={() => void job.refetch()} />
           )}

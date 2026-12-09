@@ -68,7 +68,7 @@ function Shell() {
   if (user.isPending)
     return (
       <main className="p-8">
-        <Loading />
+        <Loading variant="page" label="Loading workspace" animate={false} />
       </main>
     );
   if (user.error) return <Navigate to="/login" replace />;
@@ -137,7 +137,11 @@ function Shell() {
             </div>
           </aside>
           <main className="mx-auto flex max-w-[1900px] flex-col gap-5 px-5 py-7 md:ml-56 md:px-9 md:py-8">
-            <Suspense fallback={<Loading />}>
+            <Suspense
+              fallback={
+                <Loading variant="editor" label="Loading proposal editor" />
+              }
+            >
               <SaveBeforeNavigation.Provider value={registerSave}>
                 <div key={route.pathname} className="flex flex-col gap-5">
                   <Outlet context={user.data} />

@@ -64,7 +64,7 @@ export default function Jobs() {
       <RiseIn stable>
         <Card>
           {query.isPending ? (
-            <Loading />
+            <Loading variant="table" label="Loading jobs" />
           ) : query.error ? (
             <ErrorState
               error={query.error}

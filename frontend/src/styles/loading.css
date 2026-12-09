@@ -1,0 +1,26 @@
+/* Tailwind's opacity pulse is active only while a loading region is visible. */
+.loading-skeleton .skeleton-block {
+  animation-play-state: paused;
+}
+.loading-skeleton[data-motion-active="true"] .skeleton-block {
+  animation-play-state: running;
+}
+.section-heading {
+  animation: section-enter 520ms var(--motion-ease) backwards;
+}
+.section-title {
+  animation: section-enter 520ms var(--motion-ease) 80ms backwards;
+}
+.section-empty {
+  animation: section-enter 520ms var(--motion-ease) 120ms backwards;
+}
+@keyframes section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
