@@ -84,7 +84,19 @@ def test_export_uses_queued_version_snapshot(mysql):
     _, job = setup_conversion(mysql)
     proposal = run_job(mysql, job)["result"]["proposal_uuid"]
     url = f"/api/v1/proposals/{proposal}"
-    export = mysql.post(url + "/exports", json={"format": "docx"})
+    versions = {s["key"]: s["current_version"] for s in mysql.get(url).json()["sections"]}
+    assert (
+        mysql.post(url + "/exports", json={"format": "docx"}).json()["error"]["code"]
+        == "REVIEW_REQUIRED"
+    )
+    stale = mysql.post(
+        url + "/exports", json={"format": "docx", "human_reviewed": True, "reviewed_versions": {}}
+    )
+    assert stale.status_code == 409 and stale.json()["error"]["code"] == "REVIEW_STALE"
+    export = mysql.post(
+        url + "/exports",
+        json={"format": "docx", "human_reviewed": True, "reviewed_versions": versions},
+    )
     assert export.status_code == 202, export.text
     mysql.put(
         url + "/sections/rationale",
@@ -93,6 +105,24 @@ def test_export_uses_queued_version_snapshot(mysql):
             "base_version": 1,
         },
     )
+    rejected = mysql.post(
+        url + "/exports",
+        json={"format": "docx", "human_reviewed": True, "reviewed_versions": versions},
+    )
+    assert rejected.status_code == 409 and rejected.json()["error"]["code"] == "REVIEW_STALE"
+    from sqlalchemy import select
+
+    from app.core.db import SessionLocal
+    from app.models import AuditLog, Job
+
+    with SessionLocal() as db:
+        queued = db.scalar(select(Job).where(Job.uuid == export.json()["uuid"]))
+        assert queued.params["reviewed_by"] == mysql.get("/api/v1/auth/me").json()["uuid"]
+        assert db.scalar(
+            select(AuditLog).where(
+                AuditLog.action == "export.reviewed", AuditLog.entity_id == queued.uuid
+            )
+        )
     execute(*claim(), {"export_docx": export_job})
     completed = mysql.get(f"/api/v1/jobs/{export.json()['uuid']}").json()
     assert completed["status"] == "succeeded", completed
@@ -180,3 +210,35 @@ def test_pdf_concurrency_limit_and_timeout(tmp_path, monkeypatch):
         convert_pdf(FIXTURES / "research.docx", tmp_path / "timeout.pdf")
     monkeypatch.setattr(subprocess, "run", fake_run)
     convert_pdf(FIXTURES / "research.docx", tmp_path / "after-timeout.pdf")
+
+
+@pytest.mark.mysql
+def test_legacy_export_retry_requires_review(mysql):
+    from sqlalchemy import select
+
+    from app.core.db import SessionLocal
+    from app.models import Job
+
+    _, conversion = setup_conversion(mysql)
+    proposal_uuid = run_job(mysql, conversion)["result"]["proposal_uuid"]
+    url = f"/api/v1/proposals/{proposal_uuid}"
+    proposal = mysql.get(url).json()
+    queued = mysql.post(
+        url + "/exports",
+        json={
+            "format": "docx",
+            "human_reviewed": True,
+            "reviewed_versions": {s["key"]: s["current_version"] for s in proposal["sections"]},
+        },
+    ).json()
+    with SessionLocal.begin() as db:
+        job = db.scalar(select(Job).where(Job.uuid == queued["uuid"]))
+        # Represent a failed job from an earlier release, before review was recorded.
+        job.params = {key: value for key, value in job.params.items() if key != "reviewed_by"}
+        job.status = "failed"
+    assert mysql.post(f"/api/v1/jobs/{queued['uuid']}/retry").status_code == 200
+    execute(*claim(), {"export_docx": export_job})
+    failed = mysql.get(f"/api/v1/jobs/{queued['uuid']}").json()
+    assert failed["status"] == "failed"
+    assert failed["error_code"] == "REVIEW_REQUIRED"
+    assert not any(e["step"] in {"render", "pdf", "finalize"} for e in failed["events"])

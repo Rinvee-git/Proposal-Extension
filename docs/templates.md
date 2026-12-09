@@ -15,3 +15,9 @@ Supported TipTap content: doc root; paragraphs and H1/H2/H3 containing text; bol
 Links, images, code, underline/strike, hard breaks, merged/resized cells and arbitrary attributes are rejected. The editor disables unsupported commands and rejects unsupported rich HTML paste/drop; plain-text paste remains available. The API validates all saved/restored/AI content and export validates again. Per-section version checks return VERSION_CONFLICT instead of overwriting a newer edit. Restores and regeneration append revisions.
 
 Each export job snapshots section UUIDs and version numbers; later edits cannot affect its output. Files have random storage names and SHA-256 metadata. PDF uses an isolated LibreOffice profile, a bounded semaphore and a configurable subprocess timeout. A PDF-disabled build can export DOCX without LibreOffice.
+
+## Reviewed export contract
+
+Before either DOCX or PDF export, review every proposal section and verify factual claims, activities, dates, budget and evaluation. The UI saves pending edits and lists the exact versions in an acknowledgement dialog. Confirming queues an immutable export snapshot and records an export.reviewed audit action and reviewer UUID. This records an attestation; it cannot evaluate the quality of human review.
+
+API clients first fetch the proposal and submit `{"format":"docx","human_reviewed":true,"reviewed_versions":{"rationale":2,"objectives":1}}` using **all** section keys and current versions from that response. Missing acknowledgement returns REVIEW_REQUIRED (409). Incomplete or outdated version maps return REVIEW_STALE (409); review again after any edit, restoration or regeneration. The same contract applies to PDF. A later edit does not change an already queued, reviewed snapshot.

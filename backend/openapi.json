@@ -1734,6 +1734,19 @@
               "pdf"
             ],
             "title": "Format"
+          },
+          "human_reviewed": {
+            "type": "boolean",
+            "title": "Human Reviewed",
+            "default": false
+          },
+          "reviewed_versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Reviewed Versions"
           }
         },
         "type": "object",

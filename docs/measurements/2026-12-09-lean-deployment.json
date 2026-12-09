@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-09T00:42:45.172488+00:00",
+  "project": "proposal-revalidation",
+  "command": "python scripts/verify_deployment.py --env-file .local/revalidation.env --restart",
+  "services": [
+    "app",
+    "db"
+  ],
+  "extraction_loaded": true,
+  "container_restart": {
+    "attempts": 2,
+    "checkpoint_reused": "extract"
+  },
+  "exports": {
+    "docx": {
+      "bytes": 174792,
+      "sha256": "adfd61e2bf7a912df27bad68637064f7add54058e5881a2212213d612e77b54c"
+    }
+  },
+  "runtime_uid": "10001",
+  "production_node": "",
+  "mysql_version": "8.4.13"
+}

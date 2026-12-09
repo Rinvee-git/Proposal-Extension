@@ -1,4 +1,4 @@
-﻿"""Resize the owner-supplied circular mark; never modify the supplied source artwork."""
+"""Resize the owner-supplied circular mark; never modify the supplied source artwork."""
 
 import hashlib
 import json
@@ -15,14 +15,25 @@ def main() -> None:
     for size in (16, 32, 180, 192, 512):
         scaled = pymupdf.Pixmap(mark, float(size), float(size))
         scaled.save(str(BRAND / f"icon-{size}.png"))
-    files = [*sorted(BRAND.glob("*.png")),
-             ROOT / "docs/brand-source/mighty-kingfisher-student-blue.png"]
-    records = [{"path": path.relative_to(ROOT).as_posix(), "bytes": path.stat().st_size,
-                "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in files]
+    files = [
+        *sorted(BRAND.glob("*.png")),
+        ROOT / "docs/brand-source/mighty-kingfisher-student-blue.png",
+    ]
+    records = [
+        {
+            "path": path.relative_to(ROOT).as_posix(),
+            "bytes": path.stat().st_size,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+        for path in files
+    ]
     destination = ROOT / "docs/measurements/brand-assets.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps({"command": "python scripts/prepare_brand.py",
-                                       "files": records}, indent=2) + "\n", encoding="utf-8")
+    destination.write_text(
+        json.dumps({"command": "python scripts/prepare_brand.py", "files": records}, indent=2)
+        + "\n",
+        encoding="utf-8",
+    )
     print(destination.relative_to(ROOT))
 
 

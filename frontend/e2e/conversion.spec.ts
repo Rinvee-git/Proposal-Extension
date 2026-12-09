@@ -5,7 +5,9 @@ test("login, upload, extraction correction, stub draft and versioned edit", asyn
   page,
 }) => {
   await page.goto("/login");
-  await page.getByLabel("Email address", { exact: true }).fill("admin@example.org");
+  await page
+    .getByLabel("Email address", { exact: true })
+    .fill("admin@example.org");
   await page
     .getByLabel("Password", { exact: true })
     .fill("testing-password-123");
@@ -78,6 +80,18 @@ test("login, upload, extraction correction, stub draft and versioned edit", asyn
   await page.goto(proposalUrl);
   await expect(editor).toHaveText("Final reviewed community rationale.");
   await page.getByRole("button", { name: "Export DOCX", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Review before export" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Confirm DOCX export" }),
+  ).toBeDisabled();
+  await page
+    .getByRole("checkbox", {
+      name: "I have reviewed every section at the listed versions.",
+    })
+    .check();
+  await page.getByRole("button", { name: "Confirm DOCX export" }).click();
   const ready = page.getByRole("link", { name: "Download file", exact: true });
   await expect(ready).toBeVisible({ timeout: 60000 });
   const downloading = page.waitForEvent("download");

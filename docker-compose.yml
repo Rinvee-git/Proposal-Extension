@@ -1,6 +1,8 @@
 services:
   db:
     image: mysql:8.4
+    entrypoint: ["/bin/sh", "/opt/proposal/mysql-entrypoint.sh"]
+    command: ["mysqld"]
     environment:
       MYSQL_DATABASE: proposal
       MYSQL_USER: proposal
@@ -8,7 +10,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/mysql/conf.d/low-memory.cnf:/etc/mysql/conf.d/low-memory.cnf:ro
+      - ./docker/mysql/conf.d/low-memory.cnf:/etc/proposal/low-memory.cnf:ro
+      - ./docker/mysql/entrypoint.sh:/opt/proposal/mysql-entrypoint.sh:ro
     healthcheck:
       test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" -e "SELECT 1" "$$MYSQL_DATABASE"']
       interval: 5s

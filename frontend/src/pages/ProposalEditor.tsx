@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { Download, History, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import { api, must, type Version } from "../lib/api";
+import { api, must, type Proposal, type Version } from "../lib/api";
 import { useJob, useSettings } from "../lib/queries";
 import { message, relative, resultString } from "../lib/utils";
 import {
@@ -41,6 +41,12 @@ export default function ProposalEditor() {
   const [preview, setPreview] = useState<Version>();
   const [provider, setProvider] = useState("");
   const [busy, setBusy] = useState(false);
+  const [review, setReview] = useState<{
+    format: "docx" | "pdf";
+    proposal: Proposal;
+  }>();
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [jobId, setJobId] = useState<string>();
   const [jobKind, setJobKind] = useState("");
   const job = useJob(jobId);
@@ -94,21 +100,48 @@ export default function ProposalEditor() {
     job.data?.status === "succeeded" &&
     resultString(job.data.result, "document_uuid");
   const working = job.data && ["running", "queued"].includes(job.data.status);
-  async function exportFile(format: "docx" | "pdf") {
+  async function prepareExport(format: "docx" | "pdf") {
+    setBusy(true);
+    try {
+      await editor.current?.flush();
+      const proposal = await must(
+        api.GET("/api/v1/proposals/{uuid}", {
+          params: { path: { uuid: id } },
+        }),
+      );
+      setAcknowledged(false);
+      setExportError("");
+      setReview({ format, proposal });
+    } catch (e) {
+      toast.error(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function exportFile() {
+    if (!review || !acknowledged) return;
+    const { format, proposal } = review;
     setBusy(true);
     try {
       await editor.current?.flush();
       const created = await must(
         api.POST("/api/v1/proposals/{uuid}/exports", {
           params: { path: { uuid: id } },
-          body: { format },
+          body: {
+            format,
+            human_reviewed: true,
+            reviewed_versions: Object.fromEntries(
+              proposal.sections.map((s) => [s.key, s.current_version]),
+            ),
+          },
         }),
       );
       setJobId(created.uuid);
       setJobKind("export");
+      setReview(undefined);
       toast.info(`Export ${format.toUpperCase()} queued`);
     } catch (e) {
-      toast.error(message(e));
+      setExportError(message(e));
     } finally {
       setBusy(false);
     }
@@ -137,7 +170,7 @@ export default function ProposalEditor() {
         <Button
           variant="secondary"
           disabled={busy || !!working}
-          onClick={() => void exportFile("docx")}
+          onClick={() => void prepareExport("docx")}
         >
           <Download size={16} />
           Export DOCX
@@ -145,7 +178,7 @@ export default function ProposalEditor() {
         {settings.data?.pdf_enabled && (
           <Button
             disabled={busy || !!working}
-            onClick={() => void exportFile("pdf")}
+            onClick={() => void prepareExport("pdf")}
           >
             <Download size={16} />
             Export PDF
@@ -388,6 +421,58 @@ export default function ProposalEditor() {
           </RiseIn>
         </aside>
       </div>
+      <Dialog
+        open={!!review}
+        onOpenChange={(open) => {
+          if (!open && !busy) setReview(undefined);
+        }}
+        title="Review before export"
+      >
+        <p className="text-sm text-muted">
+          Review every section in the editor and verify the facts, activities,
+          budget and evaluation. AI drafts require your judgement before export.
+        </p>
+        <ul className="my-4 space-y-2 text-sm" aria-label="Versions to export">
+          {review?.proposal.sections.map((s) => (
+            <li key={s.key}>
+              {review.proposal.placeholder_schema.sections.find(
+                (spec) => spec.key === s.key,
+              )?.label || s.key}
+              {" ? "}v{s.current_version}
+            </li>
+          ))}
+        </ul>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={acknowledged}
+            onChange={(e) => setAcknowledged(e.target.checked)}
+          />
+          I have reviewed every section at the listed versions.
+        </label>
+        {exportError && (
+          <p role="alert" className="my-3 text-sm text-danger">
+            {exportError}
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setReview(undefined)}
+          >
+            Back to editing
+          </Button>
+          <Button
+            disabled={busy || !acknowledged}
+            onClick={() => void exportFile()}
+          >
+            {busy
+              ? "Queuing export..."
+              : `Confirm ${review?.format.toUpperCase()} export`}
+          </Button>
+        </div>
+      </Dialog>
       <Dialog
         open={!!preview}
         onOpenChange={(open) => {

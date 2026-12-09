@@ -1,0 +1,7 @@
+{
+  "command": "python scripts/backup.py backup|verify|restore .local/revalidation-compose-backup (isolated proposal-revalidation project)",
+  "project_count_restored": 1,
+  "rollback_probe_removed": true,
+  "documents_verified": 3,
+  "all_sha256_match": true
+}

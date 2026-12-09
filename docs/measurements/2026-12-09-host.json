@@ -1,0 +1,9 @@
+﻿{
+    "docker_version":  "28.3.3",
+    "python":  "Python 3.13.1",
+    "physical_memory_bytes":  8397144064,
+    "node":  "v22.14.0",
+    "command":  "Get-CimInstance Win32_ComputerSystem; node --version; python --version; docker info",
+    "date":  "2026-12-09T08:58:04.0390740+08:00",
+    "docker_vm":  "Docker Desktop; 16 CPUs; 4007858176 memory bytes"
+}

@@ -1,0 +1,11 @@
+{
+  "command": "MySQL 8.4 runtime SELECT of configured variables after entrypoint permission fix",
+  "variables": {
+    "innodb_buffer_pool_size": 134217728,
+    "max_connections": 40,
+    "table_open_cache": 256,
+    "tmp_table_size": 16777216,
+    "max_heap_table_size": 16777216,
+    "innodb_redo_log_capacity": 67108864
+  }
+}

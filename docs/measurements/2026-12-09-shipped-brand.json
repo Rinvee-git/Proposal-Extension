@@ -1,0 +1,48 @@
+{
+  "command": "npm --prefix frontend run build",
+  "optimization": "Lossless PNG IDAT recompression; unchanged pixels and metadata",
+  "files": [
+    {
+      "path": "/brand/icon-16.png",
+      "suppliedBytes": 907,
+      "shippedBytes": 907,
+      "shippedSha256": "465168f6a9e8632df241bed509eca44293ecb2ddbece6bade9de9f113fd2d33b"
+    },
+    {
+      "path": "/brand/icon-180.png",
+      "suppliedBytes": 46006,
+      "shippedBytes": 46006,
+      "shippedSha256": "53a89e2357ae370b46ac367f803e3b0081bd935de4ce81d7a9efc92698ba1090"
+    },
+    {
+      "path": "/brand/icon-192.png",
+      "suppliedBytes": 51796,
+      "shippedBytes": 51796,
+      "shippedSha256": "e84c113f9639659c53f8b6e3d71fcf9958cec35cfb44596d158e556fcaafc62c"
+    },
+    {
+      "path": "/brand/icon-32.png",
+      "suppliedBytes": 2476,
+      "shippedBytes": 2476,
+      "shippedSha256": "089e8b41d37e3e996925ec7360720eb825ee82b3fc84cf2eeb64490a213394f1"
+    },
+    {
+      "path": "/brand/icon-512.png",
+      "suppliedBytes": 320700,
+      "shippedBytes": 320039,
+      "shippedSha256": "ae4d52a12656c55eb9522dc5494fb1476aed56f079f2070c366625ec99a6fb15"
+    },
+    {
+      "path": "/brand/mascot-mark.png",
+      "suppliedBytes": 281932,
+      "shippedBytes": 281642,
+      "shippedSha256": "11e3f3be9efa5fe550bddcabc8b448a6f8e3cd7ca6d7e07fe1249dcb255e17cc"
+    },
+    {
+      "path": "/brand/mascot.png",
+      "suppliedBytes": 1626437,
+      "shippedBytes": 1626437,
+      "shippedSha256": "df52d94e8231e5a741c732d973fb3820911ebe32eb3ff4be9cfa6a6cbf7d445e"
+    }
+  ]
+}

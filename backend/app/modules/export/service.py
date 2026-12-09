@@ -285,6 +285,8 @@ def export_job(context: JobContext) -> dict:
     with SessionLocal() as db:
         job = context.owned(db)
         params, project_id, kind = dict(job.params), job.project_id, job.type
+        if not params.get("reviewed_by"):
+            raise JobFailure("REVIEW_REQUIRED", "Review the proposal and queue a new export")
         proposal = db.scalar(select(Proposal).where(Proposal.uuid == params["proposal_uuid"]))
         if not proposal:
             raise JobFailure("PROPOSAL_MISSING", "Proposal is unavailable")

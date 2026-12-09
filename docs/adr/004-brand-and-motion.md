@@ -1,4 +1,4 @@
-﻿# ADR 004: supplied mascot and CSS-only brand presentation
+# ADR 004: supplied mascot and CSS-only brand presentation
 
 Accepted 2026-12-09. Source: owner-supplied master prompt, sections 2 and 10.
 
@@ -9,3 +9,5 @@ Generate PNG favicon/app-icon sizes 16, 32, 180, 192 and 512 from the mark with 
 Use existing CSS motion and centralized royal blue tokens, respecting reduced motion, viewport visibility and hidden tabs. No animation library or WebGL dependency. Retain accessibility contrast adjustments already documented in tokens.css; verify measured contrast instead of assuming nominal colors pass.
 
 Preserve the modular-monolith, queue and document/AI decisions in ADRs 001-003. No new runtime dependency is authorized by this decision.
+
+Build optimization: frontend/scripts/optimize-brand.mjs uses Node built-ins to recompress PNG IDAT data losslessly after Vite builds. Pixel scanlines and metadata stay identical; supplied files and master are untouched. The runtime ships the smaller output and an asset-sizes.json byte/hash report. No added runtime dependency.

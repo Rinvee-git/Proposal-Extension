@@ -590,6 +590,15 @@ export interface components {
              * @enum {string}
              */
             format: "docx" | "pdf";
+            /**
+             * Human Reviewed
+             * @default false
+             */
+            human_reviewed: boolean;
+            /** Reviewed Versions */
+            reviewed_versions?: {
+                [key: string]: number;
+            };
         };
         /** HTTPValidationError */
         HTTPValidationError: {
