@@ -12,7 +12,9 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.errors import fail
+from app.core.repository import audit
 from app.models import User
+from app.modules.auth.policy import OWNER_EMAIL
 
 hasher = PasswordHasher()
 DUMMY_HASH = hasher.hash("constant-time-unknown-account-password")
@@ -73,6 +75,12 @@ Admin = Annotated[User, Depends(administrator)]
 
 
 def bootstrap(db: Session) -> None:
+    owner = db.scalar(select(User).where(User.email == OWNER_EMAIL).with_for_update())
+    if owner and owner.role != "admin":
+        owner.role = "admin"
+        owner.token_version += 1
+        audit(db, owner, "user.owner.restore", "user", owner.uuid)
+        db.commit()
     if settings.bootstrap_password and not db.scalar(select(User.id).limit(1)):
         password = settings.bootstrap_password.get_secret_value()
         if len(password) < 12:

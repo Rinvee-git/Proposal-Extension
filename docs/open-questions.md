@@ -15,3 +15,5 @@ Recorded 2026-12-09. Continue with these defaults unless an actual dependency pr
 | What production capacity can be claimed? | Local repeated stub results are recorded; disposable Docker app/MySQL 8.4 measurements follow. No production capacity claim without target-host workloads. |
 
 Institutional sign-in: owner selected localhost:8107 for the callback. HRMIS getOne was confirmed using HTTPS POST/email, Bearer token, EmailAddress and isActive fields. Existing getAll/getDepartment endpoints are not needed for authentication. Google Cloud must allow the exact callback and intended university accounts; a real account holder completes consent testing.
+
+Account administration (2026-12-09): interpret "create an account" as administrator-created password accounts in Users. Public registration is not enabled. New Google accounts default to User (internal author role); explicit later administrator role assignments persist. The designated owner email is the protected administrator; other users gain administrative access only through an explicit administrator assignment. See ADR 007.

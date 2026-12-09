@@ -293,6 +293,8 @@ def require_hrmis(client: httpx.Client, email: str) -> None:
 
 
 def sign_in_user(db: Session, identity: dict) -> User:
+    from app.modules.auth.policy import is_owner
+
     email, subject = identity["email"], identity["sub"]
     user = db.scalar(select(User).where(User.google_subject == subject).with_for_update())
     email_user = db.scalar(select(User).where(User.email == email).with_for_update())
@@ -311,7 +313,12 @@ def sign_in_user(db: Session, identity: dict) -> User:
             password_hash = hasher.hash(secrets.token_urlsafe(48))
         finally:
             HASH_SLOTS.release()
-        user = User(email=email, google_subject=subject, password_hash=password_hash, role="author")
+        user = User(
+            email=email,
+            google_subject=subject,
+            password_hash=password_hash,
+            role="admin" if is_owner(email) else "author",
+        )
         db.add(user)
         db.flush()
         action = "auth.google.provision"
@@ -320,6 +327,9 @@ def sign_in_user(db: Session, identity: dict) -> User:
             action = "auth.google.link"
         user.google_subject = subject
         user.email = email
+        if is_owner(email) and user.role != "admin":
+            user.role = "admin"
+            user.token_version += 1
     audit(db, user, action, "user", user.uuid)
     db.commit()
     return user

@@ -30,6 +30,7 @@ import Projects from "./pages/Projects";
 import NewConversion from "./pages/NewConversion";
 import Jobs from "./pages/Jobs";
 import Templates from "./pages/Templates";
+import Users from "./pages/Users";
 import Settings, { AuditLog } from "./pages/Settings";
 const ProposalEditor = lazy(() => import("./pages/ProposalEditor"));
 function Shell() {
@@ -118,7 +119,7 @@ function Shell() {
                 {user.data.email}
               </p>
               <p className="mt-1 text-xs capitalize text-muted">
-                {user.data.role}
+                {user.data.role === "author" ? "User" : user.data.role}
               </p>
               <Button
                 variant="ghost"
@@ -175,6 +176,7 @@ const router = createBrowserRouter([
         element: <AdminOnly />,
         children: [
           { path: "/templates", element: <Templates /> },
+          { path: "/users", element: <Users /> },
           { path: "/settings", element: <Settings /> },
           { path: "/settings/audit", element: <AuditLog /> },
         ],

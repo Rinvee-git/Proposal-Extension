@@ -18,6 +18,7 @@ from app.modules.auth.oauth import OAuthAccessLogFilter, callback_path
 from app.modules.auth.router import google_callback
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.service import bootstrap
+from app.modules.auth.users_router import router as users_router
 from app.modules.documents.extraction_router import router as extraction_router
 from app.modules.documents.router import router as documents_router
 from app.modules.export.router import router as export_router
@@ -51,6 +52,7 @@ app = FastAPI(title="Research-to-Extension Proposal Converter", version="0.1.0",
 app.add_middleware(UploadLimitMiddleware)
 logging.getLogger("uvicorn.access").addFilter(OAuthAccessLogFilter())
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
 # Preserve the conventional callback used by the owner's Google configuration.
 app.add_api_route(
     "/auth/google/callback", google_callback, methods=["GET"], include_in_schema=False
