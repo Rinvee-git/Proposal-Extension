@@ -1,6 +1,6 @@
 # EXPLAIN review
 
-2026-12-07T12:24:26.964772+00:00
+2026-12-09T00:30:19.554216+00:00
 
 Command: `python scripts/explain.py`. Empty/small development dataset; these plans do not establish production performance.
 
