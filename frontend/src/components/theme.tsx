@@ -4,6 +4,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type PropsWithChildren,
@@ -39,12 +40,63 @@ export function ThemeProvider({
   const systemDark = useSyncExternalStore(subscribe, snapshot, () => false);
   const resolved =
     choice === "system" ? (systemDark ? "dark" : "light") : choice;
+  const applied = useRef<string>();
+  const active = useRef<ViewTransition | null>(null);
+  const revision = useRef(0);
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = resolved;
-    return () => {
-      delete document.documentElement.dataset.theme;
+    const root = document.documentElement;
+    const initial = applied.current === undefined;
+    applied.current = resolved;
+    const current = ++revision.current;
+    active.current?.skipTransition();
+    active.current = null;
+    const apply = () => {
+      if (revision.current === current) root.dataset.theme = resolved;
     };
+    const reduced =
+      root.dataset.reduceMotion === "true" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (
+      initial ||
+      reduced ||
+      root.dataset.theme === resolved ||
+      document.visibilityState === "hidden" ||
+      !document.startViewTransition
+    ) {
+      delete root.dataset.themeTransition;
+      apply();
+      return;
+    }
+    root.dataset.themeTransition = "true";
+    try {
+      const transition = document.startViewTransition(apply);
+      active.current = transition;
+      // Skipped transitions reject ready; changing themes must never surface an error.
+      void transition.ready.catch(() => {});
+      void transition.finished
+        .catch(() => {})
+        .then(() => {
+          if (active.current === transition) {
+            active.current = null;
+            delete root.dataset.themeTransition;
+          }
+        });
+    } catch {
+      delete root.dataset.themeTransition;
+      apply();
+    }
   }, [resolved]);
+  useLayoutEffect(
+    () => () => {
+      revision.current += 1;
+      active.current?.skipTransition();
+      active.current = null;
+      applied.current = undefined;
+      delete document.documentElement.dataset.themeTransition;
+      delete document.documentElement.dataset.theme;
+    },
+    [],
+  );
   function setChoice(value: Choice) {
     update(value);
     try {
