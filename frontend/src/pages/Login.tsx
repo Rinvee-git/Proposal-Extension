@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, FileText, Sparkles } from "lucide-react";
 import { api, must } from "../lib/api";
 import { Button, Card, ErrorState, Field, Input } from "../components/ui";
 import { MotionProvider, MotionToggle, useLoop } from "../components/motion";
@@ -40,6 +40,40 @@ export function LoginBrand() {
   );
 }
 
+function LoginFormBackdrop() {
+  const { ref, active } = useLoop(true);
+  useLoginParallax(ref, active);
+  return (
+    <div
+      ref={ref}
+      className="login-form-backdrop"
+      aria-hidden="true"
+      data-motion-active={active}
+    >
+      <div className="login-ambient-glow" />
+      <div className="login-ambient-orbit">
+        <div />
+      </div>
+      <div className="login-ambient-document">
+        <div className="login-ambient-float">
+          <FileText size={26} strokeWidth={1.25} />
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+      <div className="login-ambient-spark">
+        <div className="login-ambient-float">
+          <Sparkles size={28} strokeWidth={1.25} />
+        </div>
+      </div>
+      <span className="login-ambient-dot dot-one" />
+      <span className="login-ambient-dot dot-two" />
+      <span className="login-ambient-dot dot-three" />
+    </div>
+  );
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,6 +96,7 @@ export default function Login() {
         <main className="login-page" aria-label="Proposal Converter sign in">
           <LoginBrand />
           <section className="login-form-panel" aria-labelledby="login-title">
+            <LoginFormBackdrop />
             <Card className="login-card">
               <h1 id="login-title" className="text-2xl font-bold text-navy">
                 Welcome back

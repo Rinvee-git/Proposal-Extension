@@ -345,3 +345,161 @@
 html[data-reduce-motion="true"] .login-pointer-light {
   display: none;
 }
+
+/* Ambient right-hand scene: a sibling behind the stationary sign-in controls. */
+.login-form-panel {
+  position: relative;
+  isolation: isolate;
+}
+.login-form-backdrop {
+  --scene-x: 0;
+  --scene-y: 0;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.login-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 680px;
+  height: 680px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--primary) / 0.12),
+    rgb(var(--sky) / 0.05) 42%,
+    transparent 68%
+  );
+  transform: translate(-50%, -50%)
+    translate3d(calc(var(--scene-x) * 140px), calc(var(--scene-y) * 110px), 0);
+}
+.login-ambient-orbit {
+  position: absolute;
+  width: 650px;
+  height: 650px;
+  left: calc(50% - 325px);
+  top: calc(44% - 325px);
+  transform: translate3d(
+      calc(var(--scene-x) * -16px),
+      calc(var(--scene-y) * -12px),
+      0
+    )
+    rotate(-28deg);
+}
+.login-ambient-orbit > div {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgb(var(--primary) / 0.1);
+  border-radius: 50%;
+  transform: scaleX(0.76);
+}
+.login-ambient-document,
+.login-ambient-spark {
+  position: absolute;
+  color: rgb(var(--primary) / 0.55);
+  transform: translate3d(
+    calc(var(--scene-x) * -24px),
+    calc(var(--scene-y) * -18px),
+    0
+  );
+}
+.login-ambient-document {
+  top: 10%;
+  right: 12%;
+}
+.login-ambient-spark {
+  bottom: 12%;
+  left: 12%;
+}
+.login-ambient-float {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 9px;
+  width: 80px;
+  height: 100px;
+  padding: 16px;
+  border: 1px solid rgb(var(--primary) / 0.18);
+  border-radius: 18px;
+  background: linear-gradient(
+    140deg,
+    rgb(var(--surface) / 0.45),
+    rgb(var(--surface) / 0.08)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--surface) / 0.35),
+    0 12px 40px rgb(var(--primary) / 0.05);
+  animation: login-ambient-drift 10s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.login-ambient-float i {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.login-ambient-float i:last-child {
+  width: 65%;
+}
+.login-ambient-spark .login-ambient-float {
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  animation-delay: -5s;
+}
+.login-form-backdrop[data-motion-active="true"] .login-ambient-float {
+  animation-play-state: running;
+}
+.login-ambient-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(var(--primary) / 0.35);
+  box-shadow: 0 0 18px rgb(var(--sky) / 0.15);
+  transform: translate3d(
+    calc(var(--scene-x) * 20px),
+    calc(var(--scene-y) * 16px),
+    0
+  );
+}
+.dot-one {
+  top: 17%;
+  left: 18%;
+}
+.dot-two {
+  bottom: 18%;
+  right: 18%;
+  width: 3px;
+  height: 3px;
+}
+.dot-three {
+  top: 49%;
+  right: 7%;
+  width: 4px;
+  height: 4px;
+}
+@keyframes login-ambient-drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(8deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+@media (max-width: 899px) {
+  .login-ambient-document,
+  .login-ambient-spark,
+  .login-ambient-dot {
+    display: none;
+  }
+  .login-ambient-orbit {
+    opacity: 0.5;
+  }
+}

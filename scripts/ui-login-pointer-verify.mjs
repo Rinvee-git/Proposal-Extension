@@ -10,6 +10,10 @@ try {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:8118/login');
   const scene = page.locator('.login-brand');
+  const backdrop = page.locator('.login-form-backdrop');
+  await expect(backdrop).toHaveAttribute('data-motion-active', 'true');
+  await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+  await expect(backdrop).toHaveCSS('pointer-events', 'none');
   await expect(scene).toHaveAttribute('data-motion-active', 'true');
   const form = page.locator('.login-card');
   const before = await form.boundingBox();
@@ -19,9 +23,12 @@ try {
     await expect(scene).toHaveAttribute('data-cursor-active', 'true');
     await expect.poll(() => scene.evaluate(e => Number(e.style.getPropertyValue('--scene-x')))).toBeLessThan(-0.8);
     const left = await page.locator('.login-brand-center').evaluate(e => getComputedStyle(e).transform);
+    const glowLeft = await page.locator('.login-ambient-glow').evaluate(e => getComputedStyle(e).transform);
     await page.mouse.move(1360, 850);
     await expect.poll(() => scene.evaluate(e => Number(e.style.getPropertyValue('--scene-x')))).toBeGreaterThan(0.8);
     expect(await page.locator('.login-brand-center').evaluate(e => getComputedStyle(e).transform)).not.toBe(left);
+    expect(await page.locator('.login-ambient-glow').evaluate(e => getComputedStyle(e).transform)).not.toBe(glowLeft);
+    await expect(backdrop).toHaveAttribute('data-cursor-active', 'true');
     expect(await form.boundingBox()).toEqual(before);
     await page.screenshot({ path: resolve('.local', `login-pointer-${theme.toLowerCase()}.png`) });
   }
@@ -33,12 +40,16 @@ try {
   await page.getByRole('switch', { name: 'Reduce motion', exact: true }).check();
   await page.mouse.move(80, 100);
   await expect(scene).toHaveAttribute('data-motion-active', 'false');
+  await expect(backdrop).toHaveAttribute('data-motion-active', 'false');
+  await expect(backdrop).not.toHaveAttribute('data-cursor-active', 'true');
   expect(await scene.evaluate(e => e.style.getPropertyValue('--scene-x'))).toBe('');
   expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
   await page.getByRole('switch', { name: 'Reduce motion', exact: true }).uncheck();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.mouse.move(1300, 800);
   await expect(scene).toHaveAttribute('data-motion-active', 'false');
+  await expect(backdrop).toHaveAttribute('data-motion-active', 'false');
+  await expect(backdrop).not.toHaveAttribute('data-cursor-active', 'true');
   await expect(scene).not.toHaveAttribute('data-cursor-active', 'true');
   const touch = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const mobile = await touch.newPage(); await mobile.goto('http://127.0.0.1:8118/login');
@@ -47,5 +58,5 @@ try {
   await expect(mobile.locator('.login-brand')).not.toHaveAttribute('data-cursor-active', 'true');
   expect(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await touch.close(); expect(errors).toEqual([]);
-  console.log('PASS: pointer depth both themes, stationary form, settled/reset position, app/OS reduced motion and touch fallback');
+  console.log('PASS: both login scenes follow cursor in both themes, stationary form, decorative layers do not intercept clicks, app/OS reduced motion and touch fallback');
 } finally { await browser.close(); server.close(); }
