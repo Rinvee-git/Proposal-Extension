@@ -11,3 +11,5 @@ Use existing CSS motion and centralized royal blue tokens, respecting reduced mo
 Preserve the modular-monolith, queue and document/AI decisions in ADRs 001-003. No new runtime dependency is authorized by this decision.
 
 Build optimization: frontend/scripts/optimize-brand.mjs uses Node built-ins to recompress PNG IDAT data losslessly after Vite builds. Pixel scanlines and metadata stay identical; supplied files and master are untouched. The runtime ships the smaller output and an asset-sizes.json byte/hash report. No added runtime dependency.
+
+Owner-requested update (2026-12-09): small marks remove only their flat pale background at render time with a native SVG color-key filter in Logo.tsx. The source PNGs, foreground RGB pixels, full Login mascot and generated icons stay unchanged. No runtime dependency or regenerated artwork is used.
