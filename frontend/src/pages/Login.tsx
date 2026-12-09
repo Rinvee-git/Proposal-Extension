@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type PropsWithChildren } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, FileText, Sparkles } from "lucide-react";
@@ -11,9 +11,25 @@ import { ThemeProvider, ThemeToggle } from "../components/theme";
 
 import { useLoginParallax } from "./useLoginParallax";
 
-export function LoginBrand() {
+function LoginScene({ children }: PropsWithChildren) {
   const { ref, active } = useLoop(true);
   useLoginParallax(ref, active);
+  return (
+    <main
+      ref={ref}
+      className="login-page"
+      aria-label="Proposal Converter sign in"
+      data-motion-active={active}
+    >
+      <div className="login-ambient-glow" aria-hidden="true" />
+      <div className="login-floor" aria-hidden="true" />
+      {children}
+    </main>
+  );
+}
+
+export function LoginBrand() {
+  const { ref, active } = useLoop(true);
   return (
     <aside
       ref={ref}
@@ -21,8 +37,6 @@ export function LoginBrand() {
       aria-hidden="true"
       data-motion-active={active}
     >
-      <div className="login-pointer-light" />
-      <div className="login-floor" />
       <div className="research-chip chip-abstract">Abstract</div>
       <div className="research-chip chip-methodology">Methodology</div>
       <div className="research-chip chip-hypothesis">H₀ rejected</div>
@@ -42,7 +56,6 @@ export function LoginBrand() {
 
 function LoginFormBackdrop() {
   const { ref, active } = useLoop(true);
-  useLoginParallax(ref, active);
   return (
     <div
       ref={ref}
@@ -50,7 +63,6 @@ function LoginFormBackdrop() {
       aria-hidden="true"
       data-motion-active={active}
     >
-      <div className="login-ambient-glow" />
       <div className="login-ambient-orbit">
         <div />
       </div>
@@ -93,7 +105,7 @@ export default function Login() {
   return (
     <ThemeProvider userId="guest">
       <MotionProvider userId="guest">
-        <main className="login-page" aria-label="Proposal Converter sign in">
+        <LoginScene>
           <LoginBrand />
           <section className="login-form-panel" aria-labelledby="login-title">
             <LoginFormBackdrop />
@@ -190,7 +202,7 @@ export default function Login() {
               <MotionToggle compact />
             </div>
           </section>
-        </main>
+        </LoginScene>
       </MotionProvider>
     </ThemeProvider>
   );

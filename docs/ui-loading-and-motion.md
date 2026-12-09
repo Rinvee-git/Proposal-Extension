@@ -37,3 +37,5 @@ The owner requested pointer-responsive Login decoration. `useLoginParallax` ease
 Verify with `node scripts/ui-login-pointer-verify.mjs` after building the frontend.
 
 The right Login panel now has its own decorative sibling scene: a soft cursor-responsive glow, a fine orbit, glass document/sparkle tiles and small points of light. Only decorative children move; the form panel and card never transform. The shared visibility/motion gate pauses drift and removes cursor listeners when hidden or reduced. Tiles are hidden on mobile; no new dependency or mascot edits.
+
+Login cohesion update: both panels inherit cursor coordinates from a single LoginScene controller. A continuous glow and grid span the page, the desktop divider is removed, and decorative layers move gently in the same direction. Only decoration transforms; the form remains stationary. Per-decoration visibility gates still pause loops, while the shared controller handles pointer cleanup and reduced motion.

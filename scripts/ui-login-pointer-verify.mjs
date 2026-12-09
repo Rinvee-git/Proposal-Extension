@@ -9,7 +9,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:8118/login');
-  const scene = page.locator('.login-brand');
+  const scene = page.locator('.login-page');
   const backdrop = page.locator('.login-form-backdrop');
   await expect(backdrop).toHaveAttribute('data-motion-active', 'true');
   await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
@@ -23,12 +23,17 @@ try {
     await expect(scene).toHaveAttribute('data-cursor-active', 'true');
     await expect.poll(() => scene.evaluate(e => Number(e.style.getPropertyValue('--scene-x')))).toBeLessThan(-0.8);
     const left = await page.locator('.login-brand-center').evaluate(e => getComputedStyle(e).transform);
+    const chipLeft = await page.locator('.chip-abstract').evaluate(e => parseFloat(getComputedStyle(e).translate));
+    const tileLeft = await page.locator('.login-ambient-document').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).m41);
     const glowLeft = await page.locator('.login-ambient-glow').evaluate(e => getComputedStyle(e).transform);
     await page.mouse.move(1360, 850);
     await expect.poll(() => scene.evaluate(e => Number(e.style.getPropertyValue('--scene-x')))).toBeGreaterThan(0.8);
     expect(await page.locator('.login-brand-center').evaluate(e => getComputedStyle(e).transform)).not.toBe(left);
     expect(await page.locator('.login-ambient-glow').evaluate(e => getComputedStyle(e).transform)).not.toBe(glowLeft);
-    await expect(backdrop).toHaveAttribute('data-cursor-active', 'true');
+    expect(await backdrop.evaluate(e => getComputedStyle(e).getPropertyValue('--scene-x') === getComputedStyle(document.querySelector('.login-page')).getPropertyValue('--scene-x'))).toBe(true);
+    expect(await page.locator('.chip-abstract').evaluate(e => parseFloat(getComputedStyle(e).translate))).toBeGreaterThan(chipLeft);
+    expect(await page.locator('.login-ambient-document').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).m41)).toBeGreaterThan(tileLeft);
+    await expect(page.locator('.login-brand')).toHaveCSS('border-right-width', '0px');
     expect(await form.boundingBox()).toEqual(before);
     await page.screenshot({ path: resolve('.local', `login-pointer-${theme.toLowerCase()}.png`) });
   }
@@ -55,8 +60,8 @@ try {
   const mobile = await touch.newPage(); await mobile.goto('http://127.0.0.1:8118/login');
   await expect(mobile.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   await mobile.mouse.move(250, 100);
-  await expect(mobile.locator('.login-brand')).not.toHaveAttribute('data-cursor-active', 'true');
+  await expect(mobile.locator('.login-page')).not.toHaveAttribute('data-cursor-active', 'true');
   expect(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await touch.close(); expect(errors).toEqual([]);
-  console.log('PASS: both login scenes follow cursor in both themes, stationary form, decorative layers do not intercept clicks, app/OS reduced motion and touch fallback');
+  console.log('PASS: one shared cursor scene, same-direction movement in both themes, stationary form, decorative layers do not intercept clicks, app/OS reduced motion and touch fallback');
 } finally { await browser.close(); server.close(); }

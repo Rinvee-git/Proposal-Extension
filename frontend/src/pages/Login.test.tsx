@@ -93,6 +93,8 @@ test("login layout snapshot and unconfigured OAuth stay password-only", async ()
         "password",
       ],
       "panels": [
+        "login-ambient-glow",
+        "login-floor",
         "login-brand",
         "login-form-panel",
       ],
