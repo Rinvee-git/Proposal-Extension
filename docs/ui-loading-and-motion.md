@@ -29,3 +29,9 @@ Commands passed:
 Screenshots for loading projects, settings and the mobile proposal editor were inspected. Ignored results and images are in `.local/skeletons/`. Performance benchmarks were not measured; no performance improvement is claimed.
 
 Deployment targets only the existing `proposal-extension` app at port 8107, retaining the MySQL and optional Ollama containers and volumes.
+
+## Login cursor depth
+
+The owner requested pointer-responsive Login decoration. `useLoginParallax` eases bounded cursor coordinates using a single scheduled animation frame, stopping once settled. The mascot group, chips and bars respond at different depths; a soft radial light moves using transform only. The form and its ancestors stay stationary. Pointer leave/window blur return to rest, and cleanup cancels pending frames on hidden/offscreen state or reduced motion. Fine desktop pointers only; touch and narrow screens retain the static layout. OS and app Reduce motion disable the effect. No new dependency or changes to mascot artwork.
+
+Verify with `node scripts/ui-login-pointer-verify.mjs` after building the frontend.

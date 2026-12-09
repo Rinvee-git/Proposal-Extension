@@ -9,8 +9,11 @@ import { Logo } from "../components/brand/Logo";
 import { brand } from "../components/brand/brand.config";
 import { ThemeProvider, ThemeToggle } from "../components/theme";
 
+import { useLoginParallax } from "./useLoginParallax";
+
 export function LoginBrand() {
   const { ref, active } = useLoop(true);
+  useLoginParallax(ref, active);
   return (
     <aside
       ref={ref}
@@ -18,6 +21,7 @@ export function LoginBrand() {
       aria-hidden="true"
       data-motion-active={active}
     >
+      <div className="login-pointer-light" />
       <div className="login-floor" />
       <div className="research-chip chip-abstract">Abstract</div>
       <div className="research-chip chip-methodology">Methodology</div>

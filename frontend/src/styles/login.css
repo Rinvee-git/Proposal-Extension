@@ -284,3 +284,64 @@
     padding: 24px;
   }
 }
+
+/* Pointer depth is confined to decorative siblings of the stationary form. */
+.login-brand {
+  --scene-x: 0;
+  --scene-y: 0;
+}
+.login-pointer-light {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: 480px;
+  height: 480px;
+  left: 50%;
+  top: 42%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--primary) / 0.13),
+    rgb(var(--sky) / 0.06) 38%,
+    transparent 70%
+  );
+  transform: translate(-50%, -50%)
+    translate3d(calc(var(--scene-x) * 200px), calc(var(--scene-y) * 150px), 0);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.login-brand[data-cursor-active="true"] .login-pointer-light {
+  opacity: 1;
+}
+.login-brand-center {
+  transform: translate3d(
+    calc(var(--scene-x) * 10px),
+    calc(var(--scene-y) * 8px),
+    0
+  );
+}
+.research-chip {
+  translate: calc(var(--scene-x) * -22px) calc(var(--scene-y) * -16px);
+}
+.chip-methodology {
+  translate: calc(var(--scene-x) * -32px) calc(var(--scene-y) * -24px);
+}
+.chip-hypothesis {
+  translate: calc(var(--scene-x) * 26px) calc(var(--scene-y) * 18px);
+}
+.research-bars {
+  transform: translate3d(
+      calc(var(--scene-x) * 18px),
+      calc(var(--scene-y) * 12px),
+      0
+    )
+    perspective(600px) rotateY(calc(-25deg + var(--scene-x) * 5deg));
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (max-width: 899px) {
+  .login-pointer-light {
+    display: none;
+  }
+}
+html[data-reduce-motion="true"] .login-pointer-light {
+  display: none;
+}
