@@ -6,6 +6,7 @@
 @import "./components/motion/motion.css";
 @import "./styles/login.css";
 @import "./styles/preferences.css";
+@import "./styles/glass.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

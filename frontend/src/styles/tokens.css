@@ -5,6 +5,24 @@
   --bg-glow: 212 222 252;
   --surface: 255 255 255;
   --glass-highlight: 255 255 255;
+  --glass-opacity: 0.84;
+  --glass-rim: rgb(var(--glass-highlight) / 0.8);
+  --glass-shadow: 0 12px 32px -20px rgb(var(--overlay) / 0.32);
+  --glass-fill:
+    radial-gradient(
+      ellipse at 0% 0%,
+      rgb(var(--glass-highlight) / 0.3),
+      transparent 58%
+    ),
+    linear-gradient(
+      145deg,
+      rgb(var(--surface) / var(--glass-opacity)),
+      rgb(var(--surface) / var(--glass-opacity))
+    );
+  --glass-edge:
+    inset 0 1px 0 var(--glass-rim),
+    inset 1px 0 0 rgb(var(--glass-highlight) / 0.15),
+    inset 0 -1px 0 rgb(var(--primary) / 0.08);
   --surface-glass: rgb(var(--surface) / 0.88);
   --border: 213 220 243;
   /* Darkened from the reference's BCC6EA to give input outlines 3:1 contrast. */
@@ -85,6 +103,9 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --glass-opacity: 0.84;
+  --glass-rim: rgb(var(--glass-highlight) / 0.24);
+  --glass-shadow: 0 14px 36px -20px rgb(var(--overlay) / 0.65);
   --bg: 11 16 51;
   --bg-glow: 22 32 79;
   --surface: 20 27 77;

@@ -6,17 +6,16 @@ import { X } from "lucide-react";
 import { cn } from "../lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "glass-button inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default:
-          "motion-primary bg-primary text-primary-foreground hover:bg-primary-dark",
+        default: "glass-button-primary motion-primary text-primary-foreground",
         secondary:
-          "border border-border-strong bg-surface text-foreground hover:bg-background",
-        ghost: "text-muted hover:bg-primary-tint hover:text-primary-dark",
+          "glass-button-secondary border border-border-strong text-foreground",
+        ghost: "glass-button-ghost text-muted",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-danger-hover",
+          "glass-button-destructive bg-destructive text-destructive-foreground hover:bg-danger-hover",
       },
     },
     defaultVariants: { variant: "default" },
@@ -44,7 +43,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-surface p-5 shadow-depth",
+        "glass-panel rounded-xl border border-border p-5 shadow-depth",
         className,
       )}
       {...props}
@@ -61,7 +60,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-50",
+      "glass-field min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-50",
       className,
     )}
     {...props}
@@ -76,7 +75,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary",
+        "glass-field min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary",
         className,
       )}
       {...props}
@@ -100,7 +99,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold",
+        "glass-badge inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold",
         colors[status] || "bg-neutral-soft text-neutral",
       )}
     >
@@ -111,7 +110,7 @@ export function Badge({
 export function Progress({ value }: { value: number }) {
   return (
     <div
-      className="h-2.5 overflow-hidden rounded-full bg-neutral-soft"
+      className="glass-progress h-2.5 overflow-hidden rounded-full bg-neutral-soft"
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
@@ -213,13 +212,26 @@ export function Dialog({
   onOpenChange: (open: boolean) => void;
   title: string;
 }>) {
+  const returnFocus = React.useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay/30 backdrop-blur-sm" />
+        <DialogPrimitive.Overlay className="glass-overlay fixed inset-0 z-40 bg-overlay/30 backdrop-blur-sm" />
         <DialogPrimitive.Content
-          className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border-strong bg-surface p-6 shadow-xl"
+          className="glass-panel glass-dialog fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border-strong bg-surface p-6 shadow-xl"
           aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            returnFocus.current =
+              document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (returnFocus.current?.isConnected) {
+              event.preventDefault();
+              returnFocus.current.focus();
+            }
+          }}
         >
           <DialogPrimitive.Title className="mb-4 pr-10 text-lg font-bold">
             {title}

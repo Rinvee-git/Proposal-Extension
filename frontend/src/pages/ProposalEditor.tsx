@@ -188,7 +188,7 @@ export default function ProposalEditor() {
       {job.data && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm"
+          className="glass-panel flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm"
         >
           <StatusBadge status={job.data.status}>
             {jobKind === "regenerate" ? "Regeneration" : "Export"}:{" "}
@@ -235,7 +235,7 @@ export default function ProposalEditor() {
             >
               {query.data.placeholder_schema.sections.map((spec) => (
                 <button
-                  className={`min-h-11 w-full rounded-lg px-3 py-3 text-left text-sm ${section.key === spec.key ? "bg-primary-tint font-semibold text-primary-dark" : "text-muted hover:bg-background"}`}
+                  className={`glass-nav min-h-11 w-full rounded-lg px-3 py-3 text-left text-sm ${section.key === spec.key ? "bg-primary-tint font-semibold text-primary-dark" : "text-muted hover:bg-background"}`}
                   key={spec.key}
                   aria-current={section.key === spec.key ? "true" : undefined}
                   onClick={async () => {
@@ -376,7 +376,7 @@ export default function ProposalEditor() {
                         }
                       >
                         <button
-                          className="min-h-11 w-full rounded-lg px-2 py-3 text-left hover:bg-background"
+                          className="glass-nav min-h-11 w-full rounded-lg px-2 py-3 text-left hover:bg-background"
                           onClick={() => setPreview(version)}
                         >
                           <span className="block text-sm font-medium">

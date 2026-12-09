@@ -90,7 +90,7 @@ function Shell() {
     <ThemeProvider key={user.data.uuid} userId={user.data.uuid}>
       <MotionProvider userId={user.data.uuid}>
         <div className="app-glow min-h-screen">
-          <div className="flex items-center justify-between border-b border-border bg-surface px-5 py-3 md:hidden">
+          <div className="glass-mobile-header flex items-center justify-between border-b border-border bg-surface px-5 py-3 md:hidden">
             <Link to="/projects" className="font-bold text-primary-dark">
               <Logo size={32} />
             </Link>
@@ -112,7 +112,7 @@ function Shell() {
             />
           )}
           <aside
-            className={`fixed bottom-0 left-0 top-0 z-30 flex w-56 flex-col border-r border-border bg-surface px-3 pb-5 pt-8 transition-transform md:translate-x-0 ${menu ? "translate-x-0" : "-translate-x-full"}`}
+            className={`glass-sidebar fixed bottom-0 left-0 top-0 z-30 flex w-56 flex-col border-r border-border bg-surface px-3 pb-5 pt-8 md:translate-x-0 ${menu ? "translate-x-0" : "-translate-x-full"}`}
           >
             <Link
               to="/projects"
@@ -132,7 +132,7 @@ function Shell() {
                     to={link.to}
                     onClick={() => setMenu(false)}
                     className={({ isActive }) =>
-                      `motion-nav flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm ${isActive ? "bg-primary-tint font-semibold text-primary-dark" : "text-muted hover:bg-background"}`
+                      `glass-nav motion-nav flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm ${isActive ? "bg-primary-tint font-semibold text-primary-dark" : "text-muted hover:bg-background"}`
                     }
                   >
                     <link.icon size={18} />
