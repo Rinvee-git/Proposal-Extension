@@ -1,0 +1,45 @@
+{
+  "command": "python scripts/prepare_brand.py",
+  "files": [
+    {
+      "path": "frontend/public/brand/icon-16.png",
+      "bytes": 907,
+      "sha256": "465168f6a9e8632df241bed509eca44293ecb2ddbece6bade9de9f113fd2d33b"
+    },
+    {
+      "path": "frontend/public/brand/icon-180.png",
+      "bytes": 46006,
+      "sha256": "53a89e2357ae370b46ac367f803e3b0081bd935de4ce81d7a9efc92698ba1090"
+    },
+    {
+      "path": "frontend/public/brand/icon-192.png",
+      "bytes": 51796,
+      "sha256": "e84c113f9639659c53f8b6e3d71fcf9958cec35cfb44596d158e556fcaafc62c"
+    },
+    {
+      "path": "frontend/public/brand/icon-32.png",
+      "bytes": 2476,
+      "sha256": "089e8b41d37e3e996925ec7360720eb825ee82b3fc84cf2eeb64490a213394f1"
+    },
+    {
+      "path": "frontend/public/brand/icon-512.png",
+      "bytes": 320700,
+      "sha256": "7d988d1eb1a7b8ff810ca3963cd3e6ce49ef4ed07124af4c706a0735d48224ff"
+    },
+    {
+      "path": "frontend/public/brand/mascot-mark.png",
+      "bytes": 281932,
+      "sha256": "d00d141605b75e70a74cbc55aef4c36fa5a5da4bdf712731de39bcfbc2328bcd"
+    },
+    {
+      "path": "frontend/public/brand/mascot.png",
+      "bytes": 1626437,
+      "sha256": "df52d94e8231e5a741c732d973fb3820911ebe32eb3ff4be9cfa6a6cbf7d445e"
+    },
+    {
+      "path": "docs/brand-source/mighty-kingfisher-student-blue.png",
+      "bytes": 1807075,
+      "sha256": "3df6f60d018d9219066a4f8a44b19d5f76d8e0bb4f56fe2fdea66496b9804dfa"
+    }
+  ]
+}

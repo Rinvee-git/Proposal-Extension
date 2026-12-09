@@ -92,7 +92,7 @@ function Shell() {
         <div className="app-glow min-h-screen">
           <div className="flex items-center justify-between border-b border-border bg-surface px-5 py-3 md:hidden">
             <Link to="/projects" className="font-bold text-primary-dark">
-              Proposal Converter
+              <Logo size={32} />
             </Link>
             <Button
               variant="ghost"

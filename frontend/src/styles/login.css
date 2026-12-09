@@ -46,35 +46,43 @@
   text-align: center;
   width: 100%;
 }
-.login-stack {
-  height: 220px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 32px;
-}
-.login-stack .layer-stage {
-  transform: scale(2.2);
-  margin: 0;
-}
 .brand-logo {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   color: rgb(var(--navy));
 }
-.brand-symbol {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
+.brand-mascot {
+  display: block;
+  object-fit: contain;
   flex-shrink: 0;
-  border-radius: 8px;
-  background: rgb(var(--primary));
-  color: rgb(var(--primary-foreground));
+  max-width: 100%;
 }
-.brand-symbol svg {
-  width: 21px;
-  height: 21px;
+.brand-logo-mark .brand-mascot {
+  border-radius: 50%;
+}
+.brand-logo-full {
+  flex-direction: column;
+  gap: 40px;
+  padding: 40px 10%;
+}
+.brand-logo-full .brand-mascot {
+  max-height: min(400px, 45svh);
+  filter: drop-shadow(0 24px 24px rgb(var(--navy) / 0.35));
+  animation: research-float 6s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.login-brand[data-motion-active="true"] .brand-logo-full .brand-mascot {
+  animation-play-state: running;
+}
+.login-mobile-logo {
+  display: none;
+}
+.brand-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
 }
 .brand-wordmark {
   font-size: 15px;
@@ -85,10 +93,7 @@
 .brand-wordmark > span {
   color: rgb(var(--primary));
 }
-.brand-logo-large .brand-symbol {
-  display: none;
-}
-.brand-logo-large .brand-wordmark {
+.brand-logo-full .brand-wordmark {
   font-size: clamp(36px, 4vw, 56px);
   letter-spacing: -1px;
 }
@@ -243,17 +248,17 @@
     transform: scaleY(1);
   }
 }
-@media (max-width: 959px) {
+@media (max-width: 899px) {
   .login-page {
     grid-template-columns: minmax(0, 1fr);
   }
   .login-brand {
-    min-height: 190px;
-    padding: 32px 20px;
+    min-height: 170px;
+    padding: 24px 20px;
     border-right: 0;
     border-bottom: 1px solid rgb(var(--border));
   }
-  .login-stack,
+  .login-full-logo,
   .research-chip,
   .research-bars {
     display: none;
@@ -261,8 +266,13 @@
   .login-floor {
     height: 100%;
   }
-  .brand-logo-large .brand-wordmark {
-    font-size: clamp(28px, 7vw, 42px);
+  .login-mobile-logo {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .login-mobile-logo .brand-wordmark {
+    font-size: clamp(24px, 6vw, 32px);
   }
   .brand-tagline {
     font-size: 10px;

@@ -4,13 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { api, must } from "../lib/api";
 import { Button, Card, ErrorState, Field, Input } from "../components/ui";
-import {
-  LayerStack,
-  MotionProvider,
-  MotionToggle,
-  useLoop,
-} from "../components/motion";
+import { MotionProvider, MotionToggle, useLoop } from "../components/motion";
 import { Logo } from "../components/brand/Logo";
+import { brand } from "../components/brand/brand.config";
 import { ThemeProvider, ThemeToggle } from "../components/theme";
 
 export function LoginBrand() {
@@ -27,11 +23,9 @@ export function LoginBrand() {
       <div className="research-chip chip-methodology">Methodology</div>
       <div className="research-chip chip-hypothesis">H₀ rejected</div>
       <div className="login-brand-center">
-        <div className="login-stack">
-          <LayerStack large />
-        </div>
-        <Logo large />
-        <p className="brand-tagline">Upload · Draft · Export</p>
+        <Logo variant="full" size={400} className="login-full-logo" />
+        <Logo variant="mark" size={56} className="login-mobile-logo" />
+        <p className="brand-tagline">{brand.tagline}</p>
       </div>
       <div className="research-bars">
         <b />
