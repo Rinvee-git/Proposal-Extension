@@ -10,7 +10,7 @@ type LogoProps = {
   className?: string;
 };
 
-// All mascot rendering uses this component; artwork is never cropped or restyled.
+// Shared university seal for the sidebar, mobile header, and sign-in page.
 export function Logo({
   variant = "mark",
   size = variant === "full" ? 400 : 36,
@@ -23,18 +23,14 @@ export function Logo({
       {failed ? (
         <span className="brand-fallback">
           <BookOpenText aria-hidden="true" />
-          <span role="status">Mascot artwork unavailable</span>
+          <span role="status">University logo unavailable</span>
         </span>
       ) : (
         <img
           className="brand-mascot"
-          src={
-            variant === "full"
-              ? "/brand/mascot.png"
-              : "/brand/mascot-mark-transparent.png"
-          }
-          alt={brand.mascotAlt}
-          style={{ height: size, width: variant === "mark" ? size : "auto" }}
+          src="/brand/slsu-512.png"
+          alt={brand.logoAlt}
+          style={{ height: size, width: size }}
           onError={() => setFailed(true)}
           decoding="async"
         />

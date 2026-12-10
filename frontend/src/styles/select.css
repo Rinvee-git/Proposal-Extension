@@ -1,0 +1,140 @@
+/* Keep native semantics and use the OS picker where base-select is unavailable. */
+:root .glass-field.animated-select {
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.animated-select:not(:disabled):hover {
+  border-color: rgb(var(--primary) / 0.7);
+}
+
+@supports (appearance: base-select) {
+  .animated-select:not([multiple]):not([size]),
+  .animated-select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  .animated-select:not([multiple]):not([size]) {
+    align-items: center;
+    gap: 12px;
+    padding-inline-end: 14px;
+    cursor: pointer;
+  }
+
+  .animated-select:open {
+    border-color: rgb(var(--primary));
+  }
+
+  .animated-select::picker-icon {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    color: rgb(var(--text-muted));
+    transform: translateY(-2px) rotate(45deg);
+    transition:
+      transform 220ms var(--motion-ease),
+      color 160ms ease;
+  }
+
+  .animated-select:open::picker-icon {
+    color: rgb(var(--primary));
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .animated-select::picker(select) {
+    min-inline-size: anchor-size(self-inline);
+    max-block-size: min(20rem, 70dvh);
+    margin-block: 8px;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgb(var(--border-strong) / 0.55);
+    border-radius: 14px;
+    background: rgb(var(--surface));
+    color: rgb(var(--text));
+    box-shadow:
+      var(--glass-edge),
+      0 12px 32px -8px rgb(var(--overlay) / 0.22);
+    font: inherit;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    transition:
+      opacity 160ms ease,
+      transform 180ms var(--motion-ease),
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  .animated-select::picker(select):popover-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .animated-select::picker(select):popover-open {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  .animated-select option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 40px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .animated-select option:checked {
+    background: rgb(var(--primary-tint) / 0.65);
+    color: rgb(var(--primary-dark));
+    font-weight: 500;
+  }
+
+  .animated-select option:not(:disabled):is(:hover, :focus) {
+    background: rgb(var(--primary-tint));
+    color: rgb(var(--primary-dark));
+    outline: none;
+  }
+
+  .animated-select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: rgb(var(--primary));
+  }
+
+  .animated-select option:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Picker pseudo-elements are not covered by the global * motion override. */
+html[data-reduce-motion="true"] .animated-select,
+html[data-reduce-motion="true"] .animated-select::picker(select),
+html[data-reduce-motion="true"] .animated-select::picker-icon,
+html[data-reduce-motion="true"] .animated-select option {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-select,
+  .animated-select::picker(select),
+  .animated-select::picker-icon,
+  .animated-select option {
+    transition: none !important;
+  }
+}

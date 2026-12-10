@@ -5,12 +5,12 @@
   "display": "standalone",
   "icons": [
     {
-      "src": "/brand/icon-transparent-192.png",
+      "src": "/brand/slsu-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/brand/icon-transparent-512.png",
+      "src": "/brand/slsu-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

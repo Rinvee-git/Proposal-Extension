@@ -77,7 +77,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "glass-field min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary",
+        "glass-field animated-select min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 pr-8 text-sm outline-none focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
