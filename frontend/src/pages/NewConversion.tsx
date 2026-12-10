@@ -273,7 +273,7 @@ export default function NewConversion() {
                     disabled={!file || busy}
                     onClick={() => void upload()}
                   >
-                    {busy ? "Uploading…" : "Upload and preview extraction"}
+                    {busy ? "Uploading�" : "Upload and preview extraction"}
                   </Button>
                 </>
               ) : (
@@ -284,7 +284,7 @@ export default function NewConversion() {
                       {project.data.source_name}
                     </p>
                     <p className="mt-1 text-[13px] text-muted">
-                      Uploaded and validated · {project.data.title}
+                      Uploaded and validated � {project.data.title}
                     </p>
                   </div>
                 </div>
@@ -370,7 +370,7 @@ export default function NewConversion() {
                           .filter((t) => t.is_active)
                           .map((t) => (
                             <option key={t.uuid} value={t.uuid}>
-                              {t.name} · {t.version}
+                              {t.name} � {t.version}
                             </option>
                           ))}
                       </Select>
@@ -390,6 +390,15 @@ export default function NewConversion() {
                       </Select>
                     </Field>
                   </div>
+                  {chosenProvider === "ollama" && settings.data && (
+                    <p className="mt-3 text-sm text-muted">
+                      Ollama model:{" "}
+                      <span className="font-medium">
+                        {settings.data.ollama_model}
+                      </span>
+                      . Administrators can change the model in Settings.
+                    </p>
+                  )}
                   <div
                     className={`mt-4 flex items-start gap-2 rounded-lg p-3 text-[13px] leading-relaxed ${chosenProvider === "external" ? "border border-warning bg-warning-soft text-warning" : "text-muted"}`}
                     role={chosenProvider === "external" ? "alert" : undefined}
@@ -419,7 +428,7 @@ export default function NewConversion() {
                       onClick={() => void generate()}
                     >
                       {busy
-                        ? "Starting…"
+                        ? "Starting�"
                         : chosenProvider === "disabled"
                           ? "Create manual draft"
                           : "Generate proposal"}

@@ -151,7 +151,7 @@ export function StatusBadge({
   return (
     <div
       ref={ref}
-      className="motion-status inline-flex"
+      className="motion-status inline-flex rounded-full align-middle leading-none"
       data-motion-active={active}
     >
       <Badge status={status}>{children}</Badge>

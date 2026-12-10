@@ -1554,6 +1554,27 @@
         }
       }
     },
+    "/api/v1/settings/ollama-models": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Ollama Models",
+        "operationId": "get_ollama_models_api_v1_settings_ollama_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OllamaModelsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/settings/audit": {
       "get": {
         "tags": [
@@ -2233,6 +2254,27 @@
         ],
         "title": "OAuthProviderView"
       },
+      "OllamaModelsView": {
+        "properties": {
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "models",
+          "available"
+        ],
+        "title": "OllamaModelsView"
+      },
       "Page_AuditView_": {
         "properties": {
           "items": {
@@ -2704,6 +2746,19 @@
               }
             ],
             "title": "Default Provider"
+          },
+          "ollama_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ollama Model"
           }
         },
         "type": "object",
@@ -2721,6 +2776,10 @@
           "default_provider": {
             "type": "string",
             "title": "Default Provider"
+          },
+          "ollama_model": {
+            "type": "string",
+            "title": "Ollama Model"
           },
           "external_ai_enabled": {
             "type": "boolean",
@@ -2755,6 +2814,7 @@
         "required": [
           "providers",
           "default_provider",
+          "ollama_model",
           "external_ai_enabled",
           "external_configured",
           "pdf_enabled",

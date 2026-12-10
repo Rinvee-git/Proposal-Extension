@@ -62,7 +62,12 @@ export function LoginBrand() {
       <div className="research-chip chip-hypothesis">H₀ rejected</div>
       <div className="login-brand-center">
         <Logo variant="full" size={400} className="login-full-logo" />
-        <Logo variant="mark" size={56} className="login-mobile-logo" />
+        <Logo
+          variant="mark"
+          artwork="mascot"
+          size={56}
+          className="login-mobile-logo"
+        />
         <p className="brand-tagline">{brand.tagline}</p>
       </div>
       <div className="research-bars">

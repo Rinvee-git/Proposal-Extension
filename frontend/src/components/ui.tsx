@@ -101,7 +101,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "glass-badge inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold",
+        "glass-badge inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold leading-4",
         colors[status] || "bg-neutral-soft text-neutral",
       )}
     >

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.core.config import settings
@@ -7,6 +7,7 @@ from app.core.errors import fail
 from app.core.repository import audit, paginate
 from app.core.schemas import Page, View
 from app.models import AppSetting, AuditLog
+from app.modules.ai.ollama import installed_models, selected_model
 from app.modules.auth.service import DB, AuditReader, SettingsManager, SettingsReader
 
 router = APIRouter(tags=["settings"])
@@ -40,6 +41,7 @@ def configured_providers(db) -> list[str]:
 class SettingsView(BaseModel):
     providers: list[str]
     default_provider: str
+    ollama_model: str
     external_ai_enabled: bool
     external_configured: bool
     pdf_enabled: bool
@@ -53,6 +55,7 @@ class SettingsPatch(BaseModel):
     external_ai_enabled: bool | None = None
     confirm_external_transfer: bool = False
     default_provider: str | None = None
+    ollama_model: str | None = Field(default=None, min_length=1, max_length=100)
 
 
 def settings_view(db) -> SettingsView:
@@ -61,6 +64,7 @@ def settings_view(db) -> SettingsView:
     choice = default.value.get("provider") if default else settings.ai_provider
     return SettingsView(
         providers=configured,
+        ollama_model=selected_model(db),
         default_provider=choice if choice in configured else "disabled",
         external_ai_enabled=external_enabled(db),
         external_configured=external_configured(),
@@ -77,8 +81,27 @@ def get_settings(user: SettingsReader, db: DB):
     return settings_view(db)
 
 
+class OllamaModelsView(BaseModel):
+    models: list[str]
+    available: bool
+
+
+@router.get("/settings/ollama-models", response_model=OllamaModelsView)
+def get_ollama_models(user: SettingsReader):
+    models, available = installed_models()
+    return OllamaModelsView(models=models, available=available)
+
+
 @router.patch("/settings", response_model=SettingsView)
 def update(body: SettingsPatch, user: SettingsManager, db: DB):
+    if body.ollama_model is not None:
+        models, available = installed_models()
+        if not available:
+            fail(
+                "OLLAMA_UNAVAILABLE", "Cannot connect to Ollama. Try again when it is running.", 503
+            )
+        if body.ollama_model not in models:
+            fail("MODEL_UNAVAILABLE", "Choose an installed Ollama model")
     if body.external_ai_enabled is True and not body.confirm_external_transfer:
         fail("CONFIRMATION_REQUIRED", "Confirm that external AI receives document text")
     if body.external_ai_enabled is not None:
@@ -107,6 +130,15 @@ def update(body: SettingsPatch, user: SettingsManager, db: DB):
             setting = AppSetting(key="default_provider", value={})
             db.add(setting)
         setting.value = {"provider": body.default_provider}
+    if body.ollama_model is not None:
+        setting = db.scalar(
+            select(AppSetting).where(AppSetting.key == "ollama_model").with_for_update()
+        )
+        if not setting:
+            setting = AppSetting(key="ollama_model", value={})
+            db.add(setting)
+        setting.value = {"model": body.ollama_model}
+        audit(db, user, "ollama.model_change", "settings", user.uuid)
     db.commit()
     return settings_view(db)
 

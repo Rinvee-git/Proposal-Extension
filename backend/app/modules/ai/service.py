@@ -102,8 +102,13 @@ class StubProvider:
 
 
 class HTTPProvider:
-    def __init__(self, kind: str, transport: httpx.BaseTransport | None = None):
+    def __init__(
+        self, kind: str, transport: httpx.BaseTransport | None = None, model: str | None = None
+    ):
         self.kind = kind
+        self.model = model or (
+            settings.ollama_model if kind == "ollama" else settings.external_model
+        )
         self.transport = transport
         self.usage: dict = {}
 
@@ -114,7 +119,7 @@ class HTTPProvider:
         if self.kind == "ollama":
             url = settings.ollama_base_url.rstrip("/") + "/api/chat"
             body = {
-                "model": settings.ollama_model,
+                "model": self.model,
                 "messages": messages,
                 "stream": False,
                 "format": structured_schema(schema),
@@ -134,7 +139,7 @@ class HTTPProvider:
                 raise JobFailure("PROVIDER_UNCONFIGURED", "External AI is not configured")
             url = settings.external_base_url.rstrip("/") + "/chat/completions"
             body = {
-                "model": settings.external_model,
+                "model": self.model,
                 "messages": messages,
                 "temperature": 0,
                 "response_format": {
@@ -178,13 +183,13 @@ class HTTPProvider:
         return schema.model_validate_json(raw)
 
 
-def provider(kind: str) -> AIProvider:
+def provider(kind: str, model: str | None = None) -> AIProvider:
     if kind == "disabled":
         return DisabledProvider()
     if kind == "stub" and settings.enable_stub_provider:
         return StubProvider()
     if kind in {"ollama", "external"}:
-        return HTTPProvider(kind)
+        return HTTPProvider(kind, model=model)
     raise JobFailure("PROVIDER_UNCONFIGURED", "Selected AI provider is unavailable")
 
 
@@ -198,13 +203,7 @@ def generate(
 ) -> tuple[Draft, int]:
     correction = ""
     for retry in range(settings.ai_validation_retries + 1):
-        model = (
-            settings.ollama_model
-            if kind == "ollama"
-            else settings.external_model
-            if kind == "external"
-            else kind
-        )
+        model = adapter.model if isinstance(adapter, HTTPProvider) else kind
         # Persist metadata before I/O so a killed call remains explicitly unmeasured.
         with SessionLocal.begin() as db:
             context.owned(db)

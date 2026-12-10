@@ -5,14 +5,16 @@ import { brand } from "./brand.config";
 
 type LogoProps = {
   variant?: "full" | "mark";
+  artwork?: "seal" | "mascot";
   size?: number;
   showWordmark?: boolean;
   className?: string;
 };
 
-// Shared university seal for the sidebar, mobile header, and sign-in page.
+// Use the university seal in app navigation and Mighty Kingfisher on sign-in.
 export function Logo({
   variant = "mark",
+  artwork = variant === "full" ? "mascot" : "seal",
   size = variant === "full" ? 400 : 36,
   showWordmark = true,
   className,
@@ -23,14 +25,23 @@ export function Logo({
       {failed ? (
         <span className="brand-fallback">
           <BookOpenText aria-hidden="true" />
-          <span role="status">University logo unavailable</span>
+          <span role="status">Brand artwork unavailable</span>
         </span>
       ) : (
         <img
           className="brand-mascot"
-          src="/brand/slsu-512.png"
-          alt={brand.logoAlt}
-          style={{ height: size, width: size }}
+          src={
+            artwork === "mascot"
+              ? variant === "full"
+                ? "/brand/mascot.png"
+                : "/brand/mascot-mark-transparent.png"
+              : "/brand/slsu-512.png"
+          }
+          alt={artwork === "mascot" ? brand.mascotAlt : brand.logoAlt}
+          style={{
+            height: size,
+            width: variant === "full" && artwork === "mascot" ? "auto" : size,
+          }}
           onError={() => setFailed(true)}
           decoding="async"
         />

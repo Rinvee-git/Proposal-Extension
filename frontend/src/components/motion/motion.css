@@ -100,13 +100,13 @@
   .motion-status {
     position: relative;
   }
-  .motion-status::after {
+  .motion-status[data-motion-active="true"]::after {
     content: "";
     position: absolute;
     inset: -2px;
     pointer-events: none;
     border: 3px solid var(--pulse-ring);
-    border-radius: 8px;
+    border-radius: inherit;
     opacity: 0;
     animation: motion-ring 1.6s ease-out infinite;
     animation-play-state: paused;

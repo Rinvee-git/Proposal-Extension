@@ -470,6 +470,23 @@ export interface paths {
         patch: operations["update_api_v1_settings_patch"];
         trace?: never;
     };
+    "/api/v1/settings/ollama-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ollama Models */
+        get: operations["get_ollama_models_api_v1_settings_ollama_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/audit": {
         parameters: {
             query?: never;
@@ -768,6 +785,13 @@ export interface components {
             /** Authorization Url */
             authorization_url: string;
         };
+        /** OllamaModelsView */
+        OllamaModelsView: {
+            /** Models */
+            models: string[];
+            /** Available */
+            available: boolean;
+        };
         /** Page[AuditView] */
         Page_AuditView_: {
             /** Items */
@@ -956,6 +980,8 @@ export interface components {
             confirm_external_transfer: boolean;
             /** Default Provider */
             default_provider?: string | null;
+            /** Ollama Model */
+            ollama_model?: string | null;
         };
         /** SettingsView */
         SettingsView: {
@@ -963,6 +989,8 @@ export interface components {
             providers: string[];
             /** Default Provider */
             default_provider: string;
+            /** Ollama Model */
+            ollama_model: string;
             /** External Ai Enabled */
             external_ai_enabled: boolean;
             /** External Configured */
@@ -2154,6 +2182,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ollama_models_api_v1_settings_ollama_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OllamaModelsView"];
                 };
             };
         };

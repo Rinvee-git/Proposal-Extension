@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.core.errors import fail
 from app.core.repository import audit, by_uuid, project_access
 from app.models import Job, Project, Template
+from app.modules.ai.ollama import selected_model
 from app.modules.ai.router import configured_providers
 from app.modules.auth.service import DB, CurrentUser
 from app.modules.documents.extraction import extraction_for, structure_digest
@@ -49,6 +50,7 @@ def enqueue(db, user, project, template, kind, extra=None):
             "template_uuid": template.uuid,
             "document_uuid": document.uuid,
             "provider": kind,
+            **({"ollama_model": selected_model(db)} if kind == "ollama" else {}),
             "extraction_sha256": structure_digest(extraction.structure),
             **(extra or {}),
         },

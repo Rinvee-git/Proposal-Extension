@@ -10,7 +10,6 @@ import {
   Button,
   Card,
   CardTitle,
-  Dialog,
   ErrorState,
   Field,
   Header,
@@ -26,29 +25,13 @@ export default function Settings() {
   const canManage = allowed("settings.manage");
   const query = useSettings();
   const client = useQueryClient();
-  const [confirm, setConfirm] = useState(false);
-  const [busy, setBusy] = useState(false);
-  async function enable(value: boolean) {
-    if (!canManage) return;
-    setBusy(true);
-    try {
-      await must(
-        api.PATCH("/api/v1/settings", {
-          body: {
-            external_ai_enabled: value,
-            confirm_external_transfer: value,
-          },
-        }),
-      );
-      await client.invalidateQueries({ queryKey: ["settings"] });
-      setConfirm(false);
-      toast.success("AI privacy setting updated");
-    } catch (e) {
-      toast.error(message(e));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const [savingModel, setSavingModel] = useState(false);
+  const models = useQuery({
+    queryKey: ["ollama-models"],
+    queryFn: () => must(api.GET("/api/v1/settings/ollama-models")),
+    enabled: query.data?.providers.includes("ollama") ?? false,
+    staleTime: 30_000,
+  });
   if (query.isPending)
     return <Loading variant="settings" label="Loading settings" />;
   if (query.error) return <ErrorState error={query.error} />;
@@ -98,51 +81,95 @@ export default function Settings() {
                 ))}
               </Select>
             </Field>
+            {query.data.providers.includes("ollama") && (
+              <div className="mt-5 border-t border-border pt-5">
+                <Field htmlFor="ollama-model" label="Ollama model">
+                  <Select
+                    id="ollama-model"
+                    value={query.data.ollama_model}
+                    disabled={
+                      !canManage || savingModel || !models.data?.available
+                    }
+                    onChange={async (e) => {
+                      if (!canManage) return;
+                      setSavingModel(true);
+                      try {
+                        await must(
+                          api.PATCH("/api/v1/settings", {
+                            body: {
+                              ollama_model: e.target.value,
+                              confirm_external_transfer: false,
+                            },
+                          }),
+                        );
+                        await client.invalidateQueries({
+                          queryKey: ["settings"],
+                        });
+                        toast.success("Ollama model updated");
+                      } catch (error) {
+                        toast.error(message(error));
+                      } finally {
+                        setSavingModel(false);
+                      }
+                    }}
+                  >
+                    {!models.data?.models.includes(query.data.ollama_model) && (
+                      <option value={query.data.ollama_model}>
+                        {query.data.ollama_model}
+                        {models.data?.available ? " (not installed)" : ""}
+                      </option>
+                    )}
+                    {models.data?.models.map((model) => (
+                      <option key={model} value={model}>
+                        {model}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                  Used when Ollama is selected. The model tag identifies the
+                  version and size, for example qwen2.5:1.5b. Changes apply to
+                  new drafts and section regeneration; running jobs keep their
+                  selected model.
+                </p>
+                {models.isPending ? (
+                  <p role="status" className="mt-2 text-sm text-muted">
+                    Loading installed models...
+                  </p>
+                ) : models.error || !models.data?.available ? (
+                  <p role="status" className="mt-2 text-sm text-muted">
+                    Cannot connect to Ollama. Start the service, then refresh
+                    the model list.
+                  </p>
+                ) : models.data.models.length === 0 ? (
+                  <p role="status" className="mt-2 text-sm text-muted">
+                    No models are installed. Install a model in Ollama, then
+                    refresh the list.
+                  </p>
+                ) : !models.data.models.includes(query.data.ollama_model) ? (
+                  <p role="status" className="mt-2 text-sm text-muted">
+                    The selected model is not installed. Choose an available
+                    model before drafting.
+                  </p>
+                ) : null}
+                <Button
+                  variant="secondary"
+                  className="mt-3"
+                  disabled={models.isFetching}
+                  onClick={() => void models.refetch()}
+                >
+                  {models.isFetching
+                    ? "Refreshing models..."
+                    : "Refresh models"}
+                </Button>
+              </div>
+            )}
             {!canManage && (
               <p className="mt-3 text-sm text-muted">
                 AI configuration is read-only. Contact an administrator to
-                change the provider or data-transfer settings.
+                change the drafting provider.
               </p>
             )}
-            <div className="mt-6 border-t border-border pt-5">
-              <h3 className="text-sm font-semibold">
-                External AI data transfer
-              </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                External providers receive research text off-site. Administrator
-                consent is required and each conversion is recorded in the audit
-                log.
-              </p>
-              <p className="mt-3 text-[13px] text-muted">
-                Endpoint credentials:{" "}
-                {query.data.external_configured
-                  ? "configured"
-                  : "not configured in environment"}
-              </p>
-              {canManage ? (
-                <Button
-                  variant={
-                    query.data.external_ai_enabled ? "secondary" : "default"
-                  }
-                  className="mt-4"
-                  disabled={busy}
-                  onClick={() =>
-                    query.data.external_ai_enabled
-                      ? void enable(false)
-                      : setConfirm(true)
-                  }
-                >
-                  {query.data.external_ai_enabled
-                    ? "Disable external AI"
-                    : "Enable external AI"}
-                </Button>
-              ) : (
-                <p className="mt-4 text-sm font-medium">
-                  External AI:{" "}
-                  {query.data.external_ai_enabled ? "Enabled" : "Disabled"}
-                </p>
-              )}
-            </div>
           </Card>
           <Card>
             <CardTitle>Processing configuration</CardTitle>
@@ -175,25 +202,6 @@ export default function Settings() {
           </Card>
         </div>
       </RiseIn>
-      <Dialog
-        open={confirm}
-        onOpenChange={setConfirm}
-        title="Allow off-site document processing?"
-      >
-        <p className="text-sm leading-relaxed text-muted">
-          Enabling external AI allows configured providers to receive document
-          text. Confirm that your institution approves the provider and the data
-          transfer. Conversion activity will be recorded in the audit log.
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirm(false)}>
-            Cancel
-          </Button>
-          <Button disabled={busy} onClick={() => void enable(true)}>
-            Confirm and enable
-          </Button>
-        </div>
-      </Dialog>
     </>
   );
 }

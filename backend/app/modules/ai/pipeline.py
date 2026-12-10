@@ -37,7 +37,7 @@ def conversion(context: JobContext) -> dict:
         kind = params["provider"]
         if kind not in configured_providers(db):
             raise JobFailure("PROVIDER_UNAVAILABLE", "Selected AI provider is no longer authorized")
-    adapter = provider(kind)
+    adapter = provider(kind, model=params.get("ollama_model") if kind == "ollama" else None)
 
     def extraction_persist(db, _):
         document = db.scalar(select(Document).where(Document.uuid == params["document_uuid"]))
