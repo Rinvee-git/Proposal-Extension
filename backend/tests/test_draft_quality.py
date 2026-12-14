@@ -5,11 +5,85 @@ import httpx
 import pytest
 
 from app.modules.ai.evidence import evidence_context
-from app.modules.ai.grounding import grounded_field, review_draft
-from app.modules.ai.service import Draft, HTTPProvider, section_schema
+from app.modules.ai.grounding import extracted_basic_field, grounded_field, review_draft
+from app.modules.ai.service import (
+    Draft,
+    HTTPProvider,
+    normalize_draft,
+    review_sentences,
+    section_schema,
+)
 from app.modules.ai.tables import UNKNOWN, review_table_rows
 
 HEADERS = ["Item", "Unit", "Quantity", "Unit price", "SLSU share", "Counterpart share", "Total"]
+
+
+def test_administrative_fields_use_explicit_values_without_model_guesses():
+    assert extracted_basic_field("proposal_number", "A study of community gardens.") == UNKNOWN
+    assert extracted_basic_field("project_duration", "Study duration: 12 weeks") == UNKNOWN
+    assert extracted_basic_field("project_duration", "Project duration: 6 months") == "6 months"
+    assert extracted_basic_field("proponents", "Proponents: Ana Cruz") == "Ana Cruz"
+    assert extracted_basic_field("target_beneficiaries", "Beneficiaries: Gardeners") == "Gardeners"
+    assert (
+        extracted_basic_field("target_beneficiaries", "Recommend training for gardeners.") is None
+    )
+    assert extracted_basic_field("rationale", "A study of community gardens.") is None
+
+
+def test_exact_table_headers_are_removed_but_partial_headers_rejected():
+    data = ["Kits", UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN]
+    rows = review_table_rows("budget_requirements", [HEADERS, data], HEADERS, "")
+    assert rows[0] == data
+    assert HEADERS not in rows
+    with pytest.raises(ValueError):
+        review_table_rows("budget_requirements", [HEADERS], HEADERS, "")
+    with pytest.raises(ValueError):
+        review_table_rows(
+            "budget_requirements", [["Kits", "Unit", "Quantity"] + [UNKNOWN] * 4], HEADERS, ""
+        )
+
+
+def test_incomplete_sentences_are_rejected_without_changing_content():
+    for text in [
+        "Participants will learn safe mul",
+        "The training includes practice and a",
+        "Next steps:",
+    ]:
+        with pytest.raises(ValueError, match="Complete each sentence"):
+            review_sentences([text])
+    review_sentences(["Participants will practise safe mulching.", "For confirmation"])
+
+
+def test_qualitative_tables_cannot_be_only_missing_markers():
+    with pytest.raises(ValueError, match="entirely unknown row"):
+        review_table_rows(
+            "activity_design", [[UNKNOWN] * 4], ["Topic", "Hours", "Outcome", "Lead"], ""
+        )
+
+
+def test_named_table_fields_preserve_column_meaning_and_order():
+    schema = section_schema(4, "activity_design", named_rows=True)
+    raw = schema.model_validate(
+        {
+            "paragraphs": ["Proposed sessions support practical learning."],
+            "table_rows": [
+                {
+                    "person_in_charge": "Proposed facilitator",
+                    "learning_outcome": "Demonstrate mulching",
+                    "hours": UNKNOWN,
+                    "topic": "Safe mulching",
+                }
+            ],
+        }
+    )
+    draft = normalize_draft(raw, "activity_design")
+    assert draft.table_rows == [
+        ["Safe mulching", UNKNOWN, "Demonstrate mulching", "Proposed facilitator"]
+    ]
+    with pytest.raises(ValueError):
+        schema.model_validate(
+            {"paragraphs": ["Proposed sessions."], "table_rows": [{"topic": "Missing fields"}]}
+        )
 
 
 def test_reviewed_corrections_survive_long_sources_without_old_values():
@@ -30,6 +104,8 @@ def test_reviewed_corrections_survive_long_sources_without_old_values():
     assert "Teach gardeners to monitor water use." in context
     assert "OLD INCORRECT" not in context
     assert "Project duration: For confirmation" in context
+    assert "research objectives (background only):" in context
+    assert context.index("recommendations:") < context.index("research objectives")
 
 
 @pytest.mark.parametrize(
@@ -227,3 +303,38 @@ def test_quality_guard_retries_before_persisting(mysql, monkeypatch):
         states = db.scalars(select(AIRun.validation_status)).all()
         assert states.count("invalid") == 1
         assert states.count("valid") == 6
+
+
+@pytest.mark.mysql
+def test_basic_fields_persist_without_ai_calls(mysql, monkeypatch):
+    from sqlalchemy import select
+    from test_conversion import run_job, setup_conversion
+
+    from app.core.db import SessionLocal
+    from app.models import AIRun, Job, Template
+    from app.modules.ai import pipeline
+
+    class MustNotGenerate:
+        def generate_structured(self, **kwargs):
+            pytest.fail("Missing administrative information must not require an AI guess")
+
+    monkeypatch.setattr(pipeline, "provider", lambda kind, *, model=None: MustNotGenerate())
+    _, job = setup_conversion(mysql, "ollama")
+    with SessionLocal.begin() as db:
+        queued = db.scalar(select(Job).where(Job.uuid == job["uuid"]))
+        template = db.scalar(
+            select(Template).where(Template.uuid == queued.params["template_uuid"])
+        )
+        template.placeholder_schema = {
+            "sections": [
+                {"key": "proposal_number", "label": "Proposal number"},
+                {"key": "project_duration", "label": "Project duration"},
+            ]
+        }
+    completed = run_job(mysql, job)
+    proposal = mysql.get(f"/api/v1/proposals/{completed['result']['proposal_uuid']}").json()
+    assert len(proposal["sections"]) == 2
+    for section in proposal["sections"]:
+        assert section["content"]["content"][0]["content"][0]["text"] == UNKNOWN
+    with SessionLocal() as db:
+        assert not db.scalars(select(AIRun)).all()

@@ -12,6 +12,22 @@ WIDTHS = {
     "sustainability": 4,
     "budget_requirements": 7,
 }
+ROW_FIELDS = {
+    "activity_design": ("topic", "hours", "learning_outcome", "person_in_charge"),
+    "timetable": ("activity", *(f"period_{i}" for i in range(1, 14))),
+    "management": ("name", "male_count", "female_count", "role", "duties", "expertise"),
+    "risks_benefits": ("deliverable", "risk", "contingency", "mitigation", "benefit"),
+    "sustainability": ("objective", "expected_outcome", "after_six_months", "after_one_year"),
+    "budget_requirements": (
+        "item",
+        "unit",
+        "quantity",
+        "unit_price",
+        "slsu_share",
+        "counterpart_share",
+        "total",
+    ),
+}
 MISSING = {"", "for confirmation", "to be confirmed", "tbd", "n/a", "-", "—"}
 
 
@@ -77,6 +93,8 @@ def review_table_rows(
         if len(original) != width:
             raise ValueError(f"Each table row must contain exactly {width} cells.")
         row = [str(cell).strip() for cell in original]
+        if [_norm(cell) for cell in row] == [_norm(header) for header in headers]:
+            continue  # The template already supplies this exact header row.
         if len({_norm(cell) for cell in row} & header_names) >= 2:
             raise ValueError("Data rows must not repeat or rearrange the table headers.")
         row = [
@@ -85,6 +103,12 @@ def review_table_rows(
             else cell
             for i, cell in enumerate(row)
         ]
+        if section_key in {"activity_design", "risks_benefits", "sustainability"} and all(
+            cell == UNKNOWN for cell in row
+        ):
+            raise ValueError(
+                "Supply a relevant proposed activity or outcome with qualitative details; an entirely unknown row is not useful."
+            )
         if section_key == "timetable":
             for i in range(1, width):
                 if row[i].casefold() == "x":

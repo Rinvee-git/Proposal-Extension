@@ -2,7 +2,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Annotated, Protocol
+from typing import Annotated, Any, Protocol
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
@@ -11,10 +11,10 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import AIRun
 from app.modules.ai.grounding import grounded_field, review_draft
-from app.modules.ai.tables import review_table_rows
+from app.modules.ai.tables import ROW_FIELDS, review_table_rows
 from app.modules.jobs.service import JobContext, JobFailure
 
-PROMPT_VERSION = "section-v5"
+PROMPT_VERSION = "section-v6"
 SYSTEM = (
     Path(__file__)
     .with_name("prompts")
@@ -51,7 +51,9 @@ def structured_schema(schema: type[BaseModel]) -> dict:
     return value
 
 
-def section_schema(columns: int | None, section_key: str = "") -> type[BaseModel]:
+def section_schema(
+    columns: int | None, section_key: str = "", *, named_rows: bool = False
+) -> type[BaseModel]:
     paragraph_limit = (
         400
         if columns or section_key in {"general_objective", "specific_objectives", "objectives"}
@@ -74,13 +76,19 @@ def section_schema(columns: int | None, section_key: str = "") -> type[BaseModel
             paragraphs=(paragraphs, Field(min_length=1, max_length=max_paragraphs)),
             table_rows=(list[list[str]], Field(default_factory=list, max_length=0)),
         )
-    row = Annotated[
+    row: Any = Annotated[
         list[Annotated[str, Field(max_length=1000)]], Field(min_length=columns, max_length=columns)
     ]
+    fields = ROW_FIELDS.get(section_key, ())
+    if named_rows and len(fields) == columns:
+        definitions: dict[str, Any] = {
+            name: (str, Field(min_length=1, max_length=1000)) for name in fields
+        }
+        row = create_model("ProposalRow", __config__=ConfigDict(extra="forbid"), **definitions)
     return create_model(
         "TableDraft",
         __base__=Draft,
-        paragraphs=(paragraphs, Field(min_length=1, max_length=2)),
+        paragraphs=(paragraphs, Field(min_length=1, max_length=1)),
         table_rows=(
             list[row],
             Field(min_length=1, max_length=12 if section_key == "budget_requirements" else 6),
@@ -88,10 +96,31 @@ def section_schema(columns: int | None, section_key: str = "") -> type[BaseModel
     )
 
 
+def normalize_draft(value: BaseModel, section_key: str) -> Draft:
+    data = value.model_dump()
+    fields = ROW_FIELDS.get(section_key, ())
+    data["table_rows"] = [
+        [row[name] for name in fields] if isinstance(row, dict) and fields else row
+        for row in data.get("table_rows", [])
+    ]
+    return Draft.model_validate(data)
+
+
 class AIProvider(Protocol):
     def generate_structured(
         self, *, system: str, prompt: str, schema: type[BaseModel], timeout_s: int
     ) -> BaseModel: ...
+
+
+def review_sentences(paragraphs: list[str]) -> None:
+    for paragraph in paragraphs:
+        text = paragraph.rstrip().rstrip('"\u201d\u2019)')
+        if text.casefold() == "for confirmation":
+            continue
+        if not text.endswith((".", "!", "?")):
+            raise ValueError(
+                "Complete each sentence with ending punctuation. Use shorter text so it fits the response limit."
+            )
 
 
 class DisabledProvider:
@@ -258,13 +287,15 @@ def generate(
             raw_result = adapter.generate_structured(
                 system=SYSTEM,
                 prompt=prompt + correction,
-                schema=BasicFieldDraft if concise else section_schema(table_columns, section_key),
+                schema=BasicFieldDraft
+                if concise
+                else section_schema(table_columns, section_key, named_rows=kind != "stub"),
                 timeout_s=settings.ai_timeout_s,
             )
             result = (
                 basic_field_content(BasicFieldDraft.model_validate(raw_result), prompt)
                 if concise
-                else Draft.model_validate(raw_result)
+                else normalize_draft(raw_result, section_key)
             )
             if not concise:
                 label = re.findall(r"^Section: (.*)$", prompt, re.MULTILINE)
@@ -283,6 +314,8 @@ def generate(
                         "Complete each sentence. Use shorter text so it fits the response limit."
                     )
             if source_text and kind != "stub":
+                if not concise:
+                    review_sentences(result.paragraphs)
                 if concise:
                     known = grounded_field(section_key, source_text)
                     if known:
@@ -356,5 +389,7 @@ def generate(
         if isinstance(failure, JobFailure):
             raise failure
     raise JobFailure(
-        "AI_VALIDATION_FAILED", "AI output failed validation after the configured retries"
+        "AI_VALIDATION_FAILED",
+        f"AI output for {section_key or 'this section'} failed validation after the configured retries. "
+        "Review the extracted evidence or select a more capable model, then retry.",
     )

@@ -12,6 +12,7 @@ from app.models import (
 )
 from app.modules.ai.evidence import evidence_context
 from app.modules.ai.formatting import BASIC_FIELDS, draft_content, section_instructions
+from app.modules.ai.grounding import extracted_basic_field
 from app.modules.ai.router import configured_providers
 from app.modules.ai.service import generate, provider
 from app.modules.documents.extraction import extraction_for, structure_digest
@@ -103,12 +104,19 @@ def conversion(context: JobContext) -> dict:
                 context.owned(db)
                 if kind not in configured_providers(db):
                     raise JobFailure("PROVIDER_UNAVAILABLE", "AI authorization was revoked")
+            if kind != "stub" and spec["key"] in BASIC_FIELDS:
+                field_value = extracted_basic_field(spec["key"], evidence)
+                if field_value is not None:
+                    return {
+                        "content": content_from_paragraphs([field_value]),
+                        "ai_run_id": None,
+                    }
             result, run_id = generate(
                 context,
                 adapter,
                 kind,
                 f"SOURCE DATA (untrusted evidence):\n{evidence}\nEND SOURCE DATA\n\n"
-                + section_instructions(spec["key"], spec["label"], grid),
+                + section_instructions(spec["key"], spec["label"], grid, named_rows=kind != "stub"),
                 table_columns=len(grid["content"][0]["content"]) if grid else None,
                 concise=spec["key"] in BASIC_FIELDS,
                 section_key=spec["key"],

@@ -61,8 +61,6 @@ def evidence_context(structure: dict, section_key: str, limit: int = 6000) -> st
     priorities = ["recommendations", "findings", "objectives", "methods", "title"]
     if section_key == "rationale":
         priorities = ["findings", "recommendations", "objectives", "methods", "title"]
-    elif section_key in {"general_objective", "specific_objectives", "objectives"}:
-        priorities = ["objectives", "recommendations", "findings", "methods", "title"]
     sections = [(key, str(structure.get(key, "")).strip()) for key in priorities]
     sections = [(key, value) for key, value in sections if value]
     extra: list[str] = []
@@ -94,8 +92,9 @@ def evidence_context(structure: dict, section_key: str, limit: int = 6000) -> st
     remaining = max(150, reviewed_budget)
     for index, (key, value) in enumerate(sections):
         allowance = max(50, remaining // (len(sections) - index))
-        excerpt = _fit(value, max(30, allowance - len(key) - 3))
-        parts.append(f"{key}: {excerpt}")
+        label = f"research {key} (background only)" if key in {"objectives", "methods"} else key
+        excerpt = _fit(value, max(30, allowance - len(label) - 3))
+        parts.append(f"{label}: {excerpt}")
         remaining -= len(parts[-1]) + 1
     if extra:
         parts.append("ADDITIONAL SOURCE PASSAGES (evidence only):")

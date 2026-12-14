@@ -88,6 +88,20 @@ def grounded_field(section_key: str, source_text: str) -> str | None:
     return distinct[0] if len(distinct) == 1 else None
 
 
+def extracted_basic_field(section_key: str, source_text: str) -> str | None:
+    """Copy explicit administrative fields without asking a model to invent them.
+
+    Beneficiaries can also be named in recommendations, so leave that extraction
+    to the model when there is no explicit field. None means drafting is needed.
+    """
+    if section_key not in LABELS:
+        return None
+    known = grounded_field(section_key, source_text)
+    if known:
+        return known
+    return None if section_key == "target_beneficiaries" else UNKNOWN
+
+
 def _money(text: str) -> set[tuple[str, Decimal]]:
     aliases = {"₱": "PHP", "$": "USD", "US$": "USD", "€": "EUR", "£": "GBP"}
     return {

@@ -3,6 +3,7 @@
 import json
 from copy import deepcopy
 
+from app.modules.ai.tables import ROW_FIELDS
 from app.modules.proposals.content import content_from_paragraphs, validated
 
 BASIC_FIELDS = {
@@ -41,7 +42,9 @@ SECTION_GUIDANCE = {
 }
 
 
-def section_instructions(key: str, label: str, grid: dict | None) -> str:
+def section_instructions(
+    key: str, label: str, grid: dict | None, *, named_rows: bool = False
+) -> str:
     text = f"Section: {label}\nSection key: {key}\n"
     if grid:
         headers = [
@@ -57,7 +60,15 @@ def section_instructions(key: str, label: str, grid: dict | None) -> str:
             "Return up to 6 useful distinct data rows with short cells. Do not repeat these headers: "
             + json.dumps(headers)
             + "\n"
+            + "INTRODUCTION: Return just one complete sentence of at most 30 words in paragraphs. Put the details in table_rows, not in this sentence.\n"
         )
+        fields = ROW_FIELDS.get(key, ())
+        if named_rows and len(fields) == len(headers):
+            text += (
+                "ROW FORMAT: Each row is a JSON object with these keys, in the same column order: "
+                + json.dumps(fields)
+                + ". Write the value for each named field.\n"
+            )
     elif key not in BASIC_FIELDS:
         text += "TABLE CONTRACT: No table in this section; return table_rows: [].\n"
     if key in BASIC_FIELDS:
@@ -73,13 +84,10 @@ def section_instructions(key: str, label: str, grid: dict | None) -> str:
     else:
         text += f"TASK: Draft ONLY '{label}' for the extension proposal, using the research above. "
         text += (
-            "Write a community extension intervention, not another research study. "
-            "Follow the section-specific guidance below; use complete, concise sentences without repeating openings across sections. "
-            "Use findings to justify proposed training, demonstrations or other supported extension actions. "
-            "Do not turn the study's methods or duration into an approved implementation plan. "
-            "State proposed activities as proposals, never completed results. "
-            "Do not expand acronyms or claim institutional alignment or proponent capability without evidence; "
-            "mark those missing details For confirmation.\n"
+            "Propose practical extension actions from the reviewed recommendations, justified by the findings. "
+            "Follow the section purpose below using complete, concise sentences. "
+            "Keep each narrative paragraph under 60 words and finish its sentence before the length limit. "
+            "Treat research methods as background. Mark unsupported institutional details For confirmation.\n"
         )
         text += (
             "SECTION PURPOSE: "
@@ -89,6 +97,13 @@ def section_instructions(key: str, label: str, grid: dict | None) -> str:
             )
             + "\n"
         )
+        if key == "budget_requirements" and not named_rows:
+            text += (
+                'MISSING COST EXAMPLE: ["Proposed demonstration materials", "For confirmation", '
+                '"For confirmation", "For confirmation", "For confirmation", '
+                '"For confirmation", "For confirmation"]. When costs are absent, use this pattern '
+                "with relevant proposed expense names; no estimated numbers.\n"
+            )
     return text
 
 
