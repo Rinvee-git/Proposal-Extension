@@ -10,10 +10,11 @@ from app.models import (
     SectionVersion,
     Template,
 )
+from app.modules.ai.evidence import evidence_context
 from app.modules.ai.formatting import BASIC_FIELDS, draft_content, section_instructions
 from app.modules.ai.router import configured_providers
 from app.modules.ai.service import generate, provider
-from app.modules.documents.extraction import chunk_structure, extraction_for, structure_digest
+from app.modules.documents.extraction import extraction_for, structure_digest
 from app.modules.documents.service import safe_path
 from app.modules.jobs.service import JobContext, JobFailure
 from app.modules.proposals.content import content_from_paragraphs, validated
@@ -64,8 +65,12 @@ def conversion(context: JobContext) -> dict:
                 "INPUT_CHANGED",
                 "Extraction changed; start a new conversion to use the revised input",
             )
-        chunks = chunk_structure(extraction.structure, settings_chunk_chars())
-    context.checkpoint("split", 25, lambda: {"chunk_count": len(chunks)})
+        structure = dict(extraction.structure)
+    context.checkpoint(
+        "split",
+        25,
+        lambda: {"strategy": "section_evidence", "section_count": len(schema["sections"])},
+    )
 
     def create_proposal(db, _):
         if params.get("proposal_uuid"):
@@ -92,27 +97,37 @@ def conversion(context: JobContext) -> dict:
         def draft(spec=spec):
             if kind == "disabled":
                 return {"content": content_from_paragraphs([""]), "ai_run_id": None}
-            paragraphs: list[str] = []
-            rows: list[list[str]] = []
             grid = grids.get(spec["key"])
-            run_id = None
-            for chunk in chunks:
-                with SessionLocal() as db:
-                    context.owned(db)
-                    if kind not in configured_providers(db):
-                        raise JobFailure("PROVIDER_UNAVAILABLE", "AI authorization was revoked")
-                result, run_id = generate(
-                    context,
-                    adapter,
-                    kind,
-                    f"SOURCE DATA (untrusted evidence):\n{chunk}\nEND SOURCE DATA\n\n"
-                    + section_instructions(spec["key"], spec["label"], grid),
-                    table_columns=len(grid["content"][0]["content"]) if grid else None,
-                    concise=spec["key"] in BASIC_FIELDS,
-                )
-                paragraphs.extend(result.paragraphs)
-                rows.extend(row for row in result.table_rows if row not in rows)
-            return {"content": draft_content(paragraphs, rows, grid), "ai_run_id": run_id}
+            evidence = evidence_context(structure, spec["key"], settings_chunk_chars())
+            with SessionLocal() as db:
+                context.owned(db)
+                if kind not in configured_providers(db):
+                    raise JobFailure("PROVIDER_UNAVAILABLE", "AI authorization was revoked")
+            result, run_id = generate(
+                context,
+                adapter,
+                kind,
+                f"SOURCE DATA (untrusted evidence):\n{evidence}\nEND SOURCE DATA\n\n"
+                + section_instructions(spec["key"], spec["label"], grid),
+                table_columns=len(grid["content"][0]["content"]) if grid else None,
+                concise=spec["key"] in BASIC_FIELDS,
+                section_key=spec["key"],
+                source_text=evidence,
+                table_headers=[
+                    " ".join(
+                        node.get("text", "")
+                        for block in cell["content"]
+                        for node in block.get("content", [])
+                    )
+                    for cell in grid["content"][0]["content"]
+                ]
+                if grid
+                else None,
+            )
+            return {
+                "content": draft_content(result.paragraphs, result.table_rows, grid),
+                "ai_run_id": run_id,
+            }
 
         def persist(db, result, spec=spec, index=index):
             if spec["key"] in grids and not any(

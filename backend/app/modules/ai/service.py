@@ -10,9 +10,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import AIRun
+from app.modules.ai.grounding import grounded_field, review_draft
+from app.modules.ai.tables import review_table_rows
 from app.modules.jobs.service import JobContext, JobFailure
 
-PROMPT_VERSION = "section-v4"
+PROMPT_VERSION = "section-v5"
 SYSTEM = (
     Path(__file__)
     .with_name("prompts")
@@ -49,13 +51,27 @@ def structured_schema(schema: type[BaseModel]) -> dict:
     return value
 
 
-def section_schema(columns: int | None) -> type[BaseModel]:
-    paragraphs = list[Annotated[str, Field(min_length=1, max_length=700)]]
+def section_schema(columns: int | None, section_key: str = "") -> type[BaseModel]:
+    paragraph_limit = (
+        400
+        if columns or section_key in {"general_objective", "specific_objectives", "objectives"}
+        else 900
+    )
+    paragraphs = list[Annotated[str, Field(min_length=1, max_length=paragraph_limit)]]
+    max_paragraphs = {
+        "general_objective": 1,
+        "specific_objectives": 6,
+        "objectives": 6,
+        "implementation_strategies": 6,
+        "monitoring_evaluation": 6,
+        "expected_outcomes": 6,
+        "rationale": 4,
+    }.get(section_key, 4)
     if columns is None:
         return create_model(
             "NarrativeDraft",
             __base__=Draft,
-            paragraphs=(paragraphs, Field(min_length=1, max_length=2)),
+            paragraphs=(paragraphs, Field(min_length=1, max_length=max_paragraphs)),
             table_rows=(list[list[str]], Field(default_factory=list, max_length=0)),
         )
     row = Annotated[
@@ -65,7 +81,10 @@ def section_schema(columns: int | None) -> type[BaseModel]:
         "TableDraft",
         __base__=Draft,
         paragraphs=(paragraphs, Field(min_length=1, max_length=2)),
-        table_rows=(list[row], Field(min_length=1, max_length=3)),
+        table_rows=(
+            list[row],
+            Field(min_length=1, max_length=12 if section_key == "budget_requirements" else 6),
+        ),
     )
 
 
@@ -169,12 +188,20 @@ class HTTPProvider:
                     chunks.append(chunk)
                 data = json.loads(b"".join(chunks))
         if self.kind == "ollama":
+            if data.get("done_reason") == "length":
+                raise ValueError(
+                    "Response reached the output limit. Use shorter complete sentences and fewer rows."
+                )
             raw = data["message"]["content"]
             self.usage = {
                 "input_tokens": data.get("prompt_eval_count"),
                 "output_tokens": data.get("eval_count"),
             }
         else:
+            if data["choices"][0].get("finish_reason") == "length":
+                raise ValueError(
+                    "Response reached the output limit. Use shorter complete sentences and fewer rows."
+                )
             raw = data["choices"][0]["message"]["content"]
             self.usage = {
                 "input_tokens": data.get("usage", {}).get("prompt_tokens"),
@@ -200,8 +227,12 @@ def generate(
     prompt: str,
     table_columns: int | None = None,
     concise: bool = False,
+    section_key: str = "",
+    source_text: str = "",
+    table_headers: list[str] | None = None,
 ) -> tuple[Draft, int]:
     correction = ""
+    previous_errors: list[dict] = []
     for retry in range(settings.ai_validation_retries + 1):
         model = adapter.model if isinstance(adapter, HTTPProvider) else kind
         # Persist metadata before I/O so a killed call remains explicitly unmeasured.
@@ -227,7 +258,7 @@ def generate(
             raw_result = adapter.generate_structured(
                 system=SYSTEM,
                 prompt=prompt + correction,
-                schema=BasicFieldDraft if concise else section_schema(table_columns),
+                schema=BasicFieldDraft if concise else section_schema(table_columns, section_key),
                 timeout_s=settings.ai_timeout_s,
             )
             result = (
@@ -235,6 +266,32 @@ def generate(
                 if concise
                 else Draft.model_validate(raw_result)
             )
+            if not concise:
+                label = re.findall(r"^Section: (.*)$", prompt, re.MULTILINE)
+                result.paragraphs = list(
+                    dict.fromkeys(
+                        p.strip()
+                        for p in result.paragraphs
+                        if p.strip()
+                        and (not label or p.strip().casefold() != label[-1].strip().casefold())
+                    )
+                )
+                if not result.paragraphs:
+                    raise ValueError("Supply section content, not a copy of the form label.")
+                if any(p.endswith((",", ";", ":", "-")) for p in result.paragraphs):
+                    raise ValueError(
+                        "Complete each sentence. Use shorter text so it fits the response limit."
+                    )
+            if source_text and kind != "stub":
+                if concise:
+                    known = grounded_field(section_key, source_text)
+                    if known:
+                        result = Draft(paragraphs=[known])
+                review_draft(result.paragraphs, result.table_rows, source_text, section_key)
+                if table_headers:
+                    result.table_rows = review_table_rows(
+                        section_key, result.table_rows, table_headers, source_text
+                    )
             if any(
                 not paragraph.strip() or len(paragraph) > 5000 for paragraph in result.paragraphs
             ):
@@ -261,13 +318,14 @@ def generate(
                 if isinstance(exc, ValidationError)
                 else [{"error": str(exc)[:300]}]
             )
+            previous_errors.extend(errors)
             correction = (
                 "\nValidation failed: "
-                + json.dumps(errors)[:1500]
+                + json.dumps(previous_errors[-4:])[:1500]
                 + (
                     '. Return only {"value":"..."}; use For confirmation if the field is absent. Do not return paragraphs or table_rows.'
                     if concise
-                    else ". Return 1 or 2 short paragraphs and table_rows matching the supplied JSON schema exactly."
+                    else ". Correct the reported issue. Follow the section-specific task. Use For confirmation for unsupported facts. Return complete concise sentences and table_rows matching the JSON schema."
                 )
             )
         except (httpx.HTTPError, KeyError, TypeError):

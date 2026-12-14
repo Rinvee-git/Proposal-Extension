@@ -129,7 +129,7 @@ def test_ai_validation_retries_are_audited_without_content(mysql, monkeypatch):
             return super().generate_structured(**kwargs)
 
     adapter = InvalidFirst()
-    monkeypatch.setattr(pipeline, "provider", lambda kind: adapter)
+    monkeypatch.setattr(pipeline, "provider", lambda kind, *, model=None: adapter)
     _, job = setup_conversion(mysql)
     run_job(mysql, job)
     with SessionLocal() as db:

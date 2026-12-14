@@ -114,6 +114,8 @@ def extract(path: Path) -> dict:
             )
             if detected:
                 active = detected
+            elif extracted_block.get("type") == "heading":
+                active = None
             elif active:
                 values[active] = (values.get(active, "") + "\n" + extracted_block["text"]).strip()[
                     :100_000
